@@ -5,7 +5,7 @@ const sharp=require('sharp'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),folder=path.join(root,'预览');
 (async()=>{
   const manual=['使用说明.md','项目交接.md'].map(name=>readFileSync(path.join(root,name),'utf8')).join('\n');
-  const links=Array.from(manual.matchAll(/\]\(([^)]+)\)/g),m=>m[1]).filter(l=>!l.startsWith('https://'));
+  const links=Array.from(manual.matchAll(/\]\(([^)]+)\)/g),m=>m[1].replace(/^<(.+)>$/,'$1')).filter(l=>!l.startsWith('https://'));
   for(const link of links)assert.ok(existsSync(path.join(root,link)),'Missing '+link);
   const files=readdirSync(folder).filter(name=>/\.(png|gif)$/i.test(name));
   for(const name of files){

@@ -1,5 +1,5 @@
 'use strict';
-// Rebuild only the named v1.4 screenshots in isolated, offline browser storage.
+// Rebuild only the named v1.5 screenshots in isolated, offline browser storage.
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 process.chdir(path.resolve(__dirname,'..'));

@@ -19,9 +19,20 @@ function storeQuickDraft(id){
     Vault.setting(draftKey(id),text&&v?{text,place:v.place,date:v.date}:undefined),
     Vault.setting('jotIndex',[...noteDrafts.keys()])
   ]).then(()=>{
-    if(draftWrites.get(id)===current)draftWrites.delete(id);
-  }).catch(()=>{});
+    if(draftWrites.get(id)===current){draftWrites.delete(id);showJotState(id)}
+  }).catch(()=>{
+    if(draftWrites.get(id)===current){
+      const hint=$('[data-jot-status="'+id+'"]');
+      if(hint)hint.textContent='草稿尚未保存，请点「记下」';
+    }
+  });
   draftWrites.set(id,current);
+}
+function showJotState(id,pending=false){
+  const hint=$('[data-jot-status="'+id+'"]');
+  if(!hint)return;
+  hint.hidden=!noteDrafts.get(id)?.trim();
+  hint.textContent=Vault.warning?'仅暂存本页，请点「记下」并导出备份':pending?'正在保留草稿…':'本机草稿已保留 · 点「记下」写入手账';
 }
 function clearQuickDraft(id){
   noteDrafts.delete(id);storeQuickDraft(id);
@@ -43,7 +54,7 @@ async function appendMemory(id,text,emptyOnly=false){
   clearQuickDraft(id);
 }
 function jot(v,p){
-  const value=noteDrafts.get(v.id)||'';
+  const value=noteDrafts.get(v.id)||"";
   const label=v.text||v.spot||v.photos.length||v.tags.length||momentsOf(v).length?'再补一句…':'在'+shortName(p.name)+'，最记得什么？';
   return `<form class="jot" data-note="${h(v.id)}">
     <div class="jot-box">
@@ -51,14 +62,14 @@ function jot(v,p){
       <input type="text" maxlength="500" autocomplete="off" aria-label="为${h(shortName(p.name))}补一句记忆" placeholder="${h(label)}" value="${h(value)}">
     </div>
     <button class="jot-save" type="submit" ${value.trim()?'':'disabled'}>记下</button>
-  </form>`;
+  </form><small class="jot-state" data-jot-status="${h(v.id)}" ${value.trim()?'':'hidden'}>${Vault.warning?'仅暂存本页，请点「记下」并导出备份':'本机草稿已保留 · 点「记下」写入手账'}</small>`;
 }
 const journalPanel=$('#panel');
 journalPanel.addEventListener('input',e=>{
   const form=e.target.closest('[data-note]');
   if(!form)return;
   const text=e.target.value,id=form.dataset.note;
-  retainDraft(id,text);
+  retainDraft(id,text);showJotState(id,true);
   $('.jot-save',form).disabled=!text.trim()||noteBusy.has(id);
 });
 journalPanel.addEventListener('submit',guard(async e=>{
@@ -102,7 +113,22 @@ function placeTitle(p,tools=''){
     ${en&&en.toLowerCase()!==title.toLowerCase()?`<span class="eyebrow">${h(en)}</span>`:''}
     </div>${tools?`<div class="title-buttons">${tools}</div>`:''}</div>`;
 }
-function memoryBlock(v,p){
+function diaryHead(v,p,visits){
+  const order=[...visits].reverse();
+  const season=Seasons.at(p,v.date);
+  const tabs=visits.length>1?'<nav class="leaf-tabs" aria-label="切换到访">'+order.map((row,i)=>
+    btn('seeVisit','第 '+(i+1)+' 次 · '+h(dateLabel(row.date,'number')),'leaf-tab',row.id,'aria-pressed="'+(v.id===row.id)+'"')).join('')+'</nav>':'';
+  const label=Editions.cover(v)?'旅行照片':'风景插画';
+  const head=btn('cityFilm',Editions.still(v,true)+'<span>'+icon('film',16)+'城市胶片</span><small>'+(season?season+' · ':'')+label+icon('next',13)+'</small>',
+    ui.theme==='film'?'cf-preview':'leaf-scene',v.id);
+  return tabs+head;
+}
+function memoryBlock(v,p,visits){
+  if(visits){
+    return '<div class="memory-body leaf-page">'+diaryHead(v,p,visits)+lensMemory(v)+spotLine(v)+
+      '<div class="leaf-writing">'+memoryWords(v)+btn('editTags',icon('tag',14)+'标签','leaf-edit-tags',v.id,'title="添加或修改标签"')+'</div>'+
+      memoryPhotos(v)+momentStrip(v,p,true)+jot(v,p)+'</div>';
+  }
   return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${CityFilm.preview(v)}${momentStrip(v,p)}${jot(v,p)}</div>`;
 }
 function tripRibbon(t,chosen,question=''){
@@ -152,7 +178,7 @@ function renderCity(){
       <div class="title-buttons">${tools}</div>
     </div>
     <div class="ink-title">${placeTitle(p)}
-      ${v?travelSeal(p,v):''}
+      ${v?btn("passport",travelSeal(p,v),"stamp-link",v.id,'title="查看旅行护照" aria-label="查看本次旅行护照印章"'):""}
     </div></header>`;
   const heart=w?`<div class="echo"><div class="spread"><span class="kicker">${h(dateLabel(w.date,'number'))} · ${wish?'许下愿望':'心愿已实现'}</span>${btn('editWish','编辑','text-button',p.id)}</div>${textBody(w.text)}</div>`:'';
   const echoes=p.echoes.slice().reverse();
@@ -168,7 +194,7 @@ function renderCity(){
   const recall=!wish&&ui.isHome?recallFor():null;
   const calendarBack=ui.fromCalendar?btn('calendar',icon('left',14)+'回到记忆日历','text-button return-trip',ui.fromCalendar):'';
   return `<div class="journal-page">${context}${lensBack()}${calendarBack}${wanderingBar()}${recall?.exact?recallTeaser(recall):''}${title}
-    ${v?memoryBlock(v,p):''}${compactActions}${heart}${comments}
+    ${v?memoryBlock(v,p,vs):''}${compactActions}${heart}${comments}
     ${v?visitTimeline(vs,v.id):''}
     ${journey}
     ${recall&&!recall.exact?recallTeaser(recall):''}
@@ -192,6 +218,7 @@ function jumpToStop(trip,stop){
 }
 Object.assign(actions,{
   seeVisit:id=>{if(visit(id)?.place===ui.pid){ui.focusVisit=id;render({scroll:true})}},
+  editTags:id=>{actions.editVisit(id);const input=$('#extra-tags');input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})},
   attachNote:id=>{actions.editVisit(id);$('#photo-input').click()},
   ribbonStop:(id,b)=>jumpToStop(b.dataset.tour,id),
   returnTrip:()=>{if(ui.backTrip)jumpToStop(ui.backTrip.trip,ui.backTrip.stop)}

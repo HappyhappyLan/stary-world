@@ -49,7 +49,7 @@ module.exports=async({assert,page,doAct})=>{
   for(const mode of ['atlas','stars'])await act('toggleMode',mode);
   assert.equal(await p.evaluate(()=>JSON.stringify(data)),seed);
   assert.equal(await p.evaluate(()=>Vault.revision),before);
-  assert.deepEqual(await p.evaluate(async()=>await indexedDB.databases().then(d=>d.map(x=>x.name))),['stary-world-v1-4-journal']);
+  assert.deepEqual(await p.evaluate(async()=>await indexedDB.databases().then(d=>d.map(x=>x.name))),['stary-world-v1-5-journal']);
   assert.equal(await p.evaluate(()=>[...document.images].every(im=>!im.complete||!!im.naturalWidth)),true);
   console.log('Six themes, two collections of six scenes, local persistence and no journal writes OK');
  }finally{await p.context().close()}

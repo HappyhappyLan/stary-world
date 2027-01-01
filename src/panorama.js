@@ -20,7 +20,7 @@ const Panorama=(()=>{
     riverside:'黄冈 鄂州 潍坊 淄博'
   }
   const byName=new Map(Object.entries(motifs).flatMap(([scene,names])=>names.split(' ').map(n=>[n,scene])))
-  function profile(p){
+  function profile(p,date=''){
     const name=shortName(p.name)
     const text=[name,p.country,p.province,p.lat.toFixed(4),p.lng.toFixed(4)].join('|')
     let seed=147
@@ -29,7 +29,8 @@ const Panorama=(()=>{
     const variants={sea:['sail','sea'],lake:['canal','riverside','boat','arch'],hill:['valley','hill'],field:['field','valley'],wall:['wall'],city:['towers','riverside','valley','sail','spire']}
     const set=variants[kind]||variants.city
     const theme=byName.get(name)||set[seed%set.length]
-    return {theme,seed,key:theme+'-'+seed}
+    const season=Seasons.at(p,date),tropical=Math.abs(p.lat)<24
+    return {name,theme,season,tropical,seed,key:[theme,seed,season].join('-')}
   }
   function paint(canvas,edition,view='lake',w=canvas.width,H=canvas.height,thumb=false,frame=false,person=null){
     if(!w||!H)return
@@ -115,10 +116,12 @@ const Panorama=(()=>{
       ['#332343','#ad6779','#ec9867','#ffda9c','#815468','#56394d','#322640','#17172b']
     ]
     const distinctive=person&&!['city','canal','arch','lake','boat'].includes(view)
-    const [sky,rose,low,haze,far,mid,near,dark]=isJade?paper:distinctive?alternatives[(person.seed>>>8)%5]:theme
+    const colours=isJade?paper:distinctive?alternatives[(person.seed>>>8)%5]:theme
+    const [sky,rose,low,haze,far,mid,near,dark]=Seasons.palette(colours,person,isJade)
     const shore=(isJade?.774:(thumb?.73:.70))*h
     const axis=(isJade?.52:distinctive?.48+.33*rand():.68)*w
     function grain(){
+      if(person)Seasons.finish({person,ctx,w,h,unit,shore,isJade,thumb,frame,near,dark,mid,low,haze,rand,range,box,circle,poly,path,line,reflection,bank,boat,birds,smallPine})
       if(thumb)return
       // Tile the paper grain instead of reading all the display pixels on each jump.
       if(!textureTile){
@@ -864,12 +867,12 @@ const Panorama=(()=>{
     }
     grain()
   }
-  function sample(theme,scene,person=null){
-    const key=theme+'/'+(person?.key||scene)
+  function sample(theme,scene,person=null,wide=false){
+    const key=theme+'/'+(person?.key||scene)+(wide?'/wide':'')
     if(!previews.has(key)){
       const c=document.createElement('canvas')
-      c.width=328;c.height=148
-      paint(c,theme,scene,c.width,c.height,true,false,person)
+      c.width=wide?864:328;c.height=wide?290:148
+      paint(c,theme,scene,c.width,c.height,!wide,wide,person)
       if(previews.size>=90)previews.delete(previews.keys().next().value)
       previews.set(key,c.toDataURL('image/png'))
     }

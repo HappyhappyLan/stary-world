@@ -36,7 +36,7 @@ const CityFilm=(()=>{
       g.imageSmoothingQuality='high';
       g.drawImage(image,(w-iw)*cover.x,(H-ih)*cover.y,iw,ih);
     }else{
-      g.save();Panorama.paint(canvas,'film','lake',w,H,false,true,Panorama.profile(p));g.restore();
+      g.save();Panorama.paint(canvas,'film','lake',w,H,false,true,Panorama.profile(p,v.date));g.restore();
     }
     scale();
     const shade=g.createLinearGradient(0,0,0,H);
@@ -103,6 +103,7 @@ const CityFilm=(()=>{
     compose(canvas,w,H,v,s.image,c);
     canvas.dataset.visit=v.id;
     canvas.dataset.kind=s.image?'photo':'art';
+    Seasons.motion($('#cf-life'),s.image||s.edit?null:Panorama.profile(place(v.place),v.date),false);
   }
   function requestPaint(s){
     if(s.frame)return;
@@ -166,7 +167,7 @@ const CityFilm=(()=>{
     const f=s.edit,v=s.rows[s.i];
     const upload=btn('filmUpload',icon('photo',21)+'<span>上传照片</span>','cf-upload');
     const choice=(id,src,title)=>btn('filmOption',`<img alt="" src="${src}"><span>${h(title)}</span>${icon('check',15)}`,'cf-option',id,`aria-label="${h(title)}"`);
-    const preset=choice('',Editions.stripImage(place(v.place)),'预设插画');
+    const preset=choice('',Editions.stripImage(place(v.place),v.date),'预设插画');
     const extra=f.extra?choice(f.extra.id,f.extra.src,'新照片'):'';
     $('#cf-options').innerHTML=preset+upload+extra+photos(v).map((id,i)=>choice(id,photoSrc(id),'相册 '+(i+1))).join('');
     updateCover(s);
@@ -376,7 +377,7 @@ const CityFilm=(()=>{
     const s=state={rows,i:-1,terms:[],rev:0,grid:false,timer:0,edit:null,frame:0};
     const body=`<div id="cf-view">
       <div class="cf-stage">
-        <canvas id="cf-hero" role="img"></canvas>
+        <canvas id="cf-hero" role="img"></canvas><div id="cf-life" aria-hidden="true"></div>
         <div class="cf-top"><span>${icon('stars',18)}<b id="cf-brand">城市胶片</b></span>
           ${btn('filmGrid',icon('list',16)+'全部 '+rows.length+' 帧','cf-chip')}
         </div>

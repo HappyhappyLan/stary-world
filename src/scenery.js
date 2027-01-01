@@ -133,13 +133,16 @@ const Scenery=(()=>{
     }
     return art.get(key);
   }
-  function apply(p){
+  function apply(p,selected=null){
     const key=choose(p),sky=$('#sky'),shore=$('#shore');
     sky.classList.toggle('still',!ui.motion);
     const view=Panorama.sceneFor(p,key);
     const subject=p?.id||'';
-    if(sky.dataset.view!==view||sky.dataset.subject!==subject||sky.dataset.choice!==ui.scene){
-      const redraw=ui.theme==='film'||sky.dataset.view!==view;
+    const when=p?(selected||[visit(ui.tripStop),visit(ui.focusVisit)].find(v=>v&&v.place===p.id)||visitsAt(p.id)[0])?.date||'':'';
+    Seasons.motion($('#scene-life'),ui.scene==='auto'&&p&&ui.art&&Editions.painted()&&ui.mode==='stars'?Panorama.profile(p,when):null,true);
+    if(sky.dataset.view!==view||sky.dataset.subject!==subject||sky.dataset.choice!==ui.scene||sky.dataset.when!==when){
+      const redraw=Editions.painted();
+      sky.dataset.when=when;
       sky.dataset.subject=subject;sky.dataset.choice=ui.scene;
       sky.dataset.view=view;
       if(redraw&&Editions.painted())StarMap.redrawSky();

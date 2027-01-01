@@ -22,12 +22,12 @@ function travelSeal(p,v){
     <time class="when">${h(date)}</time>
   </span>`;
 }
-function momentStrip(v,p){
+function momentStrip(v,p,hasBanner=false){
   const items=sortedMoments(v);
   const action=btn('newMoment',icon('plus',15)+'记瞬间','write-instant',v.id);
   const label=isDay(v.date)?'回放这一天':'回放本次到访';
   const play=btn('dayView',icon('play',14)+`<span>${label}</span>`,'watch-day',v.id);
-  const middle=ui.theme==='film'?(items.length?`<small>${items.length} 个瞬间</small>`:''):btn('cityFilm',icon('film',15)+'城市胶片','film-link',v.id);
+  const middle=hasBanner||ui.theme==='film'?(items.length?`<small>${items.length} 个瞬间</small>`:''):btn('cityFilm',icon('film',15)+'城市胶片','film-link',v.id);
   const rows=items.map(m=>{
     const title=m.title||m.text||'照片';
     const picture=m.photo?btn('momentImage',imageById(m.photo,'放大瞬间照片'),'moment-pic',v.id,`data-photo="${h(m.photo)}"`):'';

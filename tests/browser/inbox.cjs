@@ -63,7 +63,9 @@ module.exports=async({page,doAct,assert,path,folder,fs})=>{
       assert.deepEqual(await state(),[55,55,2,0,1]);await act('batchSave');
       await p.locator('dialog.ask [value=yes]').click();await p.waitForFunction(()=>!inboxOf(data).length);
       assert.deepEqual(await state(),original);
-      await act('nav','profile');await act('importPhotos');
+      // Discarding the last pending photo leaves the current profile open.
+      if(!await p.locator('.me-page').isVisible())await act('nav','profile');
+      await act('importPhotos');
       await p.locator('#batch-upload').setInputFiles([testFile,shots?{name:'test-exif.jpg',mimeType:'image/jpeg',buffer:fs.readFileSync(photo)}:photo]);await p.waitForSelector('.batch-row');
       await fit('mixed');await act('batchSave');
       assert.deepEqual(await state(),[56,56,3,1,1]);await act('undo');assert.deepEqual(await state(),original);

@@ -206,7 +206,7 @@ const Rewind=(()=>{
     if(run.foot!==foot){
       fit=true;run.foot=foot;$('#sky').style.setProperty('--time-foot',foot+'px');
     }
-    Scenery.apply(p);
+    Scenery.apply(p,v);
     if(fit)StarMap.redrawSky();
     // All positions are computed against the final scene. Only past stops are interactive.
     StarMap.set(run.points,p.id,isTrip()?run.shown.map(row=>row.place):[],fit);

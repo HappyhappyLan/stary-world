@@ -163,8 +163,8 @@ async function drawWallpaper(points,tall,route=[],stations=false){
   [0,.39,.66,.88,1].forEach((k,i)=>g.addColorStop(k,colours[i]));
   ctx.fillStyle=g;ctx.fillRect(0,0,w,H);
   const painted=(edition==='film'||edition==='jade');
-  const city=edition==='film'&&ui.scene==='auto'&&place($('#sky').dataset.subject);
-  if(edition==='ink'||painted&&art)Panorama.paint(c,edition,view,w,H,false,false,city?Panorama.profile(city):null);
+  const city=painted&&ui.scene==='auto'&&place($('#sky').dataset.subject);
+  if(edition==='ink'||painted&&art)Panorama.paint(c,edition,view,w,H,false,false,city?Panorama.profile(city,$("#sky").dataset.when):null);
   else if(painted){const wash=ctx.createLinearGradient(0,0,0,H);wash.addColorStop(0,day?'#c5dfd6':'#2f2446');wash.addColorStop(1,day?'#faf2dc':'#874b59');ctx.fillStyle=wash;ctx.fillRect(0,0,w,H)}
   ctx.setTransform(1,0,0,1,0,0);
   const circle=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()};

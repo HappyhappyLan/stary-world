@@ -19,5 +19,5 @@ vm.runInContext(`(()=>{
   assert.equal(view('杭州 桂花 2024'),'','Never join terms from different visits');
   assert.equal(lookupJournal('杭州 2026年秋天 茶馆').hits.get(id).visit.id,'later');
   assert.equal(lookupJournal('2024 西湖').hits.get(id).visit.date,'2024-06-25');
-  console.log('v1.4 search OK. City, spot, keyword, date, season, trip, photo and repeat filters passed.');
+  console.log('v1.5 search OK. City, spot, keyword, date, season, trip, photo and repeat filters passed.');
 })();`,env);

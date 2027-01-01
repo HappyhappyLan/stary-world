@@ -102,6 +102,7 @@ function dismiss(restore=true){
 }
 async function requestDismiss(){
   if(CityFilm.saving)return;
+  if($('#auto-state',modal))return entry.auto.finish(true);
   if(hasDraft?.()&&!await ask('放弃未保存的修改？','这次填写的内容还未保存。取消后可以继续编辑。','放弃修改',true))return;
   dismiss();
 }

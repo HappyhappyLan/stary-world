@@ -39,24 +39,24 @@ const Editions=(()=>{
   function sceneImage(id){
     return painted()?Panorama.sample(ui.theme,id):Scenery.image(id);
   }
-  function stripImage(p){
-    return Panorama.sample('film','lake',Panorama.profile(p));
+  function stripImage(p,date='',wide=false){
+    return Panorama.sample('film','lake',Panorama.profile(p,date),wide);
   }
   function cover(v){
     const c=v?.filmCover;
     return c&&v.photos.includes(c.photo)&&photoSrc(c.photo)?c:null;
   }
-  function still(v){
+  function still(v,wide=false){
     const c=cover(v);
-    if(!c)return `<img src="${stripImage(place(v.place))}" alt="">`;
+    if(!c)return `<img src="${stripImage(place(v.place),v.date,wide)}" alt="">`;
     const position=(c.x*100)+'% '+(c.y*100)+'%';
     return `<i class="cf-crop"><img loading="lazy" alt="" src="${photoSrc(c.photo)}" style="object-position:${position};transform-origin:${position};transform:scale(${c.zoom})"></i>`;
   }
   function draw(canvas,w,h){
     if(!['jade','film','ink'].includes(ui.theme))return false;
     if(!ui.art&&ui.theme!=='ink')return true;
-    const p=ui.theme==='film'&&ui.scene==='auto'&&place($('#sky').dataset.subject);
-    Panorama.paint(canvas,ui.theme,key(),w,h,false,false,p?Panorama.profile(p):null);
+    const p=painted()&&ui.scene==='auto'&&place($('#sky').dataset.subject);
+    Panorama.paint(canvas,ui.theme,key(),w,h,false,false,p?Panorama.profile(p,$("#sky").dataset.when):null);
     return true;
   }
   return {names,arts,choose,load,apply,panel,launcher,painted,key,isDay,draw,sceneImage,stripImage,still,cover};

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#d4e6db">
   <meta name="referrer" content="no-referrer">
-  <title>Stary World 1.4 · 旅行星图</title>
+  <title>Stary World 1.5 · 旅行星图</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0iIzExMjczZSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQgNCkiIGZpbGw9IiNmZmRiOWIiPjxwYXRoIGQ9Ik0xMyAyUTEzLjUgMTQgMjUgMTVRMTMuNiAxNiAxMyAyOVExMiAxNiAxIDE1UTEyIDE0IDEzIDJaTTI1IDFRMjUgNyAzMSA3UTI1IDcuNSAyNSAxNFEyNCA4IDE5IDdRMjQgNiAyNSAxWiIvPjxwYXRoIGQ9Ik0zIDI0UTkgMjYgMjAgMTlRMjggMTQgMzAgMTEiIHN0cm9rZT0iI2ZmZGI5YiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjwvc3ZnPgo=" type="image/svg+xml">
   <style>
 /* required styles */
@@ -1939,7 +1939,7 @@ dialog.leaf-zoom{width:min(780px,98vw);max-height:96dvh;margin:auto;border-radiu
 
 </style>
   <style>
-/* Stary World 1.4. The sheet, map, film frames, stamps and interactions
+/* Stary World 1.5. The sheet, map, film frames, stamps and interactions
    use the same edition. The six older scenery choices are independent. */
 :root[data-theme=jade]{
  color-scheme:light;--paper:#fbf9ef;--ink:#173f39;--card:#fffef8;--sub:#506961;--pale:#f0f1e8;--line:#d7dbd0;
@@ -2642,7 +2642,199 @@ body.rewinding #sky #shore{bottom:calc(var(--time-foot,144px) - 1px);height:calc
 }
 
 </style>
-<!-- Stary World v1.4 · Private local edition
+  <style>
+#auto-state{font-size:12px;color:var(--tea);padding:8px 20px 7px;text-align:center;background:var(--mist);overflow-wrap:anywhere}
+#auto-state.problem{color:var(--bad);font-weight:bold}
+.entry-form .dialog-scroll{min-height:0}
+
+#modal.passport{width:min(100%,610px);margin:auto;border-radius:18px}
+.passport .modal-head{padding-block:10px}
+.passport .dialog-scroll{padding:0 12px 9px}
+.pp-main{display:grid;justify-items:center;gap:6px;--sw:min(100%,calc((91dvh - 225px) * .769),485px)}
+.pp-tools,.pp-note,.pp-nav,#pp-swatches{display:flex;align-items:center;justify-content:center;gap:10px}
+.pp-tools,.pp-note{width:100%;justify-content:space-between;max-width:485px}
+.pp-note{font-size:12px;color:var(--sub);min-height:37px}
+.pp-main select{width:auto;min-width:0;max-width:180px;font-size:13px;padding:5px 9px;min-height:32px;height:34px}
+.pp-tools select{max-width:42%}
+.pp-tools button,.pp-note button{flex:none;font-size:13px}
+#pp-sheet{position:relative;width:var(--sw);min-width:min(100%,220px);aspect-ratio:10/13;box-shadow:0 5px 15px #2716052b,2px 2px 0 #decdb0,3px 3px 0 #bba783;border-radius:4px 12px 12px 4px;overflow:hidden;touch-action:pan-y}
+#pp-sheet canvas{width:100%;height:100%;display:block}
+#pp-sheet.pp-edit{touch-action:none}
+.pp-hit,.pp-open{position:absolute;width:44.5%;height:27.8%;border-radius:10px}
+.pp-open{inset:0;width:100%;height:100%}
+.pp-hit.picked,.pp-hit:hover,.pp-hit:focus-visible{background:#cc8d2712;outline:1px dashed #946535;outline-offset:-3px}
+#pp-swatches{gap:6px}
+#pp-swatches button{width:23px;height:23px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.stamp-link{flex:none;padding:0}
+.stamp-link:hover{transform:rotate(4deg)}
+@media(max-width:480px){.pp-tools,.pp-note{gap:4px}.pp-note{font-size:11px}.pp-tools button,.pp-note button{padding:3px;font-size:12px}}
+
+#scene-life,#cf-life{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+#sky:is(.flat,.picking,.still) #scene-life,#sky:not(.starry) #scene-life,.cf-editing #cf-life{display:none}
+body.rewinding #scene-life{bottom:var(--time-foot,144px)}
+:is(#scene-life,#cf-life) i{position:absolute;display:block;animation:drift-ink infinite linear;aspect-ratio:1;background:#fff;border-radius:50%}
+:is(#scene-life,#cf-life) .ripple{height:1.3px;background:#ffebb7;animation-name:water-ink}
+:is(#scene-life,#cf-life) .leaf{background:#e99730;border-radius:90% 0 80% 10%}
+:is(#scene-life,#cf-life) .petal{background:#ffbfc4;border-radius:95% 15% 80% 20%}
+:is(#scene-life,#cf-life) .firefly{background:#ffe9a2;animation-name:firefly-ink;box-shadow:0 0 6px 2px #ffbf44}
+:is(#scene-life,#cf-life) .lamplight{background:#ffdc78;animation-name:window-ink;box-shadow:0 0 4px 1px #ffb83e}
+.light-ring{pointer-events:none;position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--gold);animation:light-ring 1.1s ease-out both}
+@keyframes light-ring{0%{opacity:0;transform:scale(.25)}30%{opacity:1}100%{opacity:0;transform:scale(4.2)}}
+@keyframes drift-ink{0%{opacity:0}17%,69%{opacity:.75}45%{transform:translate(14px,6vh) rotate(130deg)}100%{opacity:0;transform:translate(-25px,22vh) rotate(370deg)}}
+@keyframes water-ink{0%,100%{opacity:0;transform:scaleX(.15)}55%{opacity:.73;transform:translate(8px,1px) scaleX(1)}}
+@keyframes firefly-ink{0%,100%{opacity:0}50%{opacity:.87;transform:translate(24px,-10px)}}
+@keyframes window-ink{0%,40%,100%{opacity:0}65%,85%{opacity:.8}}
+@media(prefers-reduced-motion:reduce){#scene-life,#cf-life,.light-ring{display:none}}
+
+.leaf-page{position:relative}
+.leaf-tabs{display:flex;position:relative;gap:14px;overflow:auto;scrollbar-width:thin;margin:2px 0 8px;max-width:100%;border-bottom:1px solid var(--line)}
+.leaf-tab{min-height:36px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--sub);border-bottom:2px solid transparent}
+.leaf-tab[aria-pressed=true]{color:var(--rust);font-weight:600;border-color:currentColor}
+.leaf-page .prose{font:17px/31px var(--serif);line-break:auto;margin:6px 0 0;letter-spacing:.045em;padding:0 0 1px;background:repeating-linear-gradient(transparent 0 30px,var(--line) 30px 31px)}
+.leaf-writing{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin-top:8px}
+.leaf-writing .prose,.leaf-writing .journal-quote{flex-basis:100%}
+.leaf-writing .tag-list{margin:0;min-width:0;overflow-wrap:anywhere}
+.leaf-edit-tags{font-size:12px;min-height:28px;color:var(--tea);padding:0 5px}
+.leaf-edit-tags:hover{background:var(--mist);border-radius:5px}
+.leaf-page .day-strip{margin-top:5px}
+.leaf-scene{display:flex;position:relative;isolation:isolate;overflow:hidden;height:clamp(106px,14vh,151px);width:100%;background:#282632;color:#fff7e6;border-radius:4px;justify-content:space-between;align-items:flex-end;padding:11px 14px;box-shadow:0 1px 2px #341e1426;margin-top:5px}
+.leaf-scene>img,.leaf-scene>.cf-crop,.leaf-scene:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 57%;z-index:-2}
+.leaf-scene .cf-crop img{height:100%;width:100%}
+.leaf-scene:before{content:'';background:linear-gradient(transparent 43%,#180d1acd);z-index:-1}
+.leaf-scene span,.leaf-scene small{display:inline-flex;gap:6px;align-items:center;color:inherit;letter-spacing:.06em}
+.leaf-scene small{font-size:11px;color:#ffe2b7}
+.leaf-scene:after{content:'';position:absolute;top:5px;left:7px;right:7px;height:3px;opacity:.61;background:repeating-linear-gradient(90deg,#fff2cfaa 0 6px,transparent 6px 14px)}
+.leaf-page .memory-photos{margin-top:10px}
+.leaf-page .memory-photos button{border:4px solid var(--card);border-radius:2px;box-shadow:0 1px 4px #2c1f1530}
+.leaf-page .memory-photos img{border-radius:0}
+.leaf-page+.journal-actions{border-bottom:1px dashed var(--line);padding-bottom:3px}
+@media(max-width:800px){.leaf-scene{height:clamp(78px,11vh,112px);padding:9px 11px}.leaf-writing{margin-top:5px}.leaf-page .prose{font-size:16px}.leaf-page .day-links{min-height:35px}.leaf-page .day-links button{min-height:35px}}
+@media(max-width:355px){.leaf-scene{height:69px}.leaf-writing{gap:0 7px}.leaf-page .tag-list{gap:3px 9px}}
+
+.journal-page .ink-heading .title-buttons{margin-right:0}
+
+.mirror-panel{display:grid;gap:8px;overflow-wrap:anywhere}
+.mirror-panel .section-head{margin:0}
+#mirror-info{font-size:13px;color:var(--tea)}
+#mirror-info.problem,#auto-state.mirror-error{color:var(--bad)}
+
+#inline-tags,.jot-state{font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.jot-state{margin-top:4px;display:block}
+#inline-tags{margin-top:-7px}
+
+#pp-swatches button[aria-pressed=true]{outline:1px solid var(--tea);outline-offset:2px}
+.pp-hit:hover:not(.picked){background:transparent;outline:none}
+.pp-hit:focus-visible{outline:1px solid var(--tea)}
+.stamp-link{position:relative}
+.stamp-link:after{content:"护照";position:absolute;left:7px;top:10px;font-size:10px;line-height:1;letter-spacing:.12em;color:var(--rust)}
+@media(max-width:800px){.stamp-link:after{left:4px;top:2px;font-size:9px}}
+
+.pp-blank{position:absolute;width:44.5%;height:27.8%;outline:1px dashed #9166476b;outline-offset:-6px;border-radius:14px}
+#pp-sheet.pp-edit button{touch-action:none;cursor:grab}
+#pp-sheet.pp-edit .target{background:#bc76152b}
+#pp-sheet.pp-edit .picked{cursor:grabbing;background:#cc8d272a;z-index:1}
+
+/* Binding and page block stay put while the top leaf turns. */
+#pp-sheet{isolation:isolate;user-select:none;-webkit-user-select:none;background:#eadbbd;box-shadow:0 7px 16px #27160529,1px 1px #f7efd9,2px 2px #c7b798,3px 3px #f7efd9,4px 4px #b9a585,5px 5px #73553c59}
+#pp-sheet .pp-curl{position:absolute;inset:0;z-index:4;pointer-events:none}
+#pp-sheet.pp-turning button{pointer-events:none}
+#pp-sheet.pp-turning{cursor:grabbing}
+#pp-sheet::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:5;background:linear-gradient(90deg,#230d0526,transparent 2%,#4a220c10 3%,transparent 7%,transparent 98%,#46300013)}
+.pp-nav{margin-top:4px}
+.pp-note #pp-tip{line-height:1.45}
+
+</style>
+  <style>
+/* Personal page: two keepsakes and a short index. */
+body[data-tab=profile] :is(#user-row,#global-search){display:none}
+body[data-tab=profile] #panel{padding-top:clamp(20px,5dvh,56px)}
+.me-page{max-width:530px;margin-inline:auto;color:var(--ink)}
+.me-name,.me-counts,.me-counts button,.me-menu summary,.me-backup,.me-tool{display:flex;align-items:center}
+.me-name{gap:18px}
+.me-name :is(.avatar,.letter-avatar){width:66px;height:66px;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--line)}
+.me-name .icon-button{color:var(--tea);background:color-mix(in srgb,var(--mist) 75%,transparent)}
+.me-name h2{font:600 27px/1.27 var(--serif);overflow-wrap:anywhere;letter-spacing:.02em}
+.me-name .hint{font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+.me-counts{margin:21px 0 16px;gap:15px;flex-wrap:wrap}
+.me-counts button{color:var(--sub);font-size:13px;gap:6px;min-height:35px}
+.me-counts b{font:24px/1.18 Georgia,serif;color:var(--ink);font-variant-numeric:lining-nums}
+.me-counts button:nth-child(2):before{content:"";display:block;width:1px;height:15px;background:var(--line);margin-right:10px}
+.me-counts .me-more{margin-left:auto;gap:4px;color:var(--tea);font-size:12px}
+.me-shelf{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.me-poster{height:135px;overflow:hidden;isolation:isolate;text-align:left;border-radius:14px;position:relative;justify-content:start;align-items:start;padding:17px 15px;box-shadow:inset 0 0 0 1px #2c37160a}
+.me-poster span{font:600 17px/1.4 var(--serif);letter-spacing:.045em;z-index:1}
+.me-pass{background:linear-gradient(135deg,#deebe3,#b4d0c0);color:#183d35}
+.me-film{background:linear-gradient(135deg,#faeedb,#e9c59d);color:#583822}
+.me-poster:before{content:"";position:absolute;width:150px;height:77px;transform:rotate(-28deg);top:76%;right:18%;border:1px solid currentColor;border-radius:50%;opacity:.13;box-shadow:0 0 0 5px transparent,0 0 0 6px currentColor,0 0 0 10px transparent,0 0 0 11px currentColor}
+.me-poster i{position:absolute;font-style:normal;transition:transform .32s}
+.me-book{width:73px;height:94px;right:13px;bottom:-22px;display:grid;align-content:start;justify-items:center;gap:5px;padding-top:15px;background:linear-gradient(90deg,#153b38,#20514a 3%,#0f322f 7%,#165148 10%,#123935);border-radius:3px 7px 7px 3px;box-shadow:2px 1px #faebc5,3px 3px #614428,0 4px 14px #1c2c1b42;color:#f3d699;transform:rotate(-13deg)}
+.me-book:before{position:absolute;inset:6px;content:"";border:1px solid #eac782aa}
+.me-book b{font:9px Georgia,serif;letter-spacing:.15em}
+.me-book svg{stroke-width:1.1}
+.me-book em{font:11px Georgia,serif}
+.me-reel{right:-17px;bottom:2px;transform:rotate(-13deg);width:111px;height:68px;background:#22272c;padding:8px 6px;box-shadow:0 5px 12px #2812073d}
+.me-reel:before,.me-reel:after{content:"";position:absolute;left:4px;right:0;height:4px;background:repeating-linear-gradient(90deg,#efd6b3 0 5px,transparent 5px 10px)}
+.me-reel:before{top:2px}.me-reel:after{bottom:2px}
+.me-reel img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 57%}
+.me-menu{margin-top:21px}
+.me-menu summary,.me-backup,.me-tool{width:100%;cursor:pointer;justify-content:start;list-style:none;text-align:left;gap:13px;line-height:1.5}
+.me-menu summary,.me-backup{min-height:58px;font-size:15px;font-weight:500;border-radius:0;padding:0 3px}
+.me-menu summary::-webkit-details-marker{display:none}
+.me-menu svg{color:var(--tea);flex:none}
+.me-menu :is(summary,.me-backup)>svg:last-child{color:var(--sub)}
+.me-menu> :not(:last-child){border-bottom:1px solid var(--line)}
+.me-menu span{flex:1}
+.me-menu small{font-weight:400;color:var(--sub);font-size:12px}
+.me-menu details[open] summary>svg:last-child{transform:rotate(180deg)}
+.me-drawer{padding:0 0 10px 32px}
+.me-tool{font-size:14px;padding:8px 5px;gap:11px;min-height:43px;border-radius:7px}
+.me-tool svg{color:var(--sub)}
+.me-backup small.saved{color:var(--tea)}.me-backup small.problem{color:var(--bad)}
+.me-backup small:is(.saved,.problem):before{content:'';display:inline-block;margin-right:6px;vertical-align:2px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.me-metrics{padding:0 0 20px}
+.me-metrics .profile-stats{gap:18px 10px;margin:4px 0 25px}
+@media(hover:hover){
+  .me-poster:hover i{transform:rotate(-6deg) translateY(-4px)}
+  .me-menu summary:hover,.me-counts button:hover,.me-backup:hover{color:var(--tea)}
+  .me-tool:hover{background:var(--mist)}
+}
+@media(max-width:800px){
+  body[data-tab=profile] #panel{padding-top:clamp(10px,2.6dvh,26px)}
+  .me-name{gap:15px}
+  .me-name :is(.avatar,.letter-avatar){width:56px;height:56px}
+  .me-name h2{font-size:24px}
+  .me-counts{margin:15px 0 12px}
+  .me-poster{height:127px}
+  .me-menu{margin-top:16px}
+  .me-menu summary,.me-backup{min-height:54px}
+}
+@media(max-height:675px),(max-width:355px){
+  body[data-tab=profile] #panel{padding-top:9px;padding-bottom:11px}
+  .me-name :is(.avatar,.letter-avatar){width:47px;height:47px}
+  .me-name h2{font-size:21px}
+  .me-counts{margin:8px 0 9px}
+  .me-menu{margin-top:8px}
+  .me-shelf{gap:9px}.me-poster{height:103px;padding:12px}
+  .me-book,.me-reel{scale:.78;transform-origin:bottom right}
+  .me-poster span{font-size:16px}
+  .me-menu summary,.me-backup{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){.me-poster i{transition:none}}
+
+@media(min-width:555px) and (max-width:800px) and (max-height:558px){
+  .me-page{display:grid;grid-template-columns:minmax(230px, .97fr) 1fr;gap:0 24px;align-items:start;max-width:685px;grid-template-rows:auto auto 1fr}
+  .me-name,.me-counts,.me-shelf{grid-column:1}
+  .me-shelf{align-self:start}
+  .me-menu{grid-column:2;grid-row:1/4;margin-top:0}
+  .me-menu summary,.me-backup{gap:9px;font-size:14px;min-height:49px}
+  .me-poster{height:96px;padding:9px}
+  .me-poster span{font-size:15px}
+  .me-book,.me-reel{scale:.68}
+  .me-name{gap:11px}.me-counts{gap:9px}
+}
+
+</style>
+<!-- Stary World v1.5 · Private local edition
 Map and populated place data: Natural Earth, public domain. https://www.naturalearthdata.com/
 BSD 2-Clause License
 
@@ -2698,6 +2890,7 @@ SOFTWARE.
   <main id="world">
     <section id="sky" aria-label="足迹地图">
       <canvas id="stars" aria-hidden="true"></canvas>
+      <div id="scene-life" aria-hidden="true"></div>
       <div id="dust" aria-hidden="true"></div>
       <div id="map" role="region" aria-label="旅行星图，可拖动、缩放或选择星点"></div>
       <div id="flight" aria-hidden="true"></div>
@@ -3556,8 +3749,8 @@ function memoryExcerpt(s,q){
 'use strict';
 // A separate book and photo store. Other versions are only imported from explicit backups.
 const Vault=(()=>{
-  const name='stary-world-v1-4-journal';
-  let db=null,rev='',previous=null,writing=false,warning='',blocked=false;
+  const name='stary-world-v1-5-journal';
+  let seeded=false,db=null,rev='',previous=null,writing=false,warning='',blocked=false;
   const assert=(test,message)=>{if(!test)throw new Error(message)};
   const str=s=>typeof s==='string'?s:'';
   const properId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,120}$/.test(x);
@@ -3848,7 +4041,7 @@ const Vault=(()=>{
       };
     });
   }
-  async function commit(next,prepared=new Map(),keep=true){
+  async function commit(next,prepared=new Map(),keep=true,baseline=null){
     if(writing)throw new Error('正在保存，请稍后重试');
     if(blocked)throw new Error(warning);
     writing=true;
@@ -3872,12 +4065,13 @@ const Vault=(()=>{
         next.trips.forEach(t=>t.cover=m(t.cover));
       }
       validate(next,imgs);
-      const revision=uid('r'),prev=keep?data:null;
+      const revision=uid('r'),prev=keep?(baseline||data):null;
       await persist(next,imgs,prev,revision);
       previous=prev;rev=revision;data=next;
       const wanted=refs(next);
       if(prev)for(const id of refs(prev))wanted.add(id);
       images=new Map([...imgs].filter(([id])=>wanted.has(id)));
+      if(typeof JsonMirror!=='undefined')JsonMirror.changed();
     }catch(e){
       if(e?.name==='QuotaExceededError')throw new Error('设备空间不足，改动未保存。请先导出备份。');
       throw e;
@@ -3906,18 +4100,18 @@ const Vault=(()=>{
     const {d,imgs}=fromLegacy(travelData);
     validate(d,imgs);
     if(blocked){data=d;images=imgs;return}
-    try{await commit(d,imgs,false)}catch(e){
+    try{await commit(d,imgs,false);seeded=true}catch(e){
       warning='无法写入本地资料。仅在本页临时保存，请及时导出备份。';
       db?.close();db=null;data=d;images=imgs;rev=uid('r');
     }
   }
-  function serialize(){
+  function serialize(dedicated=false){
     const photos=Object.create(null);
     for(const id of refs(data))photos[id]=images.get(id);
-    return JSON.stringify({app:'stary-world',version:5,release:'1.4',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos});
+    return JSON.stringify({app:'stary-world',version:5,release:'1.5',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos,...(dedicated?{autoFile:'stary-world-v1.5'}:{})});
   }
   return {init,commit,fromLegacy,parse,merge,validate,serialize,decode,get,pref:key=>get(key,'prefs'),setting,blank,
-    get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},
+    get seeded(){return seeded},get writing(){return writing},get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},
     async undo(){if(previous)await commit(structuredClone(previous),new Map(),false)}
   };
 })();
@@ -4028,6 +4222,7 @@ function dismiss(restore=true){
 }
 async function requestDismiss(){
   if(CityFilm.saving)return;
+  if($('#auto-state',modal))return entry.auto.finish(true);
   if(hasDraft?.()&&!await ask('放弃未保存的修改？','这次填写的内容还未保存。取消后可以继续编辑。','放弃修改',true))return;
   dismiss();
 }
@@ -4261,13 +4456,16 @@ const Scenery=(()=>{
     }
     return art.get(key);
   }
-  function apply(p){
+  function apply(p,selected=null){
     const key=choose(p),sky=$('#sky'),shore=$('#shore');
     sky.classList.toggle('still',!ui.motion);
     const view=Panorama.sceneFor(p,key);
     const subject=p?.id||'';
-    if(sky.dataset.view!==view||sky.dataset.subject!==subject||sky.dataset.choice!==ui.scene){
-      const redraw=ui.theme==='film'||sky.dataset.view!==view;
+    const when=p?(selected||[visit(ui.tripStop),visit(ui.focusVisit)].find(v=>v&&v.place===p.id)||visitsAt(p.id)[0])?.date||'':'';
+    Seasons.motion($('#scene-life'),ui.scene==='auto'&&p&&ui.art&&Editions.painted()&&ui.mode==='stars'?Panorama.profile(p,when):null,true);
+    if(sky.dataset.view!==view||sky.dataset.subject!==subject||sky.dataset.choice!==ui.scene||sky.dataset.when!==when){
+      const redraw=Editions.painted();
+      sky.dataset.when=when;
       sky.dataset.subject=subject;sky.dataset.choice=ui.scene;
       sky.dataset.view=view;
       if(redraw&&Editions.painted())StarMap.redrawSky();
@@ -4308,7 +4506,7 @@ const Panorama=(()=>{
     riverside:'黄冈 鄂州 潍坊 淄博'
   }
   const byName=new Map(Object.entries(motifs).flatMap(([scene,names])=>names.split(' ').map(n=>[n,scene])))
-  function profile(p){
+  function profile(p,date=''){
     const name=shortName(p.name)
     const text=[name,p.country,p.province,p.lat.toFixed(4),p.lng.toFixed(4)].join('|')
     let seed=147
@@ -4317,7 +4515,8 @@ const Panorama=(()=>{
     const variants={sea:['sail','sea'],lake:['canal','riverside','boat','arch'],hill:['valley','hill'],field:['field','valley'],wall:['wall'],city:['towers','riverside','valley','sail','spire']}
     const set=variants[kind]||variants.city
     const theme=byName.get(name)||set[seed%set.length]
-    return {theme,seed,key:theme+'-'+seed}
+    const season=Seasons.at(p,date),tropical=Math.abs(p.lat)<24
+    return {name,theme,season,tropical,seed,key:[theme,seed,season].join('-')}
   }
   function paint(canvas,edition,view='lake',w=canvas.width,H=canvas.height,thumb=false,frame=false,person=null){
     if(!w||!H)return
@@ -4403,10 +4602,12 @@ const Panorama=(()=>{
       ['#332343','#ad6779','#ec9867','#ffda9c','#815468','#56394d','#322640','#17172b']
     ]
     const distinctive=person&&!['city','canal','arch','lake','boat'].includes(view)
-    const [sky,rose,low,haze,far,mid,near,dark]=isJade?paper:distinctive?alternatives[(person.seed>>>8)%5]:theme
+    const colours=isJade?paper:distinctive?alternatives[(person.seed>>>8)%5]:theme
+    const [sky,rose,low,haze,far,mid,near,dark]=Seasons.palette(colours,person,isJade)
     const shore=(isJade?.774:(thumb?.73:.70))*h
     const axis=(isJade?.52:distinctive?.48+.33*rand():.68)*w
     function grain(){
+      if(person)Seasons.finish({person,ctx,w,h,unit,shore,isJade,thumb,frame,near,dark,mid,low,haze,rand,range,box,circle,poly,path,line,reflection,bank,boat,birds,smallPine})
       if(thumb)return
       // Tile the paper grain instead of reading all the display pixels on each jump.
       if(!textureTile){
@@ -5152,12 +5353,12 @@ const Panorama=(()=>{
     }
     grain()
   }
-  function sample(theme,scene,person=null){
-    const key=theme+'/'+(person?.key||scene)
+  function sample(theme,scene,person=null,wide=false){
+    const key=theme+'/'+(person?.key||scene)+(wide?'/wide':'')
     if(!previews.has(key)){
       const c=document.createElement('canvas')
-      c.width=328;c.height=148
-      paint(c,theme,scene,c.width,c.height,true,false,person)
+      c.width=wide?864:328;c.height=wide?290:148
+      paint(c,theme,scene,c.width,c.height,!wide,wide,person)
       if(previews.size>=90)previews.delete(previews.keys().next().value)
       previews.set(key,c.toDataURL('image/png'))
     }
@@ -5209,24 +5410,24 @@ const Editions=(()=>{
   function sceneImage(id){
     return painted()?Panorama.sample(ui.theme,id):Scenery.image(id);
   }
-  function stripImage(p){
-    return Panorama.sample('film','lake',Panorama.profile(p));
+  function stripImage(p,date='',wide=false){
+    return Panorama.sample('film','lake',Panorama.profile(p,date),wide);
   }
   function cover(v){
     const c=v?.filmCover;
     return c&&v.photos.includes(c.photo)&&photoSrc(c.photo)?c:null;
   }
-  function still(v){
+  function still(v,wide=false){
     const c=cover(v);
-    if(!c)return `<img src="${stripImage(place(v.place))}" alt="">`;
+    if(!c)return `<img src="${stripImage(place(v.place),v.date,wide)}" alt="">`;
     const position=(c.x*100)+'% '+(c.y*100)+'%';
     return `<i class="cf-crop"><img loading="lazy" alt="" src="${photoSrc(c.photo)}" style="object-position:${position};transform-origin:${position};transform:scale(${c.zoom})"></i>`;
   }
   function draw(canvas,w,h){
     if(!['jade','film','ink'].includes(ui.theme))return false;
     if(!ui.art&&ui.theme!=='ink')return true;
-    const p=ui.theme==='film'&&ui.scene==='auto'&&place($('#sky').dataset.subject);
-    Panorama.paint(canvas,ui.theme,key(),w,h,false,false,p?Panorama.profile(p):null);
+    const p=painted()&&ui.scene==='auto'&&place($('#sky').dataset.subject);
+    Panorama.paint(canvas,ui.theme,key(),w,h,false,false,p?Panorama.profile(p,$("#sky").dataset.when):null);
     return true;
   }
   return {names,arts,choose,load,apply,panel,launcher,painted,key,isDay,draw,sceneImage,stripImage,still,cover};
@@ -5399,8 +5600,8 @@ async function drawWallpaper(points,tall,route=[],stations=false){
   [0,.39,.66,.88,1].forEach((k,i)=>g.addColorStop(k,colours[i]));
   ctx.fillStyle=g;ctx.fillRect(0,0,w,H);
   const painted=(edition==='film'||edition==='jade');
-  const city=edition==='film'&&ui.scene==='auto'&&place($('#sky').dataset.subject);
-  if(edition==='ink'||painted&&art)Panorama.paint(c,edition,view,w,H,false,false,city?Panorama.profile(city):null);
+  const city=painted&&ui.scene==='auto'&&place($('#sky').dataset.subject);
+  if(edition==='ink'||painted&&art)Panorama.paint(c,edition,view,w,H,false,false,city?Panorama.profile(city,$("#sky").dataset.when):null);
   else if(painted){const wash=ctx.createLinearGradient(0,0,0,H);wash.addColorStop(0,day?'#c5dfd6':'#2f2446');wash.addColorStop(1,day?'#faf2dc':'#874b59');ctx.fillStyle=wash;ctx.fillRect(0,0,w,H)}
   ctx.setTransform(1,0,0,1,0,0);
   const circle=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()};
@@ -6085,7 +6286,7 @@ async function lightToday(p){
     pid=ensurePlace(d,p).id;
     d.visits.unshift({id:vid,place:pid,date:day,text:'',spot:'',tags:[],photos:[],created:new Date().toISOString()});
   },shortName(p.name)+(returning?' · 已记录今天的重游':' · 今天已点亮'),new Map(),()=>{setCity(pid);ui.focusVisit=vid;$('#panel').scrollTop=0},vid);
-  StarMap.reveal(pid);StarMap.pulse(pid);
+  StarMap.reveal(pid);StarMap.pulse(pid);Seasons.light(pid,returning);
 }
 function suggestPhotoDate(){
   const host=$('#photo-days');
@@ -6107,10 +6308,10 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
   if(carry)Object.assign(f,carry);
   entry=f;
   const draft=item&&!isWish?noteDrafts.get(item.id):'';
-  const memory=carry?.text??[item?.text,draft?.trim()].filter(Boolean).join(String.fromCharCode(10));
+  const memory=carry?.text??item?.text??'';
   const title=isWish?(item?'编辑心愿':'收进想去清单'):item?'编辑到访':num?'又到'+shortName(p.name):'点亮'+shortName(p.name);
   const sub=isWish?'留给未来的自己':item?'修改这一次的记忆':num?'第 '+(num+1)+' 次到访，城市总数不变':p.id&&wished(p.id)?'实现一个旅行心愿':'首次点亮';
-  const action=isWish?(item?'保存修改':'收藏心愿'):item?'保存修改':num?'记录重游':'确认点亮';
+  const action=isWish?(item?'保存修改':'收藏心愿'):item?'完成':num?'记录重游':'确认点亮';
   const previous=!item&&!isWish&&num?visitsAt(p.id)[0]:null;
   dialog(title,`<div class="stack">
     <div class="row location-chip"><span class="menu-icon">${icon(isWish?'heart':'pin',19)}</span>
@@ -6120,6 +6321,7 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
     ${previous?`<div class="spread last-visit"><small>上次记录　${h(dateLabel(previous.date,'number'))}</small>${btn('editPrevious','补记上次'+icon('next',13),'text-button',previous.id)}</div>`:''}
     ${isWish?'':`<div id="date-picker"></div><div id="photo-days" class="photo-days" hidden></div>`}
     ${field(isWish?'为什么想去？':'一句记忆',`<textarea id="memory" placeholder="${isWish?'留下一件到这里想做的事':'当时的心情，或几个 #关键词'}" rows="${item?3:2}">${h(memory)}</textarea>`,'选填')}
+    ${draft?.trim()?muted('首页还有一条本机草稿，编辑这里不会把它并入正文。'):''}
     ${isWish?'':`<div id="edit-photos" class="preview-grid"></div>
     <div class="entry-extras">
       <button type="button" data-act="pickPhotos" class="upload-btn">${icon('photo')} <span id="photo-progress">添加照片</span></button>
@@ -6130,15 +6332,18 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
       ${field('这次去了哪里',`<input id="visit-spot" value="${h(carry?.spot||item?.spot||'')}" maxlength="120" placeholder="景点、街道，或一家喜欢的小店">`,'选填')}
       ${field('与谁同行',`<input id="visit-people" autocomplete="off" value="${h(carry?.peopleText??namesOf(item).join('、'))}" placeholder="称呼用顿号分隔，留空表示未记录">`,'选填')}
       <div class="people-chips" id="people-chips"></div>
-      <div id="quick-tags"></div>
+      <div id="quick-tags"></div><div id="inline-tags" hidden></div>
+      ${field('自定义标签','<input id="extra-tags" placeholder="例如 日落、沿江散步" autocomplete="off" maxlength="200">','顿号或空格分隔')}
     </div>`}
   </div>`,(item?btn('removeEntry',isWish?'删除心愿':'删除本次到访','text-button danger'):secondary('close','取消'))+mainButton('saveEntry',action,isWish?'heart':'stars'),'entry-form',back);
-  hasDraft=()=>f.working||$('#memory').value!==(item?.text||'')||(!isWish&&(
+  if(item&&!isWish)inscribe(f);
+  hasDraft=()=>f.auto?f.auto.pending():f.working||!!$('#extra-tags')?.value.trim()||$('#memory').value!==(item?.text||'')||(!isWish&&(
     $('#visit-people').value!==namesOf(item).join('、')||$('#visit-spot').value!==(item?.spot||'')||readDate()!==date||f.dateType!==dateType(date)||
     JSON.stringify(f.photos)!==JSON.stringify(item?.photos||[])||JSON.stringify(f.tags)!==JSON.stringify(item?.tags||[])));
   if(!isWish){
     entryDateUI();drawPhotos();drawTags();suggestPhotoDate();drawPeople();
     $('#visit-people').oninput=drawPeople;
+    $('#memory').addEventListener('input',drawInlineTags);drawInlineTags();
     $('#date-picker').addEventListener('change',suggestPhotoDate);
     $('#photo-input').onchange=guard(async e=>{
       const files=Array.from(e.target.files);e.target.value='';
@@ -6151,12 +6356,12 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
         try{
           const img=await readShot(file);
           if(img.date)f.photoDates.set(img.id,img.date);
-          f.pending.set(img.id,img.src);f.photos.push(img.id);
+          f.pending.set(img.id,img.src);f.photos.push(img.id);f.auto?.queue(true);
         }catch{errors++}
       }
       f.working=false;
       if(f!==entry||!$('#photo-progress'))return;
-      setEntryBusy(false);drawPhotos();suggestPhotoDate();
+      setEntryBusy(false);drawPhotos();suggestPhotoDate();f.auto?.queue(true);
       if(!$('#photo-days').hidden)$('#photo-days').scrollIntoView({block:'nearest'});
       if(errors)toast(errors+' 张图片无法读取，其他图片已保留。请尝试 JPG 或 PNG。');
     });
@@ -6175,6 +6380,11 @@ function drawTags(){
   const picks=keys([...entry.tags,'美食','山海','人文','独行','和朋友','出差']);
   $('#quick-tags').innerHTML=`<div class="tag-list">${picks.map(k=>chip('entryTag','#'+k,k,entry.tags.includes(k))).join('')}</div>`;
 }
+function drawInlineTags(){
+  const el=$('#inline-tags'),tags=tagsFrom($('#memory').value);
+  el.hidden=!tags.length;
+  el.textContent=tags.length?'正文标签  '+tags.map(t=>'#'+t).join('  ')+'  ·  可在「一句记忆」中修改':'';
+}
 function drawPeople(){
   const list=parsePeople($('#visit-people').value);
   const picks=keys([SOLO,'家人','朋友',...namesOf(entry.item),...peopleList()]).slice(0,9);
@@ -6187,6 +6397,7 @@ actions.entryCompanion=n=>{
 };
 async function saveEntry(){
   const a=entry;if(a.working)return;
+  if(a.auto)return a.auto.finish(false);
   const isWish=a.kind==='wish',date=isWish?a.date:readDate();
   if(!isWish&&((!date&&a.dateType!=='unknown')||!validateDate(date)))throw new Error('请选择有效时间，也可以选择待补');
   const text=$('#memory').value.trim(),spot=$('#visit-spot')?.value.trim()||'';let pid;
@@ -6200,7 +6411,7 @@ async function saveEntry(){
       if(w)w.text=text;
       else d.wishes.unshift({id:uid('w'),place:pid,text,date});
     }else{
-      const v={id:vid,place:pid,date,text,spot,photos:a.photos.slice(),tags:a.tags.filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
+      const v={id:vid,place:pid,date,text,spot,photos:a.photos.slice(),tags:entryTags(a).filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
       if(a.item?.filmCover!==undefined){
         const c=a.item.filmCover;
         v.filmCover=c&&v.photos.includes(c.photo)?{...c}:null;
@@ -6223,9 +6434,11 @@ async function saveEntry(){
     $('#panel').scrollTop=0;
   },!a.item&&!isWish?vid:'');
   StarMap.reveal(pid,ui.tab==='trips');StarMap.pulse(pid);
+  if(!a.item&&!isWish)Seasons.light(pid,visitsAt(pid).length>1);
 }
 async function removeEntry(){
   const a=entry,isWish=a.kind==='wish',pid=a.p.id;
+  if(a.auto&&(a.working||!await a.auto.flush()))return;
   const last=!isWish&&visitsAt(pid).length===1&&!wished(pid);
   const text=isWish?'移除这个心愿及其备注。':last?'这是此地最后一次到访。该地点、附图和回声将一起移除。':'其他到访会保留。此站将从相关旅程中移除。';
   if(!await ask(isWish?'删除心愿？':'删除这次到访？',text+' 操作后可撤销。','删除',true))return;
@@ -6286,7 +6499,7 @@ Object.assign(actions,{
   },
   changeCity:()=>{
     const f=entry;
-    const keep={text:$('#memory').value,peopleText:$('#visit-people')?.value||'',spot:$('#visit-spot')?.value||'',date:f.kind==='wish'?f.date:readDate(),dateType:f.dateType,photos:f.photos,tags:f.tags,pending:f.pending,photoDates:f.photoDates};
+    const keep={text:$('#memory').value,peopleText:$('#visit-people')?.value||'',spot:$('#visit-spot')?.value||'',date:f.kind==='wish'?f.date:readDate(),dateType:f.dateType,photos:f.photos,tags:entryTags(f),pending:f.pending,photoDates:f.photoDates};
     const prior=finder;
     const choose=p=>{
       if(p!==f.p&&f.kind==='wish'&&p.id&&(wished(p.id)||visitsAt(p.id).length))return toast('这里已有足迹或心愿，请选择其他城市。');
@@ -6593,12 +6806,12 @@ function travelSeal(p,v){
     <time class="when">${h(date)}</time>
   </span>`;
 }
-function momentStrip(v,p){
+function momentStrip(v,p,hasBanner=false){
   const items=sortedMoments(v);
   const action=btn('newMoment',icon('plus',15)+'记瞬间','write-instant',v.id);
   const label=isDay(v.date)?'回放这一天':'回放本次到访';
   const play=btn('dayView',icon('play',14)+`<span>${label}</span>`,'watch-day',v.id);
-  const middle=ui.theme==='film'?(items.length?`<small>${items.length} 个瞬间</small>`:''):btn('cityFilm',icon('film',15)+'城市胶片','film-link',v.id);
+  const middle=hasBanner||ui.theme==='film'?(items.length?`<small>${items.length} 个瞬间</small>`:''):btn('cityFilm',icon('film',15)+'城市胶片','film-link',v.id);
   const rows=items.map(m=>{
     const title=m.title||m.text||'照片';
     const picture=m.photo?btn('momentImage',imageById(m.photo,'放大瞬间照片'),'moment-pic',v.id,`data-photo="${h(m.photo)}"`):'';
@@ -6727,9 +6940,20 @@ function storeQuickDraft(id){
     Vault.setting(draftKey(id),text&&v?{text,place:v.place,date:v.date}:undefined),
     Vault.setting('jotIndex',[...noteDrafts.keys()])
   ]).then(()=>{
-    if(draftWrites.get(id)===current)draftWrites.delete(id);
-  }).catch(()=>{});
+    if(draftWrites.get(id)===current){draftWrites.delete(id);showJotState(id)}
+  }).catch(()=>{
+    if(draftWrites.get(id)===current){
+      const hint=$('[data-jot-status="'+id+'"]');
+      if(hint)hint.textContent='草稿尚未保存，请点「记下」';
+    }
+  });
   draftWrites.set(id,current);
+}
+function showJotState(id,pending=false){
+  const hint=$('[data-jot-status="'+id+'"]');
+  if(!hint)return;
+  hint.hidden=!noteDrafts.get(id)?.trim();
+  hint.textContent=Vault.warning?'仅暂存本页，请点「记下」并导出备份':pending?'正在保留草稿…':'本机草稿已保留 · 点「记下」写入手账';
 }
 function clearQuickDraft(id){
   noteDrafts.delete(id);storeQuickDraft(id);
@@ -6751,7 +6975,7 @@ async function appendMemory(id,text,emptyOnly=false){
   clearQuickDraft(id);
 }
 function jot(v,p){
-  const value=noteDrafts.get(v.id)||'';
+  const value=noteDrafts.get(v.id)||"";
   const label=v.text||v.spot||v.photos.length||v.tags.length||momentsOf(v).length?'再补一句…':'在'+shortName(p.name)+'，最记得什么？';
   return `<form class="jot" data-note="${h(v.id)}">
     <div class="jot-box">
@@ -6759,14 +6983,14 @@ function jot(v,p){
       <input type="text" maxlength="500" autocomplete="off" aria-label="为${h(shortName(p.name))}补一句记忆" placeholder="${h(label)}" value="${h(value)}">
     </div>
     <button class="jot-save" type="submit" ${value.trim()?'':'disabled'}>记下</button>
-  </form>`;
+  </form><small class="jot-state" data-jot-status="${h(v.id)}" ${value.trim()?'':'hidden'}>${Vault.warning?'仅暂存本页，请点「记下」并导出备份':'本机草稿已保留 · 点「记下」写入手账'}</small>`;
 }
 const journalPanel=$('#panel');
 journalPanel.addEventListener('input',e=>{
   const form=e.target.closest('[data-note]');
   if(!form)return;
   const text=e.target.value,id=form.dataset.note;
-  retainDraft(id,text);
+  retainDraft(id,text);showJotState(id,true);
   $('.jot-save',form).disabled=!text.trim()||noteBusy.has(id);
 });
 journalPanel.addEventListener('submit',guard(async e=>{
@@ -6810,7 +7034,22 @@ function placeTitle(p,tools=''){
     ${en&&en.toLowerCase()!==title.toLowerCase()?`<span class="eyebrow">${h(en)}</span>`:''}
     </div>${tools?`<div class="title-buttons">${tools}</div>`:''}</div>`;
 }
-function memoryBlock(v,p){
+function diaryHead(v,p,visits){
+  const order=[...visits].reverse();
+  const season=Seasons.at(p,v.date);
+  const tabs=visits.length>1?'<nav class="leaf-tabs" aria-label="切换到访">'+order.map((row,i)=>
+    btn('seeVisit','第 '+(i+1)+' 次 · '+h(dateLabel(row.date,'number')),'leaf-tab',row.id,'aria-pressed="'+(v.id===row.id)+'"')).join('')+'</nav>':'';
+  const label=Editions.cover(v)?'旅行照片':'风景插画';
+  const head=btn('cityFilm',Editions.still(v,true)+'<span>'+icon('film',16)+'城市胶片</span><small>'+(season?season+' · ':'')+label+icon('next',13)+'</small>',
+    ui.theme==='film'?'cf-preview':'leaf-scene',v.id);
+  return tabs+head;
+}
+function memoryBlock(v,p,visits){
+  if(visits){
+    return '<div class="memory-body leaf-page">'+diaryHead(v,p,visits)+lensMemory(v)+spotLine(v)+
+      '<div class="leaf-writing">'+memoryWords(v)+btn('editTags',icon('tag',14)+'标签','leaf-edit-tags',v.id,'title="添加或修改标签"')+'</div>'+
+      memoryPhotos(v)+momentStrip(v,p,true)+jot(v,p)+'</div>';
+  }
   return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${CityFilm.preview(v)}${momentStrip(v,p)}${jot(v,p)}</div>`;
 }
 function tripRibbon(t,chosen,question=''){
@@ -6860,7 +7099,7 @@ function renderCity(){
       <div class="title-buttons">${tools}</div>
     </div>
     <div class="ink-title">${placeTitle(p)}
-      ${v?travelSeal(p,v):''}
+      ${v?btn("passport",travelSeal(p,v),"stamp-link",v.id,'title="查看旅行护照" aria-label="查看本次旅行护照印章"'):""}
     </div></header>`;
   const heart=w?`<div class="echo"><div class="spread"><span class="kicker">${h(dateLabel(w.date,'number'))} · ${wish?'许下愿望':'心愿已实现'}</span>${btn('editWish','编辑','text-button',p.id)}</div>${textBody(w.text)}</div>`:'';
   const echoes=p.echoes.slice().reverse();
@@ -6876,7 +7115,7 @@ function renderCity(){
   const recall=!wish&&ui.isHome?recallFor():null;
   const calendarBack=ui.fromCalendar?btn('calendar',icon('left',14)+'回到记忆日历','text-button return-trip',ui.fromCalendar):'';
   return `<div class="journal-page">${context}${lensBack()}${calendarBack}${wanderingBar()}${recall?.exact?recallTeaser(recall):''}${title}
-    ${v?memoryBlock(v,p):''}${compactActions}${heart}${comments}
+    ${v?memoryBlock(v,p,vs):''}${compactActions}${heart}${comments}
     ${v?visitTimeline(vs,v.id):''}
     ${journey}
     ${recall&&!recall.exact?recallTeaser(recall):''}
@@ -6900,6 +7139,7 @@ function jumpToStop(trip,stop){
 }
 Object.assign(actions,{
   seeVisit:id=>{if(visit(id)?.place===ui.pid){ui.focusVisit=id;render({scroll:true})}},
+  editTags:id=>{actions.editVisit(id);const input=$('#extra-tags');input.focus({preventScroll:true});input.scrollIntoView({block:'nearest'})},
   attachNote:id=>{actions.editVisit(id);$('#photo-input').click()},
   ribbonStop:(id,b)=>jumpToStop(b.dataset.tour,id),
   returnTrip:()=>{if(ui.backTrip)jumpToStop(ui.backTrip.trip,ui.backTrip.stop)}
@@ -7447,7 +7687,7 @@ Object.assign(actions,{
 </script>
   <script>
 'use strict';
-// All transfers are explicit. The project directory and the old database are read-only inputs.
+// Manual import and sync. Optional background writes use a separate, explicitly enabled mirror.
 function saveBlob(blob,fileName){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -7464,27 +7704,29 @@ async function filesPanel(){
   const t=totals(data),supports=!!(window.showSaveFilePicker&&window.showOpenFilePicker&&!Vault.warning);
   const advanced=supports?`<div>
     ${sectionHead('跨设备同步文件')}
-    ${muted('把一个 JSON 文件放在你自己的同步盘中。两端选中同一文件，需要交换记录时主动读取或写入。')}
+    ${muted('供不同设备之间手动读取或写入。请与自动备份使用不同文件。')}
     ${sync?.handle?
       `<div class="sync-details"><strong>${h(sync.handle.name)}</strong><small class="block">${sync.local===Vault.revision?'此后本机没有新改动':'本机有新改动'} · ${h(sync.at)}</small>
        ${grouped(secondary('syncRead','读取文件','download'),secondary('syncWrite','写入文件','upload'),btn('syncForget','解除关联','text-button'))}</div>`:
       `<div class="row sync-options">${secondary('syncNew','新建同步文件','plus')}${secondary('syncLink','打开已有文件','file')}</div>`}
     </div>`:muted('此处可通过 JSON 备份跨设备迁移。文件关联功能仅在支持文件选择与写入的浏览器中显示。');
   dialog('数据与备份',`<div class="stack">
-    <div class="notice"><strong>${h(data.profile.name)} · ${Vault.warning?'临时模式':'保存在当前浏览器'}</strong>
+    <div class="notice"><strong>${h(data.profile.name)} · ${Vault.warning?'临时模式':LocalBook.native?'Windows 本机手账':'保存在当前浏览器'}</strong>
       <p>${t.city} 城 · ${t.visits} 次到访 · ${t.photos} 张照片 · ${t.moments} 个瞬间 · ${t.trips} 段旅程</p>${t.inbox?`<p>另有 ${t.inbox} 张待整理照片，一并备份。</p>`:''}
-      <p>${last?'上次导出于 '+h(last.time)+(last.rev===Vault.revision?'':'，之后有新改动'):'建议现在导出一份含照片的备份。'}</p>
+      <p>${last?'上次手动导出于 '+h(last.time)+(last.rev===Vault.revision?'':'，之后有新改动'):LocalBook.native?'修改后自动备份。手动导出可另存一份历史记录。':'建议现在导出一份含照片的备份。'}</p>
     </div>
+    ${LocalBook.native?JsonMirror.panel():''}
     ${mainButton('exportJSON','导出完整备份 · JSON','download')}
     ${secondary('selectImport','导入备份或旧版 data.js','upload')}
     <input type="file" id="backup-file" accept=".json,.js,application/json,text/javascript" hidden>
     ${muted('备份包括个人资料、原文、照片、回声、心愿、人生阶段、同行人、瞬间、待整理照片和已保存的旅程。文件含私人内容，请妥善保管。导入前可预览合并结果。')}
     <div class="small-divider"></div>
+    ${LocalBook.native?'':JsonMirror.panel()+'<div class="small-divider"></div>'}
     ${advanced}
     <div class="small-divider"></div>
     <div>${Vault.canUndo?menuRow('undoFile','撤销上次更改','恢复到上一次保存之前','undo'):''}
     ${menuRow('initialData','查看随附的原始足迹','预览最初的 55 条记录，可合并或恢复','book')}</div>
-    ${muted('v1.4 独立保存。若 v1.3 或之前的版本有新记录，请从相应版本导出完整 JSON，在这里预览并合并。更换浏览器、移动文件或清除站点数据之前，请先导出。')}</div>`,'','files');
+    ${muted('v1.5 独立保存。若 v1.4 或之前的版本有新记录，请从相应版本导出完整 JSON，在这里预览并合并。更换浏览器、移动文件或清除站点数据之前，请先导出。')}</div>`,'','files');
   $('#backup-file').onchange=guard(async e=>{
     const file=e.target.files[0];e.target.value='';
     if(!file)return;
@@ -7494,9 +7736,9 @@ async function filesPanel(){
     finally{if(button.isConnected){button.disabled=false;button.innerHTML=icon('upload')+'导入备份或旧版 data.js'}}
   });
 }
-function previewImport(bundle,label,handle=null){
+function previewImport(bundle,label,handle=null,afterImport=null){
   const merged=Vault.merge(bundle);
-  transfer={...bundle,merged,label,handle,at:Vault.revision};
+  transfer={...bundle,merged,label,handle,afterImport,at:Vault.revision};
   const before=totals(data),incoming=totals(bundle.d),after=totals(merged.d);
   const metrics=[['city','地点'],['visits','到访'],['moments','瞬间'],['photos','已归档照片'],['inbox','待整理照片'],['echoes','回声'],['trips','旅程'],['wishes','想去'],['stages','人生阶段'],['people','旅行伙伴']];
   dialog(handle?'读取同步文件':'确认导入',`<div class="stack">
@@ -7506,7 +7748,7 @@ function previewImport(bundle,label,handle=null){
     </tbody></table>
     <p class="notice">已逐张验证文件里的 ${incoming.photos+incoming.inbox} 张照片。确认前不会更改本机资料。</p>
     <p class="hint">合并会保留本机资料与原有记录。相同到访会补入新照片和瞬间，正文不同或同行人冲突的到访分开保留。替换会用文件中的完整记录取代本机资料。</p>
-    ${handle?muted('确认后会关联这个文件，读取不会回写文件。'):''}
+    ${afterImport?muted('确认后会启用这个专用文件，下一次自动备份将写入确认后的完整手账。取消不会写入。'):handle?muted('确认后会关联这个文件，读取不会回写文件。'):''}
     </div>`,btn('replaceData','替换本机记录','text-button danger')+mainButton('mergeData','确认合并','check'),'import-preview',()=>{transfer=null;filesPanel().catch(reportError)});
 }
 async function useTransfer(replace){
@@ -7518,12 +7760,13 @@ async function useTransfer(replace){
   const chosen=replace?t:t.merged;
   await Vault.commit(structuredClone(chosen.d),chosen.imgs);
   let linked=true;
+  if(t.afterImport)try{await t.afterImport()}catch{linked=false}
   if(t.handle)try{await link(t.handle,t.sourceRevision,replace)}catch{linked=false}
   if(replace)discardQuickDrafts();
   transfer=null;dismiss(false);
   const newest=placesFor(data.visits.slice().sort(recentFirst))[0]||data.places[0];
   setCity(newest?.id||'');render({fit:true,scroll:true});
-  toast(!linked?'记录已导入，关联失败。请重新打开同步文件。':(replace?'已恢复':'合并完成')+' · '+data.visits.length+' 次到访，'+totals(data).photos+' 张照片',true);
+  toast(!linked?(t.afterImport?'已导入，自动备份未连接，请在数据与备份中重新检查。':'记录已导入，关联失败。请重新打开同步文件。'):(replace?'已恢复':'合并完成')+' · '+data.visits.length+' 次到访，'+totals(data).photos+' 张照片',true);
 }
 function minuteStamp(){
   const d=new Date();return dateString(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -7538,6 +7781,7 @@ async function checkPermission(handle,mode){
   if((await handle.requestPermission(settings))!=='granted')throw new Error('没有文件访问权限。可改用导出备份。');
 }
 async function writeSync(handle){
+  await JsonMirror.protect(handle);
   const text=Vault.serialize();
   const writer=await handle.createWritable();
   try{
@@ -7551,6 +7795,7 @@ async function writeSync(handle){
   dismiss(false);toast('同步文件已写入并验证');
 }
 async function readSync(handle){
+  await JsonMirror.protect(handle);
   await checkPermission(handle,'read');
   const f=await handle.getFile();
   const bundle=await Vault.parse(await f.text());
@@ -7563,7 +7808,7 @@ Object.assign(actions,{
   exportJSON:async()=>{
     const text=Vault.serialize();
     await Vault.parse(text);
-    saveBlob(new Blob([text],{type:'application/json'}),'stary-world-v1.4-'+today()+'-'+Date.now().toString().slice(-6)+'.json');
+    saveBlob(new Blob([text],{type:'application/json'}),'stary-world-v1.5-'+today()+'-'+Date.now().toString().slice(-6)+'.json');
     await Vault.setting('lastExport',{time:minuteStamp(),rev:Vault.revision}).catch(()=>{});
     dismiss(false);toast('含照片的备份已生成，请确认文件已保存');
   },
@@ -9079,7 +9324,7 @@ const Rewind=(()=>{
     if(run.foot!==foot){
       fit=true;run.foot=foot;$('#sky').style.setProperty('--time-foot',foot+'px');
     }
-    Scenery.apply(p);
+    Scenery.apply(p,v);
     if(fit)StarMap.redrawSky();
     // All positions are computed against the final scene. Only past stops are interactive.
     StarMap.set(run.points,p.id,isTrip()?run.shown.map(row=>row.place):[],fit);
@@ -9190,7 +9435,7 @@ const CityFilm=(()=>{
       g.imageSmoothingQuality='high';
       g.drawImage(image,(w-iw)*cover.x,(H-ih)*cover.y,iw,ih);
     }else{
-      g.save();Panorama.paint(canvas,'film','lake',w,H,false,true,Panorama.profile(p));g.restore();
+      g.save();Panorama.paint(canvas,'film','lake',w,H,false,true,Panorama.profile(p,v.date));g.restore();
     }
     scale();
     const shade=g.createLinearGradient(0,0,0,H);
@@ -9257,6 +9502,7 @@ const CityFilm=(()=>{
     compose(canvas,w,H,v,s.image,c);
     canvas.dataset.visit=v.id;
     canvas.dataset.kind=s.image?'photo':'art';
+    Seasons.motion($('#cf-life'),s.image||s.edit?null:Panorama.profile(place(v.place),v.date),false);
   }
   function requestPaint(s){
     if(s.frame)return;
@@ -9320,7 +9566,7 @@ const CityFilm=(()=>{
     const f=s.edit,v=s.rows[s.i];
     const upload=btn('filmUpload',icon('photo',21)+'<span>上传照片</span>','cf-upload');
     const choice=(id,src,title)=>btn('filmOption',`<img alt="" src="${src}"><span>${h(title)}</span>${icon('check',15)}`,'cf-option',id,`aria-label="${h(title)}"`);
-    const preset=choice('',Editions.stripImage(place(v.place)),'预设插画');
+    const preset=choice('',Editions.stripImage(place(v.place),v.date),'预设插画');
     const extra=f.extra?choice(f.extra.id,f.extra.src,'新照片'):'';
     $('#cf-options').innerHTML=preset+upload+extra+photos(v).map((id,i)=>choice(id,photoSrc(id),'相册 '+(i+1))).join('');
     updateCover(s);
@@ -9530,7 +9776,7 @@ const CityFilm=(()=>{
     const s=state={rows,i:-1,terms:[],rev:0,grid:false,timer:0,edit:null,frame:0};
     const body=`<div id="cf-view">
       <div class="cf-stage">
-        <canvas id="cf-hero" role="img"></canvas>
+        <canvas id="cf-hero" role="img"></canvas><div id="cf-life" aria-hidden="true"></div>
         <div class="cf-top"><span>${icon('stars',18)}<b id="cf-brand">城市胶片</b></span>
           ${btn('filmGrid',icon('list',16)+'全部 '+rows.length+' 帧','cf-chip')}
         </div>
@@ -9615,6 +9861,1261 @@ const CityFilm=(()=>{
 </script>
   <script>
 'use strict';
+// The standalone browser edition uses only the user's file picker. The optional
+// Windows host exposes exactly one journal next to index.html, never a path API.
+const LocalBook=(()=>{
+  const name='足迹自动备份.json';
+  const port=window.staryDesktop15===true&&location.protocol==='file:'&&window.chrome?.webview;
+  const pending=new Map();
+  const encoder=new TextEncoder();
+  let seq=0;
+  async function hash(bytes){
+    const digest=await crypto.subtle.digest('SHA-256',typeof bytes==='string'?encoder.encode(bytes):bytes);
+    return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  function request(verb,payload=''){
+    return new Promise((resolve,reject)=>{
+      const id=String(++seq);
+      const timer=setTimeout(()=>{pending.delete(id);reject(Error('本地文件响应超时，请先保留手账再重试。'))},45000);
+      pending.set(id,{resolve,reject,timer});
+      try{port.postMessage(id+'|'+verb+'|'+payload)}catch(e){clearTimeout(timer);pending.delete(id);reject(e)}
+    });
+  }
+  async function close(){
+    let answer='wait';
+    try{
+      if($('#auto-state')&&entry?.auto)await entry.auto.flush();
+      // Let a just-submitted transaction or quick note finish before closing.
+      const until=Date.now()+5000;
+      while((Vault.writing||draftWrites.size)&&Date.now()<until)await new Promise(done=>setTimeout(done,25));
+      if(hasDraft?.()||Vault.writing||draftWrites.size)answer='draft';
+      else answer=await JsonMirror.flush()?'ready':'unsynced';
+      if(hasDraft?.()||Vault.writing)answer='draft';
+    }catch{answer='unsynced'}
+    port.postMessage('0|exit|'+answer);
+  }
+  if(port)port.addEventListener('message',({data:msg})=>{
+    if(typeof msg!=='string')return;
+    if(msg==='close'){close();return}
+    const i=msg.indexOf('|'),id=msg.slice(0,i),entry=pending.get(id);
+    if(!entry)return;
+    pending.delete(id);clearTimeout(entry.timer);
+    const result=msg.slice(i+3);
+    if(msg[i+1]==='!')entry.reject(Error(result));else entry.resolve(result);
+  });
+  async function read(handle){
+    if(port)return request('read');
+    return (await handle.getFile()).text();
+  }
+  async function inspect(handle){
+    const text=await read(handle);
+    if(!text&&port)return null;
+    let file;
+    try{file=JSON.parse(text)}catch{}
+    if(file?.autoFile!=='stary-world-v1.5'||file?.app!=='stary-world'||file.version!==5)
+      throw Error('这个文件不是 v1.5 的专用自动备份，已保留原文件。普通备份请用「导入」预览。');
+    const parsed=await Vault.parse(text);
+    const matches=(d,imgs)=>JSON.stringify(d)===JSON.stringify(parsed.d)&&
+      Object.keys(file.images).length===parsed.imgs.size&&[...parsed.imgs].every(([id,url])=>imgs.get(id)===url);
+    const seed=Vault.fromLegacy(travelData);
+    return {hash:await hash(text),parsed,same:matches(data,images),seed:matches(seed.d,seed.imgs)&&seed.imgs.size===parsed.imgs.size};
+  }
+  return {name,native:!!port,hash,read,inspect,
+    write:(before,text)=>request('write',before+'|'+text)};
+})();
+
+</script>
+  <script>
+'use strict';
+// The Windows launcher supplies one fixed destination. Ordinary web pages
+// write only to a file explicitly selected through the browser.
+const JsonMirror=(()=>{
+  const desktop=LocalBook.native,key=desktop?'desktopMirror15':'mirror15';
+  let active=null,timer=0,job=null,error='',started=false,stopping=false;
+  const supported=()=>!!((desktop||window.showSaveFilePicker)&&globalThis.crypto?.subtle&&!Vault.warning);
+  const pending=()=>active&&active.rev!==Vault.revision;
+  const line=()=>error?'JSON 自动备份已暂停':!active?'':job||pending()?'正在备份 JSON…':'JSON 已更新';
+  const short=()=>Vault.warning?'临时模式':error?'备份已暂停':line()||'仅浏览器';
+  const name=()=>desktop?LocalBook.name:active?.handle.name;
+  const conflict='文件已在别处修改，已停止写入。请保留这份文件并预览合并，或停止后新建备份。';
+  const changedElsewhere='另一窗口已更新手账，请刷新后检查备份。';
+  function status(){
+    const bar=$('#storage-status');
+    if(bar){
+      bar.textContent=Vault.warning||(error?'JSON 自动备份已暂停，请到「我的 → 数据与备份」查看。':'');
+      bar.hidden=!bar.textContent;
+    }
+    const state=$('#auto-state');
+    if(state){
+      const local=state.dataset.local,sync=line();
+      state.textContent=[local,/正在|尚未保存/.test(local)&&sync==='JSON 已更新'?'':sync].filter(Boolean).join(' · ');
+      state.classList.toggle('mirror-error',!!error);
+    }
+    const badge=$('#profile-protection');
+    if(badge){
+      badge.textContent=short();
+      badge.classList.toggle('saved',!!active&&!error);
+      badge.classList.toggle('problem',!!error||!!Vault.warning);
+    }
+    if($('#mirror-info')){
+      $('#mirror-info').textContent=error||line()+(active?.at?' · '+active.at:'');
+      $('#mirror-info').classList.toggle('problem',!!error);
+      $('#mirror-retry').hidden=!error;
+    }
+  }
+  function panel(){
+    if(Vault.warning)return muted('当前无法安全地自动备份。请及时手动导出完整 JSON。');
+    if(!supported()&&!active)return muted('当前浏览器只在本机保存。Windows 可用同目录的「Stary World.exe」自动更新足迹自动备份.json。切换前请先导出本机新增记录。');
+    const connect=!!window.showOpenFilePicker?
+      secondary('mirrorConnect','连接「足迹自动备份.json」','file')+muted('选择 v1.5 文件夹中的专用 JSON 并允许写入。浏览器里的新增足迹也会一起备份。'):'';
+    return '<div class="mirror-panel">'+sectionHead('自动备份到 JSON')+
+      (active||desktop?'<strong>'+h(name())+'</strong><p id="mirror-info" role="status" class="'+(error?'problem':'')+'">'+h(error||line()+(active?.at?' · '+active.at:''))+'</p>'+
+        grouped(btn('mirrorRetry',desktop?'检查备份并恢复':'恢复备份','secondary','','id="mirror-retry" '+(error?'':'hidden')),desktop?'':btn('mirrorOff','停止自动备份','text-button'))+
+        muted(desktop?'自动更新启动程序旁的文件，包含手账和照片。需要留存历史时，请另行导出。':'停止只解除自动写入，磁盘上的文件会保留。')
+        :connect+btn('mirrorNew','新建自动备份文件','text-button'))+'</div>';
+  }
+  const lock=fn=>navigator.locks?navigator.locks.request('stary-world-mirror15',fn):fn();
+  const fingerprint=async file=>LocalBook.hash(await file.arrayBuffer());
+  async function backup(current,first=false){
+    const handle=current.handle;
+    if(!desktop&&await handle.queryPermission({mode:'readwrite'})!=='granted')throw Error('浏览器需要重新授权，请点「恢复备份」。');
+    if(!first){
+      const prefs=await Vault.pref(key);
+      if(!prefs||prefs.id!==current.id)throw Error('另一窗口已更改备份设置，请刷新。');
+      current=prefs;
+    }
+    const rev=Vault.revision;
+    if(await Vault.get('revision')!==rev){
+      if(Vault.revision!==rev)return;
+      throw Error(changedElsewhere);
+    }
+    if(rev!==Vault.revision)return;
+    const text=Vault.serialize(!!current.dedicated);
+    if(!desktop){
+      const before=await handle.getFile();
+      if(first?before.size!==0:await fingerprint(before)!==current.hash)throw Error(conflict);
+    }
+    if(!first&&rev===current.rev){active=current;return;}
+    const bytes=new TextEncoder().encode(text),hash=await LocalBook.hash(bytes);
+    if(desktop){
+      if(await Vault.get('revision')!==rev){
+        if(Vault.revision!==rev)return;
+        throw Error(changedElsewhere);
+      }
+      const written=await LocalBook.write(current.hash,text);
+      if(written!==hash)throw Error('自动备份校验失败，请另存完整 JSON。');
+    }else{
+      const writer=await handle.createWritable();
+      try{
+        await writer.write(bytes);
+        const check=await handle.getFile();
+        if(first?check.size!==0:await fingerprint(check)!==current.hash)throw Error(conflict);
+        if(await Vault.get('revision')!==rev){
+          await writer.abort();
+          if(Vault.revision===rev)throw Error(changedElsewhere);
+          return;
+        }
+        await writer.close();
+      }catch(e){try{await writer.abort()}catch{}throw e}
+      if(await fingerprint(await handle.getFile())!==hash)throw Error('自动备份校验失败，请另存完整 JSON。');
+    }
+    const link={...current,hash,rev,at:minuteStamp()};
+    await Vault.setting(key,link);active=link;
+  }
+  function changed(){
+    if(!started||!active||error||job||stopping)return;
+    clearTimeout(timer);timer=setTimeout(run,desktop?320:650);status();
+  }
+  function pause(e){
+    error=e?.name==='NotAllowedError'?'需要写入权限，请点「恢复备份」。':e?.name==='NotFoundError'?'找不到自动备份文件，请停止后新建。':e.message||'文件写入失败，请检查磁盘空间和权限。';
+  }
+  function run(){
+    clearTimeout(timer);
+    if(job||!active||error||stopping)return job;
+    job=lock(()=>backup(active)).catch(pause).finally(()=>{
+      job=null;status();
+      if(pending()&&!error)changed();
+    });
+    status();return job;
+  }
+  async function flush(){
+    while(!error&&!stopping&&(job||pending()))await (job||run());
+    return !error&&!Vault.warning&&!pending()&&(!desktop||!!active);
+  }
+  async function bind(handle,sourceHash,same){
+    const link={id:uid('auto'),dedicated:true,hash:sourceHash,rev:same?Vault.revision:'',at:same?minuteStamp():''};
+    if(!desktop)link.handle=handle;
+    await lock(async()=>{
+      const existing=await Vault.pref(key);
+      if((existing?.id||'')!==(active?.id||''))throw Error('另一窗口已更改备份设置，请刷新。');
+      if(await Vault.get('revision')!==Vault.revision)throw Error(changedElsewhere);
+      const latest=await LocalBook.read(handle);
+      if((latest?await LocalBook.hash(latest):'')!==sourceHash)throw Error(conflict);
+      await Vault.setting(key,link);active=link;error='';
+    });
+    status();
+    if(started&&pending())await run();
+  }
+  async function connect(handle,initial=false){
+    const revision=Vault.revision;
+    const disk=await LocalBook.inspect(handle);
+    if(revision!==Vault.revision)throw Error('手账刚刚有更新，请重新连接。');
+    if(!disk){
+      if(initial&&active)throw Error('找不到足迹自动备份.json。点「检查备份并恢复」可根据本机手账重建。');
+      if(!initial&&!await ask('重建专用备份？','将在程序旁创建「足迹自动备份.json」，使用当前本机手账。','重建'))return;
+      await bind(handle,'',false);return;
+    }
+    // A fresh desktop profile can initialize from its own dedicated file.
+    // An existing journal is never replaced silently, even after a restart.
+    if(initial&&Vault.seeded&&!disk.same){
+      await Vault.commit(disk.parsed.d,disk.parsed.imgs,false);
+      await bind(handle,disk.hash,true);return;
+    }
+    if(disk.same||(!active&&disk.seed)||active?.hash===disk.hash){
+      await bind(handle,disk.hash,disk.same);return;
+    }
+    if(initial)throw Error('专用文件和本机手账不同，已保留两边内容。点「检查备份并恢复」预览合并。');
+    previewImport(disk.parsed,LocalBook.name,null,()=>bind(handle,disk.hash,false));
+  }
+  async function init(){
+    if(Vault.warning)return;
+    active=await Vault.pref(key).catch(()=>null);
+    try{
+      if(desktop)await connect(null,true);
+      else if(active){
+        if(!supported())error='此环境不能持续写入文件。手账仍在本机保存。';
+        else if(await active.handle.queryPermission({mode:'readwrite'})!=='granted')error='浏览器需要重新授权，请点「恢复备份」。';
+        else if(await fingerprint(await active.handle.getFile())!==active.hash)error=conflict;
+      }
+    }catch(e){pause(e)}
+    started=true;
+    if(pending()&&!error)changed();
+    status();
+  }
+  async function avoidManual(handle){
+    const sync=await Vault.pref('sync');
+    if(sync?.handle&&await handle.isSameEntry(sync.handle))throw Error('请勿选择手动同步文件。');
+  }
+  Object.assign(actions,{
+    mirrorConnect:async()=>{
+      if(desktop||!supported()||active||job)return;
+      const [handle]=await window.showOpenFilePicker({...syncOptions,id:'stary-backup',multiple:false});
+      if(handle.name!==LocalBook.name)throw Error('请选择 v1.5 目录下的「'+LocalBook.name+'」。');
+      await avoidManual(handle);
+      await checkPermission(handle,'readwrite');
+      await connect(handle);
+      if(modal.open&&modal.classList.contains('files'))await filesPanel();
+    },
+    mirrorNew:async()=>{
+      if(desktop||!supported()||active||job)return;
+      const handle=await window.showSaveFilePicker({...syncOptions,suggestedName:'Stary-World-v1.5-自动备份-'+today()+'.json'});
+      if((await handle.getFile()).size)throw Error('请选择新文件，已有备份不会被覆盖。');
+      await avoidManual(handle);
+      job=lock(async()=>{
+        if(await Vault.pref(key))throw Error('另一窗口已更改备份设置，请刷新。');
+        await backup({handle,id:uid('auto')},true);
+      });
+      try{await job}finally{job=null}
+      if(!active)throw Error('手账有更新，请重新新建自动备份。');
+      error='';status();if(pending())changed();
+      if(modal.open&&modal.classList.contains('files'))await filesPanel();
+    },
+    mirrorRetry:async()=>{
+      if(job)return;
+      if(desktop){
+        try{await connect(null)}catch(e){pause(e)}
+        status();return;
+      }
+      if(!active)return;
+      await checkPermission(active.handle,'readwrite');
+      if(active.dedicated){await connect(active.handle);return}
+      error='';await run();
+    },
+    mirrorOff:async()=>{
+      if(desktop)return;
+      stopping=true;
+      try{
+        clearTimeout(timer);await job;
+        await lock(async()=>{
+          const saved=await Vault.pref(key);
+          if(saved&&active?.id!==saved.id)throw Error('备份设置已变更，请刷新。');
+          await Vault.setting(key,undefined);active=null;error='';
+        });
+      }finally{stopping=false;if(pending())changed()}
+      status();await filesPanel();
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending()&&!error)run()});
+  window.addEventListener('beforeunload',e=>{if(job||pending()&&!error){e.preventDefault();e.returnValue=''}});
+  async function protect(handle){
+    if(handle?.name===LocalBook.name||active?.handle&&typeof handle?.isSameEntry==='function'&&await handle.isSameEntry(active.handle))
+      throw Error('此文件已用于自动备份，请为手动同步选择其他文件。');
+  }
+  return {init,changed,status,panel,protect,flush,short};
+})();
+
+</script>
+  <script>
+'use strict';
+// One existing visit per editor. Serialize writes and keep its opening snapshot
+// as a single undo step, including pictures removed during the session.
+function entryTags(f){
+  return keys([...f.tags,...($('#extra-tags')?.value||'').split(/[\s，,、;；#＃]+/u)]);
+}
+function inscribe(f){
+  const start=data, id=f.item.id;
+  const status=document.createElement('div');
+  status.id='auto-state';status.setAttribute('role','status');
+  $('.modal-foot',modal).before(status);
+  let dirty=false,busy=null,timer,changed=false,composing=false,closing=false,revision=Vault.revision;
+  function tell(msg,err=false){
+    if(!status.isConnected)return;
+    status.dataset.local=msg;
+    status.classList.toggle('problem',err);JsonMirror.status();
+  }
+  const saved=()=>Vault.warning?tell('仅暂存本页，请及时导出备份',true):tell(changed?'✓ 已自动保存到本机 · '+new Date().toTimeString().slice(0,8):LocalBook.native?'修改后自动保存':'修改后自动保存到当前浏览器');
+  saved();
+  function snapshot(){
+    const date=readDate(),text=$('#memory').value,spot=$('#visit-spot').value.trim();
+    if((!date&&f.dateType!=='unknown')||dateType(date)!==f.dateType||!validateDate(date))throw Error('请填写有效时间，或选择待补');
+    const v={...structuredClone(f.item),date,text,spot,photos:[...f.photos],tags:entryTags(f).filter(t=>!tagsFrom(text).includes(t))};
+    if(v.filmCover&&!v.photos.includes(v.filmCover.photo))v.filmCover=null;
+    if(momentsOf(v).length)repairPhotoLinks(v);
+    putPeople(v,parsePeople($('#visit-people').value));
+    return v;
+  }
+  async function drain(){
+    while(dirty&&!composing){
+      dirty=false;
+      try{
+        if(Vault.revision!==revision)throw Error('手账已在其他操作中更新，请重新打开本次到访');
+        const v=snapshot(),next=structuredClone(start),i=next.visits.findIndex(row=>row.id===id);
+        next.visits[i]=v;cleanJournal(next);
+        if(JSON.stringify(visit(id))!==JSON.stringify(v)){
+          await Vault.commit(next,new Map(f.pending),true,start);
+          revision=Vault.revision;changed=true;
+          if(noteDrafts.has(id))storeQuickDraft(id);
+        }
+      }catch(e){
+        dirty=true;tell('尚未保存 · '+(e.message||'请重试'),true);return false;
+      }
+    }
+    if(!dirty)saved();
+    return !dirty;
+  }
+  async function flush(){
+    clearTimeout(timer);
+    if(!busy)busy=drain().finally(()=>{busy=null});
+    const ok=await busy;
+    return ok&&dirty&&!composing?flush():ok;
+  }
+  function queue(now=false){
+    if(!status.isConnected||closing)return;
+    dirty=true;clearTimeout(timer);tell('正在保存到本机…');
+    if(!composing){if(now)flush();else timer=setTimeout(flush,280)}
+  }
+  const form=$('.dialog-scroll',modal);
+  form.addEventListener('compositionstart',()=>{composing=true;clearTimeout(timer);tell('正在输入…')});
+  form.addEventListener('compositionend',()=>{composing=false;queue()});
+  form.addEventListener('input',e=>{if(e.target.type!=='file')queue()});
+  form.addEventListener('change',e=>{if(e.target.type!=='file')queue(true)});
+  async function finish(back){
+    if(closing||composing)return;
+    if(f.working){tell('正在处理照片，请稍候…');return}
+    closing=true;form.inert=true;
+    try{
+      if(!await flush()){
+        if(!back||!await ask('仍有修改未保存','继续编辑可修正问题。离开将放弃尚未写入的部分，已保存的内容会保留。','放弃未保存部分',true))return;
+      }
+      clearTimeout(timer);
+      dismiss(back);
+      if(changed){
+        if(ui.tab==='map'&&ui.pid===f.p.id)ui.focusVisit=id;
+        render();
+        if(!modal.open)toast(Vault.warning?'仅本页保存，请导出备份':'本次修改已自动保存',true);
+      }
+    }finally{closing=false;form.inert=false}
+  }
+  f.auto={flush,queue,finish,pending:()=>!!(dirty||busy||composing||f.working)};
+}
+document.addEventListener('click',e=>{
+  const key=e.target.closest('[data-act]')?.dataset.act;
+  if($('#auto-state')&&['dateType','dateToday','adoptDay','entryTag','entryCompanion','removePhoto','firstPhoto'].includes(key))entry.auto.queue(true);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&$('#auto-state'))entry.auto.flush();
+});
+
+</script>
+  <script>
+'use strict';
+// A paper leaf bends round a slanted cylinder. The page below stays still.
+// For a backwards turn we run the same geometry from the spine to the corner.
+const PageTurn=(()=>{
+  function canvas(w,h){
+    const a=document.createElement('canvas');a.width=w;a.height=h;return a;
+  }
+  function paperBack(face,w,h,cover){
+    const back=canvas(w,h),g=back.getContext('2d');
+    g.fillStyle=cover?'#e8d5ac':'#fcf5df';g.fillRect(0,0,w,h);
+    if(!cover){
+      g.globalAlpha=.095;g.drawImage(face,0,0,w,h);g.globalAlpha=1;
+    }
+    g.save();g.scale(w/800,h/1040);
+    g.lineWidth=1.5;g.strokeStyle=cover?'#99713694':'#a9855947';
+    g.strokeRect(28,28,744,984);g.strokeRect(34,34,732,972);
+    g.fillStyle=cover?'#8b62322c':'#80644412';
+    const sparkle=new Path2D('M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8');
+    for(let y=70;y<1000;y+=38)for(let x=58+((y-70)%76?0:18);x<751;x+=44){
+      g.save();g.translate(x,y);g.fill(sparkle);g.restore();
+    }
+    g.translate(400,520);g.strokeStyle=cover?'#986c3340':'#9271551c';
+    for(let k=0;k<32;k++){g.rotate(Math.PI/32);g.beginPath();g.ellipse(0,0,212,114,0,0,2*Math.PI);g.stroke()}
+    g.restore();return back;
+  }
+  function create(area,from,to,dir,where=.9,cover=false){
+    const w=Math.max(320,Math.min(970,Math.round(area.clientWidth*Math.max(1.5,Math.min(2,devicePixelRatio))))),h=Math.round(w*1.3);
+    const sheet=canvas(w,h),c=sheet.getContext('2d',{alpha:false});
+    sheet.className='pp-curl';sheet.setAttribute('aria-hidden','true');
+    sheet.dataset.direction=dir>0?'next':'previous';
+    const face=dir>0?from:to,under=dir>0?to:from,back=paperBack(face,w,h,cover);
+    const pi=Math.PI,limit=2*w;
+    let raf=0,at=0,stopped=false;
+    function mount(){
+      if(!sheet.isConnected)area.append(sheet);
+      area.classList.add('pp-turning');
+    }
+    function draw(progress){
+      at=Math.max(0,Math.min(progress,1));
+      const q=dir>0?at:1-at;
+      c.setTransform(1,0,0,1,0,0);
+      c.drawImage(under,0,0,w,h);
+      if(q>=1)return;
+      if(q<=0){c.drawImage(face,0,0,w,h);return}
+      const lift=Math.sin(pi*q),tilt=(where<.5?-1:1)*(.11+.25*Math.abs(2*where-1))*(1-.68*q)*Math.pow(lift,.68);
+      const cos=Math.cos(tilt),sin=Math.sin(tilt);
+      const max=w*cos+Math.max(0,h*sin),min=Math.min(0,h*sin);
+      const radius=(cover ? .146 : .108)*w*Math.pow(lift,.73);
+      const edge=max-(max-min)*q,axis=edge-radius;
+      c.rotate(tilt);
+      const shade=(x1,x2,stops)=>{
+        const g=c.createLinearGradient(x1,0,x2,0);
+        for(const [offset,ink] of stops)g.addColorStop(offset,ink);
+        c.fillStyle=g;c.fillRect(x1,-limit,x2-x1,2*limit);
+      };
+      // A shadow and contact line fall on the exposed, stationary page.
+      shade(edge-1,edge+radius*1.72,[[0,'#3723127d'],[.16,'#4b2b1552'],[.52,'#502f191e'],[1,'#542e1000']]);
+      function piece(tex,x1,x2,u1,u2,ink,shadow=false){
+        if(x2<=x1||x2<min||x1>max)return;
+        c.save();
+        c.beginPath();c.rect(x1-.55,-limit,x2-x1+1.1,2*limit);c.clip();
+        c.translate(x1,0);c.scale((x2-x1)/(u2-u1),1);c.translate(-u1,0);
+        c.rotate(-tilt);
+        if(shadow){
+          c.shadowColor='#32190673';c.shadowOffsetX=-radius*.13;c.shadowOffsetY=radius*.22;c.shadowBlur=radius*.45;
+        }
+        c.drawImage(tex,0,0,w,h);
+        if(shadow){c.shadowBlur=c.shadowOffsetX=c.shadowOffsetY=0;c.shadowColor='transparent'}
+        if(ink){c.fillStyle=ink;c.fillRect(0,0,w,h)}
+        c.restore();
+      }
+      piece(face,-limit,axis,-limit,axis);
+      // Each narrow band keeps its original arc length on the printed face.
+      // The returning side uses the reverse texture, with no live stamp targets.
+      const steps=Math.max(4,Math.min(20,Math.round(radius*.3)));
+      function bend(reverse){
+        for(let k=0;k<steps;k++){
+          const a=pi*.5*k/steps,b=pi*.5*(k+1)/steps;
+          const u1=axis+radius*(reverse?pi-a:a),u2=axis+radius*(reverse?pi-b:b);
+          if(Math.min(u1,u2)>max)continue;
+          const x1=axis+radius*Math.sin(a),x2=axis+radius*Math.sin(b);
+          const fraction=(k+.5)/steps;
+          const amount=reverse ? .49*Math.sin(pi*fraction)**2-.33*fraction**5 : .05*Math.sin(fraction*pi)-.38*fraction**3;
+          const light=amount>0?'rgba(255,255,243,'+amount+')':'rgba(55,31,10,'+(-amount)+')';
+          piece(reverse?back:face,x1,x2,u1,u2,light);
+        }
+      }
+      bend(false);
+      if(axis+pi*radius>min){
+        const reflect=2*axis+pi*radius;
+        piece(back,-limit,axis,reflect+limit,reflect,'#805b2710',true);
+      }
+      bend(true);
+      c.setTransform(1,0,0,1,0,0);
+    }
+    function dispose(){
+      stopped=true;cancelAnimationFrame(raf);sheet.remove();
+      area.classList.remove('pp-turning');
+      sheet.width=back.width=1;
+    }
+    function settle(complete,done){
+      const start=at,end=complete?1:0,delta=end-start;
+      const ms=complete?(cover?660:550)*Math.pow(Math.abs(delta),.62):275;
+      let time;
+      function step(now){
+        if(stopped)return;
+        if(!area.isConnected){dispose();return}
+        time??=now;
+        const t=ms?Math.min(1,(now-time)/ms):1;
+        const ease=start===0 ? .5-.5*Math.cos(pi*t) : 1-(1-t)**2;
+        if(t>=1||reduceMotion()||!ui.motion){dispose();done();return}
+        draw(start+delta*ease);
+        raf=requestAnimationFrame(step);
+      }
+      mount();draw(start);raf=requestAnimationFrame(step);
+    }
+    return {draw,mount,settle,dispose};
+  }
+  return {create};
+})();
+
+</script>
+  <script>
+'use strict';
+const Passport=(()=>{
+  const covers=[['松绿','#123e39','#edd3a2'],['酒红','#662536','#ffe0ac'],['午夜蓝','#172e50','#f2daa7'],['象牙白','#eee1be','#75452b']];
+  const inks=['#225e61','#a34632','#355381','#873645','#755339','#2e6a50','#574173'];
+  const engravings={
+    武汉:'M-85 27H85M-85 18H5M-85 11H0M-82 18l8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7M-66 18v9m37-9v9 M8 26V8L-3 9 33-5 69 9 57 8v18M7 8h51M14 4v-9L1-4 33-17 65-4 51-5V3M14-5h37M18-11v-7L7-17 33-30 59-17 48-18v8M17-18h30M33-30v-9M23 26V12h20v14M33 14v12',
+    杭州:'M-86 25h174M-72 25V10h44v15M-77 11l27-13 27 13ZM-66 5V-4h32V5M-73-4l23-11 23 11ZM-62-10v-9h24v9M-68-19l18-10 18 10ZM-50-29v-10M-13 24Q32-18 81 24M-6 24Q32-10 74 24M-50 12v10M-60 12v10M-40 12v10M7 10V4m12 1v-7m12 5v-8M-25 30h43m9 0h13',
+    上海:'M-82 28H82M-74 27V0h16v27M-47 28l8-20m20 20-10-20M-38-5v-16h7v16M-34-29v-11M-34-22a5 5 0 1 1 .01 0M-34 10a9 9 0 1 1 .01 0M-7 27V-9l16-7v43M17 27v-49H35v49M21-17l5 7 5-7ZM45 27Q44-6 54-30L67-36Q56-8 65 27',
+    青岛:'M-82 23q20-10 42-2t40 0 40 0 40 0M-82 30q20-10 42-2t40 0 40 0 40 0M-50 16l6-28h19l6 32m-28-24h23m-24 10h26M-51-13h33l-4-6h-25zM-41-19v-9h13v9M-45-28l11-7 11 7ZM-18-22L43-30M-18-19l61 4M9 3q7-9 17 0 7-10 15-7m6 14q6-7 12 0 4-8 10-7',
+    重庆:'M-86 27L-68 7H-38L-24 19H39L64-8 86 25M-85-9H83M-62-8v15m0-16v-25m111 25v-25m0 25v15M-62-33Q-4 9 49-33L77-10M-62-33L-84-10M-31-15v6m54-6v6M-44-3h43l9 9h-52zM-36 0h5m5 0h5m5 0h5M-53 27V15h11v12M52 26V13h11v13'
+  };
+  const motifs={
+    hill:'M-84 12H84M-84 21H84M-52 30V-36H-45V30M45 30V-36H52V30M-84 9Q-65 0-52-30M-45-30Q0 43 45-30M52-30Q65 0 84 9M-32-11v23M-17 2v10M0 6v6m17-10v10m15-23v23M-18 29h39',
+    wall:'M-84 28V6h10v-5h9v5h10v-5h9v5h92v-5h9v5h10v-5h9v5h10v22ZM-39 3v-12h78V3M-52-9H52L26-21h-52ZM-30-19v-8h60v8M-41-27H41L0-40ZM-12 27v-5a12 12 0 0 1 24 0v5M-67 16h17m101 0h17',
+    terrace:'M-83 27H83M-69 27V14H69V27M-48 14V2h96v12M-63 2Q-44 0-32-9h64Q44 0 63 2ZM-33-8v-7h66v7M-48-15l22-9h52l22 9ZM-19-25v-7h38v7M-29-32L0-40l29 8ZM-55 20h110M-29 5v7m14-7v7M0 5v7m15-7v7m14-7v7',
+    hall:'M-84 31H84M-69 31v-9H69v9M-50 22V8H50v14M-61 8Q-25 4 0-16Q25 4 61 8ZM-35-2v-8h70v8M-45-10Q0-37 45-10ZM-30-19v-6h60v6M-40-25Q0-44 40-25ZM0-38v-4M-31 10v10m14-10v10M0 10v10m17-10v10m14-10v10',
+    field:'M-85 16Q-55-8 0 10T85 8M-85 29H85M-43 29V14Q-15-18 19 14v15M-45 16h67M-18 28V21H-8v7M-12 0v-27l19 5-19 5M45-2v-23m-12 7 12-7 16 5M-69-13q10-10 17 0 8-11 17-6',
+    sail:'M-85 25q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0M-42 12H33L20 22h-51ZM-1 8v-46M-7-30Q-24-8-32 5h25ZM5-26V5h21ZM38 9h36L64 19H44ZM53 5v-27L38 5ZM-78-22q10-7 16 4 10-10 18-3',
+    peaks:'M-89 22L-53-18-41-7-12-39 17-5 39-27 87 22ZM-34-15l12-2 5 6 5-8 10 7 5-10M25-13l11-1 5 7 8-10M-72 31h48m14 0h31m10 0h24',
+    cable:'M-86 26Q-24-7 5 12T85 8M-69-25L77 3M-23-16v9h42v26h-66V-7h24M-40-2h15V8h-15ZM-19-2h13V8h-13ZM0-2h13V8H0Z',
+    rim:'M-85 28H85M-45 26l17-31 17 31M-28-5m-30 0a30 30 0 1 1 60 0a30 30 0 1 1-60 0M-58-5H2M-28-35v59M-49-26l42 42M-7-26l-42 42M10 26V4h17v22m5 0V-14h16v40m6 0V1h17v25M40-14v-7',
+    spire:'M-86 28H86M-62 25V9h19v16m5 0v-39h25v39m4 0V2h19v23M26 25L34-12h8L50 25M38-25v-15M19-17Q38-32 57-17L42-12H34ZM62 25V8h10v17',
+    valley:'M-85 21L-51-20-25 5 0-10 16 4M-85 28H85M35 26v-48M10 7l25-15L61 7ZM14-8l21-14L56-8ZM19-20l16-13L51-20ZM35-32v-7M17 11v15m36-15v15M-64 12h28',
+    karst:'M-85 21q13-2 15-18t7-16q10-1 15 34 5-53 16-55 18-4 22 55 11-30 17-30t16 30Q29-24 41-24 55-23 59 21q13-28 24 0M-83 28h43m13 0h54m7 0h32',
+    arch:'M-88 19H-56Q0-58 56 19H88M-80 27H-47Q0-44 47 27H80M-37 0v-9m16-3v-9M0-19v-9m21 16v-9m16 21v-9M-70 6v-17l9-7 9 7v17M61 5v-26m-8-1 8-8 8 8',
+    boat:'M-82 26h164M-72 12Q-12 24 67 10l-15 12H-46ZM-39 14Q-38-9-17-9H17Q36-9 36 14M-17-9v22M-2-9v22M13-9v22M-56 5l-9-37m9 6-10 7-9-6M46-16q7-8 15 1 7-10 15-6',
+    canal:'M-85 20H85M-77 20V-8l20-14 19 14v28m-44-28h48m-26 26V6h9v12M-32 17q27-48 55 0M-24 17q19-35 39 0M37 19V-17L55-32 76-17V19M32-16h48M48-5h9v9h-9ZM-70 30h49m12 0h43m8 0h31',
+    temple:'M-81 28H81M-62 25V14l17-4v-8l8-4v-13l7 13 7 4v9h41V0l10-9 10-29 11 29 10 10v8l12 5v11M-18 6l18-23L18 6ZM-12 25V7H12v18M34 24V8h10v16M-53 14h31m46-9h30',
+    kite:'M-79 26Q-60 9-29 18T37 20L64 2 79 14M-4-14L12-36 33-12 10 9ZM-4-14l37 2M12-36L10 9Q2 25-19 24M-62-22q11-9 18 2 8-10 18-3',
+    falls:'M-84-2l31-27 23 17h47l22-18L80 5M-32-12Q-18-9-31 24M-15-12q11 10-4 36M2-12Q-6 5 3 24M17-12q-3 10 13 36M-78 28q11-6 22 0t22 0 22 0 22 0 22 0 22 0 22 0',
+    train:'M-84 24H84M-76 14H58Q77 15 64 3L48-9H-75ZM-63 8V-3h15V8ZM-37 8V-3h15V8ZM-11 8V-3H4V8ZM16 8V-3h15V8ZM-65-15l30-22 20 18L5-35 29-15M-45 14v10m63-10v10'
+  };
+  const subjects={鄂州:'arch',黄冈:'boat',南昌:'terrace',潍坊:'kite',安顺:'falls',绍兴:'boat',成都:'canal',宜昌:'hill',黔东南:'terrace',大连:'sail',贵阳:'arch',绍兴市:'boat',株洲:'train',甘孜:'peaks',延边:'peaks',大同:'terrace',中山:'hill',韶关:'karst',咸宁:'canal',张家口:'peaks',惠州:'arch',吉林:'hill',洛阳:'karst',衡阳:'temple',遵义:'wall',南京:'wall',西安:'terrace'};
+  const latin={鄂州:'Ezhou',黄冈:'Huanggang',延边:'Yanbian',黔南:'Qiannan',黔东南:'Qiandongnan',迪庆:'Diqing',甘孜:'Garze',咸宁:'Xianning',抚州:'Fuzhou',乌兰察布:'Ulanqab',恩施:'Enshi',株洲:'Zhuzhou',韶关:'Shaoguan',衡阳:'Hengyang',安顺:'Anshun',保定:'Baoding',潍坊:'Weifang',中山:'Zhongshan',大同:'Datong',张家口:'Zhangjiakou',秦皇岛:'Qinhuangdao',遵义:'Zunyi',宜昌:'Yichang'};
+  const frames=['M-145 0a145 128 0 1 0 290 0a145 128 0 1 0-290 0Z','M-144-79L-78-124H78L144-79V79L78 124H-78L-144 79Z','M-120-114H120Q149-114 149-85V85Q149 114 120 114H-120Q-149 114-149 85V-85Q-149-114-120-114Z','M-140 109V-11C-140-162 140-162 140-11V109Z','M-146 0Q-157-122 0-122T146 0Q157 122 0 122T-146 0Z'];
+  let s;
+  function pageArt(page,no,total,color,positions){
+    const cv=document.createElement('canvas');cv.width=1200;cv.height=1560;
+    const c=cv.getContext('2d');c.scale(1.5,1.5);
+    let seed=47;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const cover=page.type==='cover',intro=page.type==='intro';
+    const [_,paper,foil]=covers[color],ink=cover?foil:'#295452',red=cover?foil:'#a04c35';
+    function label(value,x,y,size,col=ink,font='Georgia,"SimSun",serif',max=700){
+      c.fillStyle=col;c.font=size+'px '+font;c.textAlign='center';c.fillText(value,x,y,max);
+    }
+    function line(d,col=ink,width=2){
+      c.strokeStyle=col;c.lineWidth=width;c.stroke(new Path2D(d));
+    }
+    function ellipse(x,y,r,ry,col,width=2){
+      c.beginPath();c.ellipse(x,y,r,ry,0,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=width;c.stroke();
+    }
+    function star(x,y,r,col){
+      c.save();c.translate(x,y);c.scale(r/10,r/10);c.fillStyle=col;
+      c.fill(new Path2D('M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12'));c.restore();
+    }
+    c.fillStyle=cover?paper:'#f8efd9';c.fillRect(0,0,800,1040);
+    const shade=c.createLinearGradient(0,0,800,0);
+    for(const [p,a] of [[0,.25],[.022,.05],[.036,.17],[.055,.025],[.15,0],[.95,0],[1,.07]])shade.addColorStop(p,'rgba(36,19,10,'+a+')');
+    c.fillStyle=shade;c.fillRect(0,0,800,1040);
+    for(let j=0;j<38000;j++){
+      c.fillStyle=random()<.5?'#56220a0d':'#ffffff10';c.fillRect(random()*800,random()*1040,random()*3,random()*2);
+    }
+    c.globalAlpha=.085;
+    for(let i=0;i<42;i++){
+      c.save();c.translate(409,526);c.rotate(i*Math.PI/42);ellipse(0,0,346,228,ink,1.2);c.restore();
+    }
+    c.globalAlpha=1;
+    if(cover||intro){
+      for(let d of [48,57]){c.strokeStyle=ink;c.lineWidth=d===48?2:1;c.strokeRect(d,d,800-2*d,1040-2*d)}
+      for(let x of [56,744])for(let y of [56,984])star(x,y,14,ink);
+      label('S T A R Y   ·   W O R L D',400,154,30);
+      label(cover?'旅 行 护 照':'旅 行 足 迹',400,238,50);
+      label(cover?'P  A  S  S  P  O  R  T':'C O L L E C T I O N    /    '+pad(page.number),400,285,21);
+      c.save();c.translate(400,520);
+      for(let r of [151,161,183])ellipse(0,0,r,r,ink,r===161?2:1.3);
+      for(let i=0;i<72;i++){c.rotate(Math.PI/36);line('M0-165V-'+(i%3===0?179:172),ink,1.6)}
+      c.globalAlpha=.65;
+      for(let r of [55,110])ellipse(0,0,r,151,ink,1.3);
+      for(let y of [-90,-50,0,50,90])ellipse(0,y,Math.sqrt(151*151-y*y),20,ink,1);
+      c.globalAlpha=1;
+      line('M-108 13L-64-72 12-29 98-96 68 54-28 89-108 13',ink,2.6);
+      for(let [x,y,r] of [[-108,13,11],[-64,-72,14],[12,-29,32],[98,-96,12],[68,54,13],[-28,89,16],[-206,-138,7],[210,114,9],[199,-131,14],[-221,84,12]])star(x,y,r,ink);
+      c.restore();
+      label(cover?data.profile.name:page.country,400,807,55,ink,undefined,590);
+      label(page.info,400,868,25,red,undefined,620);
+      line('M255 921H370M430 921H545',ink,1.3);star(400,921,10,red);
+    }else{
+      label(page.country,400,63,30,ink,undefined,450);
+      label('S T A R Y',115,60,17);label('Nº   '+pad(no),690,60,19);
+      line('M64 85H736M64 966H736',ink,1.2);
+      label('T R A V E L    S T A M P S',217,1006,17);
+      label((page.region||page.country)+'   /   '+pad(no)+'  ·  '+pad(total),615,1006,20,ink,undefined,300);
+      page.rows.forEach((v,r)=>{
+        const i=page.slots?page.slots.indexOf(v):r;
+        const p=place(v.place),name=shortName(p.name),code=Panorama.profile(p).seed;
+        const col=inks[(code>>>8)%inks.length],offset=positions.get(v.id)||[0,0];
+        const frame=frames[({武汉:0,杭州:0,重庆:1,上海:2,青岛:4,北京:3,西安:3})[name]??code%5];
+        c.save();c.translate(222+356*(i%2)+offset[0],235+289*Math.floor(i/2)+offset[1]);
+        c.rotate(((code%13)-6)*Math.PI/180);c.scale(.93,.93);
+        c.lineCap='round';c.lineJoin='round';c.globalAlpha=.92;
+        line(frame,col,4.3);c.save();c.scale(.946,.936);line(frame,col,1.7);
+        c.scale(.96,.96);c.setLineDash([1,6]);line(frame,col,2);c.restore();
+        label(cap(name,12),0,-48,33,col,undefined,164);
+        c.save();c.translate(0,-1);
+        const glyph=Object.hasOwn(engravings,name)?engravings[name]:motifs[Object.hasOwn(subjects,name)?subjects[name]:Panorama.profile(p).theme];
+        if(glyph)line(glyph,col,2.8);
+        else{
+          const temp=document.createElement('div');temp.innerHTML=travelSeal(p,v);
+          const d=$('g path',temp).getAttribute('d');
+          c.translate(-80,-74);c.scale(2.88,2.14);line(d,col,1.2);
+        }
+        c.restore();
+        star(-104,-5,8,col);star(104,-5,8,col);
+        line('M-91 39H91M-86 71H86',col,1.9);
+        label(dateLabel(v.date,'number'),0,63,25,col,undefined,175);
+        label((cityEn(p)||(Object.hasOwn(latin,name)&&latin[name])||p.country).toUpperCase(),0,91,15,col,undefined,136);
+        c.globalAlpha=.43;c.fillStyle='#fcf1db';
+        for(let z=0;z<1600;z++)c.fillRect(random()*300-150,random()*260-130,random()*3,random()*2);
+        c.restore();
+      });
+    }
+    return cv;
+  }
+
+  // A local image-based PDF. No fonts, uploads or print server required.
+  async function pdf(book){
+    const out=[],offset=[0];let n=0;
+    const add=x=>{const bytes=typeof x==='string'?new TextEncoder().encode(x):x;out.push(bytes);n+=bytes.length};
+    const obj=(i,text)=>{offset[i]=n;add(i+' 0 obj\n'+text+'\n')};
+    const end=()=>add('endobj\n');
+    add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');end();
+    const count=book.pages.length;
+    obj(2,'<< /Type /Pages /Count '+count+' /Kids ['+book.pages.map((_,i)=>(i*3+3)+' 0 R').join(' ')+'] >>');end();
+    for(let i=0;i<count;i++){
+      if(book!==s)return;
+      $('#pp-pdf').textContent='制作中 '+(i+1)+' / '+count;
+      const cv=pageArt(book.pages[i],i+1,count,book.color,book.positions);
+      const blob=await new Promise(done=>cv.toBlob(done,'image/jpeg',.94));
+      const img=new Uint8Array(await blob.arrayBuffer()),j=i*3+3;
+      cv.width=cv.height=1;
+      obj(j,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 520] /Resources << /XObject << /Picture '+(j+2)+' 0 R >> >> /Contents '+(j+1)+' 0 R >>');end();
+      const draw='q 400 0 0 520 0 0 cm /Picture Do Q\n';
+      obj(j+1,'<< /Length '+draw.length+' >>\nstream');add(draw+'endstream\n');end();
+      obj(j+2,'<< /Type /XObject /Subtype /Image /Width 1200 /Height 1560 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream');
+      add(img);add('\nendstream\n');end();
+    }
+    const pos=n;
+    add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');
+    offset.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
+    add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n');
+    if(book===s)saveBlob(new Blob(out,{type:'application/pdf'}),'Stary-Passport-'+today()+'.pdf');
+  }
+  function pages(){
+    const rows=chronologicalRows(data.visits.filter(v=>v.date)).concat(data.visits.filter(v=>!v.date));
+    const countries=keys(rows.map(v=>place(v.place).country));
+    const count=vs=>new Set(vs.map(v=>v.place)).size+' 城   ·   '+vs.length+' 枚纪念章';
+    const list=[{type:'cover',info:countries.length+' 国   ·   '+count(rows)}];
+    for(const [i,country] of countries.entries()){
+      const local=rows.filter(v=>place(v.place).country===country);
+      list.push({type:'intro',country,number:i+1,info:count(local)});
+      for(let j=0;j<local.length;j+=6){
+        const batch=local.slice(j,j+6);
+        const slots=Array(6).fill(null);
+        for(const row of batch){
+          const spot=s.order.get(row.id);
+          if(Number.isInteger(spot)&&spot>=0&&spot<6&&!slots[spot])slots[spot]=row;
+        }
+        for(const row of batch)if(!slots.includes(row))slots[slots.indexOf(null)]=row;
+        list.push({type:'page',country,slots,rows:slots.filter(Boolean)});
+      }
+    }
+    if(!s.region)return list;
+    const filtered=rows.filter(v=>regionName(place(v.place).country,place(v.place).province)===s.region);
+    const result=[];
+    for(let j=0;j<filtered.length;j+=6)result.push({type:'page',country:s.region,region:s.region,rows:filtered.slice(j,j+6)});
+    return result;
+  }
+  async function remember(){
+    const prefs={color:s.color,positions:[...s.positions],order:[...s.order]};
+    try{await Vault.setting('passport15',prefs)}catch{toast('护照排版仅在本页有效')}
+  }
+  const art=i=>pageArt(s.pages[i],i+1,s.pages.length,s.color,s.positions);
+  function halt(){
+    if(!s)return;
+    s.flip?.dispose();s.flip=null;s.grab=null;
+  }
+  function renderPage(prepared=null){
+    halt();
+    const page=s.pages[s.i],area=$('#pp-sheet');
+    s.pick=null;
+    area.classList.toggle("pp-edit",!!s.edit);
+    area.replaceChildren(prepared||art(s.i));
+    area.setAttribute('aria-label',page.type==='cover'?'旅行护照封面':page.country+' · 第 '+(s.i+1)+' 页');
+    $('#pp-no').value=s.i;
+    $('#pp-prev').disabled=s.i===0;$('#pp-next').disabled=s.i===s.pages.length-1;
+    $('#pp-move').hidden=!page.rows||!!s.region;
+    $('#pp-move').textContent=s.edit?'完成排版':'调整章位';
+    $('#pp-swatches').hidden=page.type!=='cover';
+    for(const b of $$('#pp-swatches button'))b.setAttribute('aria-pressed',String(+b.dataset.id===s.color));
+    $('#pp-tip').textContent=page.type==='cover'?'选一款封皮，轻触或左滑翻开':page.type==='intro'?'轻触查看 '+page.country+' 的足迹':s.edit?'拖动印章，或先选章再点目标位置':'点印章回到手账 · 左右拖动翻页';
+    if(!page.rows){
+      area.insertAdjacentHTML('beforeend',btn('ppTurn','','pp-open','1','aria-label="翻开下一页"'));return;
+    }
+    const slots=page.slots||page.rows;
+    function move(from,to){
+      if(from!==to){
+        [slots[to],slots[from]]=[slots[from],slots[to]];
+        slots.forEach((row,i)=>{if(row)s.order.set(row.id,i)});
+        page.rows=slots.filter(Boolean);
+      }
+      remember();renderPage();
+    }
+    slots.forEach((v,i)=>{
+      if(!v&&!s.edit)return;
+      const name=v?place(v.place).name+' '+dateLabel(v.date):'空白位置 '+(i+1);
+      const b=document.createElement('button');b.className=v?'pp-hit':'pp-blank';b.dataset.id=v?.id||'';b.dataset.slot=i;
+      b.setAttribute('aria-label',name);b.title=name;
+      b.style.left=(5.5+44.5*(i%2))+'%';b.style.top=(8.7+27.8*Math.floor(i/2))+'%';
+      b.onclick=()=>{
+        if(!s||s.swiped||s.flip)return;
+        if(!s.edit){halt();s=null;openVisit(v.id);return}
+        if(!s.pick){
+          if(v){s.pick=b;b.classList.add('picked')}
+          return;
+        }
+        move(Number(s.pick.dataset.slot),i);
+      };
+      b.onpointerdown=e=>{
+        if(!s.edit||!v)return;
+        const x=e.clientX,y=e.clientY,pos=s.positions.get(v.id)||[0,0],scale=800/area.clientWidth;
+        let dest=i,offset=pos;
+        b.setPointerCapture(e.pointerId);
+        b.onpointermove=ev=>{
+          if(!b.hasPointerCapture(e.pointerId))return;
+          const dx=ev.clientX-x,dy=ev.clientY-y;
+          if(Math.hypot(dx,dy)<4&&!s.swiped)return;
+          s.swiped=true;
+          const clamp=(x,n)=>Math.max(-n,Math.min(n,x));
+          const px=pos[0]+dx*scale,py=pos[1]+dy*scale;
+          const col=Math.max(0,Math.min(1,Math.round(i%2+px/356)));
+          const row=Math.max(0,Math.min(2,Math.round(Math.floor(i/2)+py/289)));
+          dest=col+row*2;
+          offset=[clamp(px-(col-i%2)*356,24),clamp(py-(row-Math.floor(i/2))*289,12)];
+          b.style.translate=dx+'px '+dy+'px';b.classList.add('picked');
+          for(const el of $$('[data-slot]',area))el.classList.toggle('target',Number(el.dataset.slot)===dest);
+        };
+        b.onpointerup=()=>{
+          if(!s?.swiped)return;
+          s.positions.set(v.id,offset);move(i,dest);
+          setTimeout(()=>{if(s)s.swiped=false},80);
+        };
+        b.onpointercancel=()=>{if(s){s.swiped=false;renderPage()}};
+      };
+      area.append(b);
+    });
+  }
+  function build(i){
+    s.pages=pages();s.i=Math.min(i,s.pages.length-1);
+    $('#pp-no').innerHTML=s.pages.map((p,k)=>option(k,pad(k+1)+' / '+pad(s.pages.length)+' · '+(p.type==='cover'?'封面':p.type==='intro'?p.country+' 卷首':cap(shortName(place(p.rows[0].place).name),6)+'等'),s.i)).join('');
+    renderPage();
+  }
+  const animate=()=>ui.motion&&!reduceMotion();
+  function finishFlip(leaf,forward){
+    const book=s;book.flip=leaf;
+    leaf.settle(forward,()=>{if(book.flip===leaf)book.flip=null});
+  }
+  function turn(by,drag=null){
+    if(!s)return;
+    const k=s.i+Number(by);
+    if(!Number.isInteger(k)||k<0||k>=s.pages.length||k===s.i)return;
+    const area=$('#pp-sheet'),from=$('canvas',area),to=drag?.to||art(k);
+    const dir=Math.sign(by),cover=s.pages[Math.min(k,s.i)].type==='cover';
+    const leaf=drag?.leaf||(animate()?PageTurn.create(area,from,to,dir,.92,cover):null);
+    if(s.flip===leaf)s.flip=null;
+    s.i=k;s.edit=false;renderPage(to);
+    if(leaf)finishFlip(leaf,true);
+  }
+  function gestures(area){
+    const book=s;
+    area.onpointerdown=e=>{
+      if(book!==s||!e.isPrimary||e.button!==0)return;
+      s.swiped=false;
+      if(s.edit||s.flip)return;
+      const rect=area.getBoundingClientRect();
+      s.grab={id:e.pointerId,x:e.clientX,y:e.clientY,w:rect.width,at:e.timeStamp,where:(e.clientY-rect.top)/rect.height};
+    };
+    area.onpointermove=e=>{
+      const g=book.grab;
+      if(book!==s||!g||g.id!==e.pointerId||s.edit)return;
+      const dx=e.clientX-g.x,dy=e.clientY-g.y;
+      if(!g.dir){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+        if(Math.abs(dx)<Math.abs(dy)*1.15){s.grab=null;return}
+        const dir=dx<0?1:-1,k=s.i+dir;
+        s.swiped=true;
+        if(k<0||k>=s.pages.length){s.grab=null;return}
+        g.dir=dir;
+        area.setPointerCapture(e.pointerId);
+        if(animate()){
+          g.to=art(k);
+          const cover=s.pages[Math.min(k,s.i)].type==='cover';
+          s.flip=g.leaf=PageTurn.create(area,$('canvas',area),g.to,dir,g.where,cover);
+          g.leaf.mount();
+        }
+      }
+      g.leaf?.draw(Math.min(.975,Math.max(0,-g.dir*dx/g.w*.83)));
+    };
+    function end(e,cancel){
+      const g=book.grab;
+      if(book!==s||!g||g.id!==e.pointerId)return;
+      s.grab=null;
+      if(!g.dir)return;
+      const distance=(g.x-e.clientX)*g.dir;
+      const flick=distance>26&&distance/Math.max(1,e.timeStamp-g.at)>.45;
+      const complete=!cancel&&(distance>Math.min(85,g.w*.21)||flick);
+      if(complete)turn(g.dir,g);
+      else if(g.leaf)finishFlip(g.leaf,false);
+      setTimeout(()=>{if(book===s&&!s.grab)s.swiped=false},280);
+    }
+    area.onpointerup=e=>end(e,false);
+    area.onpointercancel=area.onlostpointercapture=e=>end(e,true);
+  }
+  async function open(id){
+    if(!data.visits.length)return toast('点亮一座城市后就能领取纪念章。');
+    const prefs=await Vault.pref('passport15').catch(()=>null);
+    s={positions:new Map(prefs?.positions),order:new Map(prefs?.order),color:prefs?.color||0,i:0,edit:false,region:''};
+    const regions=keys(data.visits.map(v=>regionName(place(v.place).country,place(v.place).province))).sort((a,b)=>a.localeCompare(b,'zh'));
+    const body='<div class="pp-main"><div class="pp-tools"><select id="pp-region" aria-label="按地区查看">'+option('','整本护照','')+regions.map(r=>option(r,r,'')).join('')+'</select>'+btn('ppPng',icon('download',15)+'存本页','text-button')+btn('ppPdf','整本 PDF','text-button','','id="pp-pdf"')+'</div>'+
+      '<div id="pp-sheet" role="group"></div><div class="pp-nav">'+btn('ppTurn',icon('back'),'icon-button','-1','id="pp-prev" aria-label="上一页"')+'<select id="pp-no" aria-label="选择页码"></select>'+btn('ppTurn',icon('next'),'icon-button','1','id="pp-next" aria-label="下一页"')+'</div>'+
+      '<div class="pp-note"><span id="pp-tip"></span><div id="pp-swatches">'+covers.map(([name,color],i)=>btn('ppColor','','',i,'style="background:'+color+'" aria-label="'+name+'" title="'+name+'"')).join('')+'</div>'+btn('ppMove','','text-button','','id="pp-move"')+'</div></div>';
+    dialog('旅行护照',body,'','passport',()=>{halt();s=null});
+    build(0);
+    if(id){const index=s.pages.findIndex(p=>p.rows?.some(v=>v.id===id));if(index>=0){s.i=index;renderPage()}}
+    $('#pp-no').onchange=e=>turn(Number(e.target.value)-s.i);
+    $('#pp-region').onchange=e=>{s.region=e.target.value;s.edit=false;build(0)};
+    gestures($('#pp-sheet'));
+  }
+  document.addEventListener('keydown',e=>{
+    if(!s||!$('#pp-sheet')||$('.pp-main').inert||e.target.matches('select,input'))return;
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+  });
+  Object.assign(actions,{passport:open,ppTurn:(by,b)=>{if(!s?.swiped||!b?.classList.contains('pp-open'))turn(by)},
+    ppColor:i=>{s.color=+i;renderPage();return remember()},
+    ppMove:()=>{s.edit=!s.edit;renderPage()},
+    ppPng:()=>{const no=s.i+1;$('#pp-sheet canvas').toBlob(b=>saveBlob(b,'Stary-Passport-'+pad(no)+'.png'))},
+    ppPdf:async()=>{
+      halt();const book=s;
+      if(book.region){book.region='';$('#pp-region').value='';build(0)}
+      $('.pp-main').inert=true;
+      try{await pdf(book)}finally{if(s===book){$('.pp-main').inert=false;$('#pp-pdf').textContent='整本 PDF'}}
+    }
+  });
+  return {open};
+})();
+
+</script>
+  <script>
+'use strict';
+// Season is a visual cue, never inferred weather. A year alone stays neutral.
+// For numeric months south of the equator the palette follows the local season.
+const Seasons=(()=>{
+  function at(p,date){
+    const s=seasonOf(date);
+    return p?.lat<0&&s&&!date.includes('-S')?seasons[(seasons.indexOf(s)+2)%4]:s;
+  }
+  function palette(base,profile,jade){
+    if(!profile?.season)return base;
+    const target=(jade?{
+      春:['#c6dfd5','#e8e5cd','#ffe1ce','#fff4db','#b0b492','#719377','#386451','#214b46'],
+      夏:['#9bcec5','#c2e1da','#faf2df','#fff3c9','#95bcab','#468874','#1f6358','#103e41'],
+      秋:['#e5c49a','#f9deb2','#ffebcd','#fff2d1','#b59d7a','#966444','#704738','#483332'],
+      冬:['#a7c8d9','#e8edeb','#f6ffff','#ffffff','#afc5cc','#7798a1','#3f6477','#203c54']
+    }:{
+      春:['#4a4369','#e596a4','#f7bda1','#fff0c2','#b76b7d','#754967','#442943','#291c34'],
+      夏:['#16385f','#458d9f','#f89e66','#ffe5a9','#6c7081','#3a4359','#192f42','#102131'],
+      秋:['#453554','#bf514f','#ffb648','#ffeb9d','#be5936','#713940','#482539','#28172d'],
+      冬:['#16375b','#779fc7','#cbbace','#fbf6ee','#8091b2','#4e668c','#354d6b','#16253c']
+    })[profile.season];
+    const k=jade?.48:.49;
+    return base.map((hex,i)=>'#'+[1,3,5].map(n=>Math.round(parseInt(hex.slice(n,n+2),16)*(1-k)+parseInt(target[i].slice(n,n+2),16)*k).toString(16).padStart(2,'0')).join(''));
+  }
+  function finish(a){
+    const {person,ctx:c,w,h,unit:u,shore:y,isJade,thumb,frame,near,dark,mid,low,haze,rand,range,box,circle,poly,path,line,reflection,bank,boat,birds,smallPine}=a;
+    const {name,theme,season,tropical}=person,light=isJade?'#ffdf99':'#ffc27b';
+    const water=!['field','wall','peaks','valley','hall','gate','karst'].includes(theme);
+    const scale=(left,top,size,fn)=>{
+      c.save();c.translate(left,top);c.scale(size,size);fn();c.restore();
+    };
+    function arch(left,base,size){
+      scale(left,base,size,()=>{
+        box(-72,-15,144,15,dark);
+        for(let i=-4;i<=4;i++){
+          box(i*15-6,-13,12,13,near);
+          box(i*15-5,-12,10,7,i%2?light:mid);
+        }
+        for(let k=-1;k<=1;k++){
+          const x=k*49,T=k===0?-32:-23;
+          box(x-17,T,34,-T-12,dark);
+          for(let i=-2;i<=2;i++)box(x+5*i-1.5,T+3,3,5,light);
+          poly([[x-28,T-4],[x-14,T-4],[x,T-13],[x+14,T-4],[x+28,T-4],[x+18,T+1],[x-18,T+1]],dark);
+        }
+        for(let j=-2;j<=2;j++){
+          c.beginPath();c.arc(j*29,12,14,Math.PI,Math.PI*2);path(dark,3);
+          line(j*29-14,0,j*29-14,12,dark,3);
+        }
+      });
+    }
+    function ship(x,y,s,sail){
+      reflection(x,y,s*.6,s*.16,near);
+      scale(x,y,s/100,()=>{
+        poly([[-46,-10],[0,-8],[47,-14],[37,0],[-32,1]],dark);
+        line(-38,-7,40,-9,light,1.1);
+        if(sail){
+          for(const [x,H] of [[-23,44],[0,62],[24,48]]){
+            line(x,-8,x,-H-5,dark,1.4);
+            c.beginPath();c.moveTo(x-10,-H+5);c.quadraticCurveTo(x+4,-H-12,x+10,-H+2);
+            c.quadraticCurveTo(x+3,-H*.5,x+10,-14);c.lineTo(x-12,-12);c.quadraticCurveTo(x-4,-H*.4,x-10,-H+5);path('#b63d31');
+            for(let b=0;b<4;b++)line(x-9,-H+6+(H-21)*b/4,x+8,-H+4+(H-21)*b/4,'#612634',1.1);
+          }
+        }else{
+          for(let i=0;i<2;i++){
+            box(-31+i*8,-18-i*7,62-i*16,9,dark);
+            for(let j=0;j<8-i*2;j++)box(-29+j*7.5+i*8,-16-i*7,5,3.4,light);
+          }
+          line(4,-26,4,-35,dark,1.2);circle(4,-35,1.5,light);
+        }
+      });
+    }
+    function palms(left,right){
+      for(let k=0;k<5;k++){
+        const x=range(left,right)*w,H=u*range(.095,.216);
+        c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-.06*H,y-H*.58,x+.08*H,y-H);path(dark,H*.045);
+        for(let j=0;j<11;j++){
+          const dx=H*(j-5)*.08,dy=range(-.24,.15)*H,top=y-H;
+          c.beginPath();c.moveTo(x+.08*H,top);c.quadraticCurveTo(x+dx,top-.28*H,x+dx+.05*H,top+dy);
+          c.quadraticCurveTo(x+dx*.68,top-.065*H,x+.08*H,top);path(dark);
+        }
+      }
+    }
+    function roof(x,Y,size){
+      scale(x,Y,size/90,()=>{
+        box(-29,-29,59,30,near);box(-17,-38,32,39,'#fae0ad');
+        poly([[-35,-28],[-13,-46],[16,-46],[34,-28]],'#aa4832');
+        for(let i=0;i<4;i++)box(i*10-19,-21,5,11,i%2?dark:light);
+      });
+    }
+    // Local landmarks keep their silhouettes across all four palettes.
+    if(name==='香港')ship(.44*w,y+.159*u,.227*u,true);
+    if(name==='武汉'||name==='上海'||name==='宜昌')ship(.318*w,y+.103*u,.149*u,false);
+    if(name==='深圳'){
+      const x=w*.42,H=u*.472;
+      poly([[x-.043*u,y],[x-.025*u,y-H*.79],[x,y-H],[x+.023*u,y-H*.8],[x+.04*u,y]],dark);
+      for(let j=1;j<=8;j++)line(x-.031*u,y-.032*u*j,x+.029*u,y-.032*u*j,mid,.002*u);
+      line(x,y-H,x,y,low,.002*u);
+    }
+    if(name==='重庆'){
+      const deck=y+.044*u;
+      for(let i=0;i<5;i++)box(w*.107*i,deck,.009*u,u*.053,near);
+      box(0,deck,w*.46,.012*u,dark);
+      scale(w*.27,deck-.002*u,u*.0023,()=>{
+        for(let j=0;j<3;j++){
+          const x=-68+46*j;
+          box(x,-13,45,11,'#e6b272');box(x,-5,45,3,'#ae4530');
+          for(let k=0;k<6;k++)box(x+2+7*k,-11,5.5,5,dark);
+          line(x+3,-1,x+40,-1,near,2);
+        }
+      });
+    }
+    if(name==='青岛'||name==='大连'){
+      for(let i=0;i<10;i++)roof(w*(.01+i*.042),y-u*range(.01,.04),u*range(.068,.155));
+      bank(-1,.49*w,y+.018*u,.025*u,near,false);
+      birds(w*.29,h*.35,u/300,dark);
+    }
+    if(name==='成都')arch(.43*w,y+.054*u,u/259);
+    if(name==='西安'){
+      const x=w*.24;
+      for(let i=0;i<7;i++){
+        const span=u*(.072-.006*i),top=y-u*(.19+i*.041);
+        box(x-span,top,span*2,.05*u,near);box(x-span-.007*u,top,span*2+.014*u,.007*u,dark);
+        box(x-.005*u,top+.015*u,.01*u,.019*u,light);
+      }
+      line(x,y-.436*u,x,y-.468*u,dark,.006*u);
+    }
+    if(name==='天津')ship(.368*w,y+.152*u,u*.128,false);
+    if(name==='嘉兴')ship(.357*w,y+.101*u,u*.134,false);
+    if(name==='曼谷'||name==='珠海'||name==='惠州'||name==='澳门')palms(0,.22);
+    if(name==='乌兰察布'||name==='张家口'){
+      for(let i=0;i<4;i++){
+        const x=w*(.05+i*.113),height=u*(.18+.068*Math.cos(i*1.4));
+        const base=h*.802;
+        line(x,base,x,base-height,'#f5efd4',.007*u);
+        for(let j=0;j<3;j++){
+          const angle=j*2.094+i*.4;
+          const r=height*.56,dx=Math.cos(angle),dy=Math.sin(angle);
+          poly([[x,base-height],[x+r*dx,base-height+r*dy],[x+.32*r*dx-r*.088*dy,base-height+.32*r*dy+.088*r*dx]],'#fff5d9');
+        }
+      }
+    }
+    if(name==='潍坊'){
+      for(let i=0;i<2;i++){
+        const x=(.34+i*.08)*w,top=(.34+i*.068)*h,r=u*(i?.019:.03);
+        c.beginPath();c.moveTo(x,top);c.quadraticCurveTo(x-.04*w,y-.083*h,w*.233,y);path(mid,u*.0017);
+        poly([[x-r,top],[x,top-1.1*r],[x+r,top],[x,top+r*1.4]],'#c55838');
+        poly([[x,top-r*1.1],[x+r,top],[x,top+r*1.4]],light);
+      }
+    }
+    if(name==='安顺'){
+      for(let i=0;i<38;i++){
+        const x=w*.42+range(-.102,.102)*u,H=u*range(.08,.215);
+        c.beginPath();c.moveTo(x,y-H);c.quadraticCurveTo(x+u*.015,y-H*.63,x+u*.012,y);path('#e3f8ff86',u*range(.002,.009));
+        circle(x+.01*u,y,u*range(.007,.025),'#e6f4fe70',.012*u);
+      }
+    }
+    // Keep nearby stops on the same trip visually distinct, including small
+    // cities with no photographs. Features are motifs, not surveyed geometry.
+    function stone(x,base,size,tiers=4){
+      scale(x,base,size/100,()=>{
+        for(let i=0;i<tiers;i++){
+          const width=42-i*6,t=-i*16;
+          box(-width*.61,t-16,width*1.22,17,dark);
+          for(let k=-2;k<=2;k++)box(k*width*.188-1.6,t-11,3.2,7,k%2?light:mid);
+          poly([[-width,t-18],[-width*.45,t-22],[0,t-30],[width*.45,t-22],[width,t-18],[width*.53,t-14],[-width*.53,t-14]],near);
+          line(-width*.75,t-17,width*.75,t-17,mid,1);
+        }
+        line(0,-16*tiers-12,0,-16*tiers-26,dark,1.6);
+      });
+    }
+    function grove(left,n,tall,col){
+      for(let k=0;k<n;k++)smallPine(w*left+range(-.1,.1)*u,y+u*.018,u*tall*range(.54,1.15),col);
+    }
+    function viaduct(left,top,size,train){
+      scale(left,top,size/260,()=>{
+        box(-131,0,262,6,near);
+        for(let j=0;j<7;j++){const x=-130+j*38;box(x,3,4,18,dark);box(x-3,4,10,3,near)}
+        line(-130,-4,131,-4,near,1.2);
+        if(train){
+          box(-86,-14,128,12,dark);poly([[39,-14],[68,-4],[68,-2],[39,-2]],dark);
+          for(let k=-81;k<39;k+=9)box(k,-11,6,4,light);
+          line(-86,-5,47,-5,low,1);
+        }else{
+          for(const dir of [-1,1]){
+            line(68*dir,16,68*dir,-58,dark,3.5);
+            for(let i=0;i<7;i++)for(const sign of [-1,1])line(68*dir,-55+3*i,68*dir+(58-i*7)*sign,0,near,.9);
+          }
+        }
+      });
+    }
+    function flyingGeese(x,top,t){
+      for(let i=0;i<5;i++){
+        const xx=x+(i-2)*t*.47,yy=top+Math.abs(i-2)*t*.27;
+        c.beginPath();c.moveTo(xx-.2*t,yy-.14*t);c.quadraticCurveTo(xx,yy-.16*t,xx,yy);
+        c.quadraticCurveTo(xx+.1*t,yy-.19*t,xx+.23*t,yy-.13*t);path(dark,.03*t);
+      }
+    }
+    if(name==='洛阳'){
+      // Weathered relief niches on the riverbank.
+      const x=w*.256;
+      scale(x,y+.02*u,u/320,()=>{
+        poly([[-102,0],[-97,-51],[-80,-53],[-71,-78],[-37,-74],[-22,-98],[6,-88],[22,-69],[58,-64],[83,-12],[92,4]],near);
+        for(let j=0;j<36;j++){
+          const off=range(-69,46);line(off,-range(25,58),off+range(-9,7),-range(10,28),mid,range(.4,2));
+        }
+        for(let j=-2;j<=2;j++){
+          const X=27*j-5,H=j===0?59:27;
+          c.beginPath();c.arc(X,-H,j===0?17:9,Math.PI,2*Math.PI);c.lineTo(X+(j===0?17:9),0);c.lineTo(X-(j===0?17:9),0);path(dark);
+          circle(X,-.98*H,H*.153,mid,H*.197);
+          circle(X,-.45*H,H*.182,mid,H*.35);
+          circle(X,-.14*H,H*.26,mid,.078*H);
+        }
+      });
+    }
+    if(name==='南京'){stone(.267*w,y,u*.301,6);grove(.24,9,.097,dark)}
+    if(name==='大同'){stone(.205*w,y,u*.312,5);stone(.356*w,y,u*.268,4);grove(.284,14,.094,near)}
+    if(name==='保定')arch(w*.28,y+.045*u,u/315);
+    if(name==='黄冈'){stone(.265*w,y,u*.236,2);grove(.285,8,.092,near)}
+    if(name==='鄂州'){viaduct(.29*w,y-.033*u,.55*u,false);flyingGeese(w*.4,h*.344,u*.071)}
+    if(name==='福州'){stone(.266*w,y,.285*u,6);stone(.403*w,y,.228*u,6)}
+    if(name==='抚州')arch(.61*w,y+.052*u,u/313);
+    if(name==='淄博'){stone(.38*w,y,.186*u,4);flyingGeese(.47*w,h*.431,.066*u)}
+    if(name==='苏州'){stone(.795*w,y,.24*u,6);grove(.925,8,.086,near)}
+    if(name==='贵阳'){arch(.343*w,y+.023*u,u/231);stone(.343*w,y-.065*u,.19*u,3)}
+    if(name==='黔东南'){
+      for(let i=0;i<7;i++)stone((.19+i*.071)*w,y-.047*u*Math.sin(i*.6),u*(i===2?.304:range(.093,.19)),i===2?6:2);
+      bank(-1,.691*w,y+.025*u,.036*u,near,true);
+    }
+    if(name==='遵义'){
+      scale(w*.35,y,u/276,()=>{
+        box(-65,-37,130,37,dark);
+        poly([[-73,-36],[-43,-54],[41,-54],[73,-36]],near);
+        for(let j=-4;j<=4;j++){box(j*13-4,-27,8,11,light);box(j*13-4,-12,8,10,mid)}
+        line(-63,-14,63,-14,low,1.8);
+      });
+    }
+    if(name==='株洲'||name==='东莞')viaduct(.32*w,y-.016*u,u*.624,true);
+    if(name==='中山'||name==='吉林'||name==='珠海')viaduct(.28*w,y-.017*u,u*.68,false);
+    if(name==='长春'){
+      grove(.116,18,.163,dark);
+      scale(.336*w,y,u/310,()=>{
+        box(-21,-51,42,52,near);poly([[-25,-51],[0,-83],[25,-51]],dark);
+        circle(0,-37,10,light);line(0,-44,0,-36,dark,1.5);line(0,-36,6,-35,dark,1.5);
+        for(let i=-1;i<=1;i++)box(i*10-2,-17,5,14,light);
+      });
+    }
+    if(name==='延边'||name==='迪庆'){grove(.32,18,.241,dark);grove(.13,14,.15,near)}
+    if(name==='延边')flyingGeese(.418*w,h*.34,u*.089);
+    if(name==='甘孜'){
+      for(let i=0;i<3;i++){
+        const x=w*(.201+.083*i),s=u*(i===1?.18:.136);
+        scale(x,y,s/100,()=>{
+          box(-27,-23,54,23,mid);box(-21,-28,42,6,haze);circle(0,-39,18,haze,15);
+          for(let i=0;i<7;i++)box(-10+i,-55-4*i,20-i*2,4,i%2?mid:light);
+          line(0,-81,0,-93,low,2);circle(0,-90,3,light);
+        });
+      }
+    }
+    if(name==='丽江'){stone(.267*w,y,.257*u,4);arch(.448*w,y+.023*u,u/336)}
+    if(name==='衡阳'){flyingGeese(.36*w,h*.345,u*.096);stone(.29*w,y,u*.224,4)}
+    if(name==='韶关'){
+      for(let i=0;i<4;i++){
+        const x=w*.165+i*.071*w,H=u*range(.153,.297),r=u*range(.046,.093);
+        poly([[x-r,y],[x-.68*r,y-.97*H],[x+.62*r,y-H],[x+r,y]],isJade?'#906552':'#834137');
+        for(let j=0;j<8;j++)line(x-r*.62,y-H*(.15+.093*j),x+.54*r,y-H*(.16+.093*j),'#deb28663',u*.0029);
+        for(let j=0;j<5;j++)smallPine(x+range(-r*.55,.57*r),y-.97*H,.03*u,dark);
+      }
+    }
+    if(name==='咸宁'||name==='黔南'){
+      for(let i=0;i<15;i++){
+        const x=w*range(.01,.225),H=u*range(.13,.32);
+        line(x,y,x+H*.25,y-H,near,u*.004);
+        for(let k=0;k<7;k++){
+          const q=range(.25,1),ang=k%2?.74:-.45;
+          circle(x+q*H*.25,y-q*H,u*.046,dark,.005*u,ang);
+        }
+      }
+    }
+    if(name==='秦皇岛'||name==='惠州')flyingGeese(.36*w,h*.326,u*.114);
+    if(name==='长沙'){
+      bank(w*.188,w*.603,y+.092*u,.022*u,dark,true);
+      for(let i=0;i<9;i++)smallPine(w*range(.268,.537),y+.089*u,u*range(.016,.049),near);
+    }
+    if(name==='呼和浩特')stone(.321*w,y+.048*u,u*.26,4);
+    if(name==='张家口')viaduct(.721*w,y+.043*u,u*.633,true);
+    if(name==='泰安'){stone(.386*w,y-.068*u,.164*u,2);grove(.361,10,.157,dark)}
+    if(season==='春'||season==='秋'){
+      const spring=season==='春',side=theme==='lake'&&!isJade?1:-1;
+      const tones=spring?['#ffb4b7','#fbdad3','#e68b9a','#fff0da']:['#eb8838','#ffcb53','#c65229','#d78c34'];
+      // A bough grows into one margin; the far bank keeps its open sky.
+      c.save();if(side===1){c.translate(w,0);c.scale(-1,1)}
+      const branch=(x,Y,angle,length,n)=>{
+        const ex=x+length*Math.cos(angle),ey=Y-length*Math.sin(angle);
+        line(x,Y,ex,ey,dark,length*(n?.078:.052));
+        if(n){
+          branch(ex,ey,angle-.37,length*.72,n-1);branch(ex,ey,angle+.57,length*.62,n-1);
+        }
+        if(n<=1){
+          for(let j=0;j<(spring?20:12);j++){
+            const xx=ex+range(-.038,.038)*u,yy=ey+range(-.028,.028)*u;
+            const r=u*range(.004,.014);
+            circle(xx,yy,r,tones[j%4],spring?r*.82:r*.52,rand()*Math.PI);
+            if(spring&&j%3===0)circle(xx,yy,r*.28,'#b56949');
+          }
+        }
+      };
+      branch(-.018*u,h*.92,.85,u*.151,4);
+      c.restore();
+    }else if(season==='夏'&&water&&['lake','canal','boat','arch','pavilion','riverside','terrace'].includes(theme)){
+      const centre=isJade?(w<580?.79:.302):.87;
+      for(let i=0;i<19;i++){
+        const x=centre*w+u*range(-.174,.173),Y=h*range(.883,1.023),r=u*range(.018,.067);
+        circle(x,Y,r,i%3?'#194a49':'#37685a',r*range(.21,.44),range(-.15,.15));
+        line(x,Y,x+r*.84,Y-r*.09,'#98aa7580',.0017*u);
+      }
+      for(let j=0;j<3;j++){
+        const x=centre*w+(j-1)*u*.092,Y=h*(.87+Math.abs(j-1)*.036),size=u*(j===1?.044:.028);
+        line(x,Y,x-size*.23,Y+size*2.3,'#24483b',u*.004);
+        for(let k=-3;k<=3;k++)circle(x+k*size*.187,Y-size*.36+Math.abs(k)*.1*size,size*.24,k%2?'#e68c8d':'#ffd0b8',size*.62,k*.36);
+        circle(x,Y,size*.2,light,size*.109);
+      }
+    }else if(season==='冬'&&!tropical){
+      if(['wall','hall','peaks','valley','hill','field'].includes(theme)){
+        for(let i=0;i<14;i++){
+          const x=w*range(.02,.28),top=h*.91,r=range(.043,.18)*u;
+          smallPine(x,top,r,dark);
+          for(let j=0;j<6;j++){
+            const pos=top-r*(.9-.117*j);
+            circle(x,pos,r*(.026+.019*j),'#e4f1f9ba',r*.023);
+          }
+        }
+      }
+      for(let i=0;i<(thumb?34:125);i++)circle(w*rand(),h*rand(),range(.001,.0044)*u,'#f4faff97');
+    }
+    if(season==='夏'&&tropical&&theme==='towers')palms(.035,.24);
+  }
+
+  // Lightweight compositor layers keep the canvas and its exported PNG static.
+  function motion(host,p,map){
+    if(!host)return;
+    const key=p&&ui.motion&&!reduceMotion()?p.key+ui.theme:'';
+    if(host.dataset.illustration===key)return;
+    host.dataset.illustration=key;host.replaceChildren();
+    if(!key)return;
+    const snow=p.season==='冬'&&!p.tropical,leaf=p.season==='秋',spring=p.season==='春';
+    let seed=p.seed;
+    const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    function dot(cls,x,y,delay,period,width){
+      const el=document.createElement('i');
+      el.className=cls;
+      el.style.cssText='left:'+x+'%;top:'+y+'%;animation-delay:-'+delay+'s;animation-duration:'+period+'s;width:'+width+'px';
+      host.append(el);
+    }
+    if(snow||spring||leaf){
+      for(let i=0;i<(snow?19:9);i++)dot(snow?'snow':leaf?'leaf':'petal',rnd()*94,(map?55:9)+rnd()*(map?16:28),rnd()*17,9+rnd()*13,(snow?1.3:3)+rnd()*3);
+    }
+    if(!['field','wall','hall','gate','valley','karst','peaks'].includes(p.theme)){
+      for(let i=0;i<13;i++)dot('ripple',27+rnd()*45,(map?89:76)+rnd()*(map?9:11),rnd()*8,3+rnd()*4,4+rnd()*17);
+    }else{
+      for(let i=0;i<8;i++)dot('firefly',5+rnd()*40,(map?81:54)+rnd()*15,rnd()*12,6+rnd()*9,1.7+rnd()*2);
+    }
+    if(['city','towers','cable','spire'].includes(p.theme)){
+      for(let i=0;i<13;i++)dot('lamplight',22+rnd()*70,(map?85:67)+rnd()*2.2,rnd()*9,3+rnd()*7,1+rnd()*1.8);
+    }
+  }
+  function light(id,again){
+    if(!ui.motion||reduceMotion())return;
+    requestAnimationFrame(()=>{
+      const target=$('[data-point="'+id+'"] i');
+      if(target){
+        target.animate(again?[{filter:'brightness(1)'},{filter:'brightness(2.1)'},{filter:'brightness(1)'}]:
+          [{opacity:0,transform:'scale(.08)'},{opacity:1,transform:'scale(1.7)',offset:.58},{transform:'scale(.92)',offset:.8},{transform:'none'}],
+          {duration:again?800:1000,easing:'ease-out'});
+        const wave=document.createElement('span');wave.className='light-ring';
+        target.append(wave);wave.addEventListener('animationend',()=>wave.remove(),{once:true});
+      }
+      const stamp=$('.stamp-link .seal-ink'),frame=$('.leaf-scene,.cf-preview');
+      stamp?.animate([{opacity:0,transform:'scale(1.9) rotate(14deg)'},{opacity:1,transform:'scale(.85)'},{opacity:.76,transform:'none'}],{duration:450,delay:400,fill:'backwards'});
+      frame?.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:460,delay:590,fill:'backwards'});
+    });
+  }
+  return {at,palette,finish,motion,light};
+})();
+
+</script>
+  <script>
+'use strict';
 const navSpec=[['map','地图','map'],['trips','旅程','route'],['year','时光','calendar'],['profile','我的','person']];
 function pageHeading(title,action='',kicker=''){
   return `<div class="spread"><div class="flex1">${kicker?`<div class="kicker">${h(kicker)}</div>`:''}<h2>${h(title)}</h2></div>${action}</div>`;
@@ -9684,27 +11185,46 @@ function renderList(){
   return `<div class="stack">${top}${tabs}${ui.tag||ui.mapYear?btn('resetFilter',h(ui.tag?'#'+ui.tag:ui.mapYear+' 年')+icon('close',14),'tag'):''}<div>${content||emptyState('还没有记录','可以点亮一座城市，或收藏一个旅行愿望。',showWish?'wish':'add',showWish?'添加心愿':'点亮城市')}</div></div>`;
 }
 function renderProfile(){
-  const s=summary(),n=pendingWishes().length;
-  return `<div class="profile-head">${avatar()}<h2>${h(data.profile.name)}</h2>${muted(data.profile.slogan)}${btn('editProfile',icon('edit',14)+'编辑资料','text-button')}</div>
-  <div class="profile-stats">
-   ${[['list',s.city,'城市'],['timeList',s.visit,'到访'],['goTrips',data.trips.length,'旅程'],['regionList',s.country,'国家'],['album',s.photo,'照片'],['wishes',n,'想去']].map(([act,v,t])=>btn(act,`<b>${v}</b><small>${t}</small>`)).join('')}
-  </div>
-  ${btn('provinces',`<span>中国省级行政区</span><span>${s.province} / ${PROVINCES.length} ${icon('next',14)}</span>`,'spread grow')}
-  <div class="meter"><span style="width:${s.province/PROVINCES.length*100}%"></span></div>
-  ${inboxOf(data).length?menuRow('photoInbox','待整理照片',inboxOf(data).length+' 张 · 选择城市后再写入手账','tray'):''}
-  ${WriteQueue.total()?menuRow('writeQueue','连续补记',WriteQueue.total()+' 次到访还没有手记','edit'):''}
-  ${menuRow('rewind','时光拖杆','按到访顺序点亮星图','play','all')}
-  ${data.visits.length?menuRow('cityFilm','城市胶片',s.city+' 城 · '+s.visit+' 帧，新增到访自动收录','film'):''}
-  ${menuRow('dayLibrary','这一天','按日翻阅 · '+momentCount(data.visits)+' 个瞬间','calendar')}
-  ${menuRow('calendar','记忆日历','那年今日 · 沿着月日翻开过去','clock')}
-  ${menuRow('lens','人生阶段',chapters().length?'回看 '+chapters().length+' 段时光':'按自己的时间划分旅程','book','stage')}
-  ${menuRow('lens','旅行伙伴','独行和结伴旅行的专属星图','people','companion')}
-  ${menuRow('cards','卡片工坊','足迹、单城、旅程、年度、阶段和同行卡片','card')} 
-  ${menuRow('importPhotos','照片批量点亮','按拍摄日期和地点归档，也能暂存','photo')}
-  ${menuRow('previewDay','体验新版 · 江南一日','一张未定位照片的整理与回放示例','stars')}
-  ${menuRow('files','数据与备份',Vault.warning?'临时保存模式':'本地保存 · 导入、导出与同步文件','sync')}
-  ${menuRow('layers','地图外观',Editions.names[ui.theme]+' · 六种主题与城市风景','layers')}
-  ${menuRow('about','关于 Stary World','版本 1.4 · 地图与使用说明','stars')}`;
+  const s=summary(),inbox=inboxOf(data).length,unfinished=WriteQueue.total();
+  const tool=(act,label,symbol,id='',hint='')=>btn(act,icon(symbol,17)+'<span>'+h(label)+'</span>'+(hint?'<small>'+h(hint)+'</small>':''),'me-tool',id);
+  const group=(key,label,symbol,items,extra='')=>`<details class="me-group" name="profile-tools" data-group="${key}">
+    <summary>${icon(symbol,19)}<span>${label}</span>${extra?'<small>'+h(extra)+'</small>':''}${icon('down',15)}</summary>
+    <div class="me-drawer">${items.join('')}</div></details>`;
+  const first=data.visits.find(v=>shortName(place(v.place).name)==='杭州')||data.visits[0];
+  const posters=first?`<div class="me-shelf">
+    ${btn('passport','<span>旅行护照</span><i class="me-book" aria-hidden="true"><b>STARY</b>'+icon('world',26)+'<em>✦</em></i>','me-poster me-pass')}
+    ${btn('cityFilm','<span>城市胶片</span><i class="me-reel" aria-hidden="true"><img alt="" src="'+Editions.stripImage(place(first.place),first.date)+'"></i>','me-poster me-film')}
+    </div>`:'';
+  return `<section class="me-page" aria-label="我的主页">
+    <header class="me-name">${avatar()}<div class="flex1"><h2>${h(data.profile.name)}</h2>${data.profile.slogan?muted(data.profile.slogan):''}</div>${ib('editProfile','edit','编辑资料')}</header>
+    <div class="me-counts">${btn('regionList','<b>'+s.country+'</b> 国家')}${btn('list','<b>'+s.city+'</b> 城')}${btn('profileStats','全部统计'+icon('next',13),'me-more')}</div>
+    ${posters}
+    <div class="me-menu">
+    ${group('journal','整理手账','edit',[
+      inbox?tool('photoInbox','待整理照片','tray','',inbox+' 张'):'',
+      unfinished?tool('writeQueue','连续补记','edit','',unfinished+' 次待补'):'',
+      tool('album','旅行相册','gallery','',s.photo+' 张'),
+      tool('importPhotos','照片批量点亮','photo'),
+      tool('cards','卡片工坊','card')
+    ],inbox?inbox+' 张照片待整理':'')}
+    ${group('time','回看时光','clock',[
+      tool('calendar','记忆日历','calendar'),tool('dayLibrary','这一天','moment'),
+      tool('rewind','时光拖杆','play','all'),tool('lens','人生阶段','book','stage'),tool('lens','旅行伙伴','people','companion')
+    ])}
+    ${btn('files',icon('sync',19)+'<span>数据与备份</span><small id="profile-protection">'+h(JsonMirror.short())+'</small>'+icon('next',15),'me-backup')}
+    ${group('settings','外观与帮助','layers',[
+      tool('layers','地图外观','layers','',Editions.names[ui.theme]),tool('previewDay','体验江南一日','stars'),tool('about','关于 Stary World','compass','','v1.5')
+    ])}
+    </div>
+  </section>`;
+}
+function profileStats(){
+  const s=summary();
+  const stats=[['regionList',s.country,'国家'],['list',s.city,'城市'],['timeList',s.visit,'到访'],['goTrips',data.trips.length,'旅程'],['album',s.photo,'照片'],['wishes',pendingWishes().length,'想去']];
+  dialog('足迹统计',`<section class="me-metrics">
+    <div class="profile-stats">${stats.map(([act,v,t])=>btn(act,'<b>'+v+'</b><small>'+t+'</small>')).join('')}</div>
+    ${btn('provinces','<span>中国省级行政区</span><span>'+s.province+' / '+PROVINCES.length+icon('next',14)+'</span>','spread grow')}
+    <div class="meter"><span style="width:${s.province/PROVINCES.length*100}%"></span></div></section>`);
 }
 function topChrome(){
   const top=$('#top-nav'),bottom=$('#dock');
@@ -9722,7 +11242,7 @@ function topChrome(){
   $('#sky-actions').innerHTML=btn('add',icon('plus',20)+'点亮城市','sun-button');
   $('#sky-mode').innerHTML=[['stars','星图','stars'],['atlas','地图','map']].map(([id,title,symbol])=>btn('toggleMode',icon(symbol,15)+title,ui.mode===id?'on':'',id,`aria-pressed="${ui.mode===id}"`)).join('');
   document.body.dataset.mode=ui.mode;
-  $('#storage-status').hidden=!Vault.warning;$('#storage-status').textContent=Vault.warning;
+  JsonMirror.status();
 }
 let lastShown='',lastSeen='',readKey='';
 function render({fit=false,scroll=false}={}){
@@ -9735,12 +11255,21 @@ function render({fit=false,scroll=false}={}){
   document.body.dataset.tab=ui.tab;
   document.body.classList.toggle('time-view',ui.tab==='year');
   document.body.classList.toggle('reading-stop',!!(ui.tab==='trips'&&ui.tripId&&ui.tripStop));
-  document.title=data.profile.name+' · Stary World 1.4';
+  document.title=data.profile.name+' · Stary World 1.5';
   topChrome();
   if(ui.tab==='trips'&&ui.tripId&&!findTrip(ui.tripId))ui.tripId='';
   const panel=$('#panel'),last=panel.scrollTop;
   const view=WriteQueue.active?WriteQueue.panel():ui.tab==='trips'?renderTrips():ui.tab==='year'?renderTime():ui.tab==='profile'?renderProfile():ui.page==='list'?renderList():renderCity();
-  panel.innerHTML=view;panel.scrollTop=scroll?0:last;
+  const group=ui.tab==='profile'&&!scroll?$('.me-group[open]',panel)?.dataset.group:'';
+  panel.innerHTML=view;
+  if(group){const drawer=$('.me-group[data-group="'+group+'"]',panel);if(drawer)drawer.open=true}
+  if(ui.tab==='profile')JsonMirror.status();
+  panel.scrollTop=scroll?0:last;
+  const activeTab=$('.leaf-tab[aria-pressed=true]',panel);
+  if(activeTab){
+    const tabs=activeTab.parentElement;
+    tabs.scrollLeft=activeTab.offsetLeft-(tabs.clientWidth-activeTab.offsetWidth)/2;
+  }
   const trip=ui.tab==='trips'&&ui.tripId?findTrip(ui.tripId):null;
   $('#map-summary').innerHTML=mapStats(summary(ui.tab==='year'?timeRows():data.visits));
   const selected=WriteQueue.active?ui.pid:trip?visit(ui.tripStop)?.place||'':ui.tab==='map'&&ui.page==='city'?ui.pid:'';
@@ -9785,7 +11314,7 @@ function layerPanel(){
     ${sectionHead('主题', '<small>当前 · '+Editions.names[ui.theme]+'</small>')}${Editions.panel()}
     <div class="small-divider"></div>
     ${grouped(chip('mapMode','地理底图','atlas',ui.mode==='atlas','map'),chip('mapMode','旅行星图','stars',ui.mode==='stars','stars'))}
-    ${switchLabel('motion','星光闪烁',ui.motion,reduceMotion()?'系统已设置减少动态效果，当前静止显示':'也控制随机降落与手账切换动画')}
+    ${switchLabel('motion','星光闪烁',ui.motion,reduceMotion()?'系统已设置减少动态效果，当前静止显示':'同时控制风景、点亮、手账切换和护照翻页动画')}
     ${switchLabel('show-art','城市风景',ui.art,'每套主题分别记住开关状态')}
     ${Scenery.panel()}
     ${switchLabel('show-labels','城市名称',ui.labels,'密集区域会自动避让')}
@@ -9813,7 +11342,7 @@ function showFiltered(mode,tag='',year=''){
   render({fit:true,scroll:true});
 }
 Object.assign(actions,{
-  nav:id=>navigate(id),home:()=>navigate('map'),list:()=>openList(),timeList:()=>openList('date',true),regionList:()=>openList('region',true),
+  profileStats,nav:id=>navigate(id),home:()=>navigate('map'),list:()=>openList(),timeList:()=>openList('date',true),regionList:()=>openList('region',true),
   backCity:()=>navigate('map'),goTrips:()=>navigate('trips'),selectVisit:openVisit,
   group:id=>{ui.group=id;render({scroll:true})},filter:filters,selectFilter:id=>showFiltered(id),wishes:()=>showFiltered('wishes'),
   filterTag:id=>showFiltered('visited',id),filterYear:id=>showFiltered('visited','',id),
@@ -9839,9 +11368,12 @@ Object.assign(actions,{
     dialog('旅行相册',ids.length?`<div class="gallery">${ids.map((id,i)=>btn('albumOpen',imageById(id,'照片 '+(i+1)),'',String(i))).join('')}</div>`:emptyState('还没有照片','随一条足迹放进一张照片，或从相册批量点亮。','importPhotos','选择照片'));
   },
   albumOpen:i=>showPhoto(photosFor([...data.visits].sort(recentFirst)),+i),
-  about:()=>dialog('Stary World · 1.4',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
+  about:()=>dialog('Stary World · 1.5',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
     <p>点星星读记忆，点地图上的数字展开附近地点。通过「＋」一键点亮今天，或打开城市填写详细记录。键盘按 / 搜索，地理地图可右键选点。</p><p>星图会为相邻城市留出一点间距，位置以地图模式为准。搜索可以组合日期、地名和记忆，如「2024 杭州」或「苏州 园林」。</p>
-    <p>「记瞬间」会把地点、时刻、照片或心情收进同一次到访。点「回放这一天」翻看当天的记录。照片批量点亮时，未选城市的照片可先存入「我的 → 待整理照片」。</p>
+    <p>编辑已有到访时，手记、时间、标签、同行人和相册会自动保存到当前浏览器。等状态显示「已自动保存到本机」再关页面。首页补一句会保留草稿，点「记下」才写入正文。</p>
+    <p>点城市旁的邮戳查看这次的纪念章，或从「我的 → 旅行护照」翻阅整本。每次到访一枚，支持调整章位、保存单页和导出 PDF。</p>
+    <p>用同目录的 Stary World.exe 打开，修改后会自动更新「足迹自动备份.json」。网页版可在「我的 → 数据与备份」连接这个文件。切换入口前请先检查备份状态。</p>
+    <p>「记瞬间」会把地点、时刻、照片或心情收进同一次到访。点「回放这一天」翻看当天的记录。「我的 → 整理手账」可以批量导入照片，未选城市的照片可以先存入「待整理照片」。</p>
     <p>「随机降落」会带你回到某次过去的旅行。点城市名旁的星标收藏这座城市。进入「时光」可以按人生阶段或旅行伙伴生成星图。</p>
     <p>用「连续补记」只写空白到访。跳过会保留本机草稿，写好后可撤销上一次补记。时光拖杆按到访逐站点亮，只有确认过的旅程才会在拖杆中连线。</p>
     <p>每次到访自动收进「城市胶片」，第一次都使用预设插画。点「选封面」可从本次相册选择或上传照片。确认后只更新这一帧，也能随时换回预设。点「我的 → 城市胶片」可搜索和保存单帧。</p>
@@ -9886,7 +11418,7 @@ $('#handle').addEventListener('pointerup',e=>{
   dragStart=null;
 });
 async function boot(){
-  await Vault.init();
+  await Vault.init();await JsonMirror.init();
   await restoreDrafts();await WriteQueue.init();
   const look=await Vault.pref('starlight').catch(()=>null);
   if(look){ui.motion=look.motion!==false;if(Object.hasOwn(Scenery.names,look.scene))ui.scene=look.scene}

@@ -1,8 +1,8 @@
 'use strict';
 // A separate book and photo store. Other versions are only imported from explicit backups.
 const Vault=(()=>{
-  const name='stary-world-v1-4-journal';
-  let db=null,rev='',previous=null,writing=false,warning='',blocked=false;
+  const name='stary-world-v1-5-journal';
+  let seeded=false,db=null,rev='',previous=null,writing=false,warning='',blocked=false;
   const assert=(test,message)=>{if(!test)throw new Error(message)};
   const str=s=>typeof s==='string'?s:'';
   const properId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,120}$/.test(x);
@@ -293,7 +293,7 @@ const Vault=(()=>{
       };
     });
   }
-  async function commit(next,prepared=new Map(),keep=true){
+  async function commit(next,prepared=new Map(),keep=true,baseline=null){
     if(writing)throw new Error('正在保存，请稍后重试');
     if(blocked)throw new Error(warning);
     writing=true;
@@ -317,12 +317,13 @@ const Vault=(()=>{
         next.trips.forEach(t=>t.cover=m(t.cover));
       }
       validate(next,imgs);
-      const revision=uid('r'),prev=keep?data:null;
+      const revision=uid('r'),prev=keep?(baseline||data):null;
       await persist(next,imgs,prev,revision);
       previous=prev;rev=revision;data=next;
       const wanted=refs(next);
       if(prev)for(const id of refs(prev))wanted.add(id);
       images=new Map([...imgs].filter(([id])=>wanted.has(id)));
+      if(typeof JsonMirror!=='undefined')JsonMirror.changed();
     }catch(e){
       if(e?.name==='QuotaExceededError')throw new Error('设备空间不足，改动未保存。请先导出备份。');
       throw e;
@@ -351,18 +352,18 @@ const Vault=(()=>{
     const {d,imgs}=fromLegacy(travelData);
     validate(d,imgs);
     if(blocked){data=d;images=imgs;return}
-    try{await commit(d,imgs,false)}catch(e){
+    try{await commit(d,imgs,false);seeded=true}catch(e){
       warning='无法写入本地资料。仅在本页临时保存，请及时导出备份。';
       db?.close();db=null;data=d;images=imgs;rev=uid('r');
     }
   }
-  function serialize(){
+  function serialize(dedicated=false){
     const photos=Object.create(null);
     for(const id of refs(data))photos[id]=images.get(id);
-    return JSON.stringify({app:'stary-world',version:5,release:'1.4',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos});
+    return JSON.stringify({app:'stary-world',version:5,release:'1.5',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos,...(dedicated?{autoFile:'stary-world-v1.5'}:{})});
   }
   return {init,commit,fromLegacy,parse,merge,validate,serialize,decode,get,pref:key=>get(key,'prefs'),setting,blank,
-    get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},
+    get seeded(){return seeded},get writing(){return writing},get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},
     async undo(){if(previous)await commit(structuredClone(previous),new Map(),false)}
   };
 })();

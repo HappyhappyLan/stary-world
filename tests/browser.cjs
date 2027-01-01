@@ -32,6 +32,11 @@ const errors=[];
     }
     async function doAct(p,act,id=null,scope=''){
       const locator=(scope?scope+' ':'')+'[data-act="'+act+'"]'+(id!==null?'[data-id="'+id+'"]':'')+':visible';
+      // Older editions show a flat profile. Open the appropriate drawer in v1.5.
+      if(!await p.locator(locator).count()){
+        const drawer=p.locator('.me-group:not([open])').filter({has:p.locator('[data-act="'+act+'"]'+(id!==null?'[data-id="'+id+'"]':''))}).first();
+        if(await drawer.count())await drawer.locator('summary').click();
+      }
       await p.locator(locator).first().click();
       await p.waitForTimeout(120);
     }

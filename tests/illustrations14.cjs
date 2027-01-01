@@ -41,7 +41,7 @@ const dir=path.resolve(__dirname,'..');
      const still=document.createElement('canvas');still.width=528;still.height=248;
      for(const [i,p] of places.entries()){
        const x=49+(i%cols)*step,y=141+Math.floor(i/cols)*rise;
-       const profile=Panorama.profile(p);
+       const profile=Panorama.profile(p,visits.find(v=>v.place===p.id).date);
        all.add(profile.key);motifs.add(profile.theme);
        Panorama.paint(still,'film','lake',264,124,false,true,profile);
        signatures.add(still.toDataURL('image/webp',.36));
@@ -50,7 +50,7 @@ const dir=path.resolve(__dirname,'..');
        label(shortName(p.name),x+33,y+150,'18px '+sans,paper);
        label(dateLabel(visits.find(v=>v.place===p.id).date,'number'),x+259,y+149,'15px Georgia,serif',dim,'right');
      }
-     label('STARY WORLD     /     1.4',50,H-34,'bold 14px Georgia,serif',honey);
+     label('STARY WORLD     /     1.5',50,H-34,'bold 14px Georgia,serif',honey);
      label('城市风景插画，按初次到访日期排列',W-51,H-34,'15px '+sans,dim,'right');
      return {src:canvas.toDataURL('image/png'),size:all.size,signatures:signatures.size,types:motifs.size,count:places.length,ok:JSON.stringify(data)===before};
    });
