@@ -75,7 +75,7 @@ function renderProfile(){
     <div class="me-drawer">${items.join('')}</div></details>`;
   const first=data.visits.find(v=>shortName(place(v.place).name)==='杭州')||data.visits[0];
   const posters=first?`<div class="me-shelf">
-    ${btn('passport','<span>旅行护照</span><i class="me-book" aria-hidden="true"><b>STARY</b>'+icon('world',26)+'<em>✦</em></i>','me-poster me-pass')}
+    ${btn('passport','<span>旅行护照</span>'+Passport.miniature(),'me-poster me-pass')}
     ${btn('cityFilm','<span>城市胶片</span><i class="me-reel" aria-hidden="true"><img alt="" src="'+Editions.stripImage(place(first.place),first.date)+'"></i>','me-poster me-film')}
     </div>`:'';
   return `<section class="me-page" aria-label="我的主页">
@@ -96,7 +96,7 @@ function renderProfile(){
     ])}
     ${btn('files',icon('sync',19)+'<span>数据与备份</span><small id="profile-protection">'+h(JsonMirror.short())+'</small>'+icon('next',15),'me-backup')}
     ${group('settings','外观与帮助','layers',[
-      tool('layers','地图外观','layers','',Editions.names[ui.theme]),tool('previewDay','体验江南一日','stars'),tool('about','关于 Stary World','compass','','v1.5')
+      tool('layers','地图外观','layers','',Editions.names[ui.theme]),tool('previewDay','体验江南一日','stars'),tool('about','关于 Stary World','compass','','v1.6')
     ])}
     </div>
   </section>`;
@@ -138,7 +138,7 @@ function render({fit=false,scroll=false}={}){
   document.body.dataset.tab=ui.tab;
   document.body.classList.toggle('time-view',ui.tab==='year');
   document.body.classList.toggle('reading-stop',!!(ui.tab==='trips'&&ui.tripId&&ui.tripStop));
-  document.title=data.profile.name+' · Stary World 1.5';
+  document.title=data.profile.name+' · Stary World 1.6';
   topChrome();
   if(ui.tab==='trips'&&ui.tripId&&!findTrip(ui.tripId))ui.tripId='';
   const panel=$('#panel'),last=panel.scrollTop;
@@ -194,10 +194,11 @@ function preferences(){
 }
 function layerPanel(){
   dialog('地图外观',`<div class="stack">
+    <div class="world-choices">${secondary('appreciate','纯欣赏','full')}${ui.tab==='map'?secondary('adjustNames','微调地名','pin'):''}</div>
     ${sectionHead('主题', '<small>当前 · '+Editions.names[ui.theme]+'</small>')}${Editions.panel()}
     <div class="small-divider"></div>
     ${grouped(chip('mapMode','地理底图','atlas',ui.mode==='atlas','map'),chip('mapMode','旅行星图','stars',ui.mode==='stars','stars'))}
-    ${switchLabel('motion','星光闪烁',ui.motion,reduceMotion()?'系统已设置减少动态效果，当前静止显示':'同时控制风景、点亮、手账切换和护照翻页动画')}
+    ${switchLabel('motion','星光闪烁',ui.motion,reduceMotion()?'系统已设置减少动态效果，当前静止显示':'同时控制镜头、风景、点亮和护照动画')}
     ${switchLabel('show-art','城市风景',ui.art,'每套主题分别记住开关状态')}
     ${Scenery.panel()}
     ${switchLabel('show-labels','城市名称',ui.labels,'密集区域会自动避让')}
@@ -251,8 +252,8 @@ Object.assign(actions,{
     dialog('旅行相册',ids.length?`<div class="gallery">${ids.map((id,i)=>btn('albumOpen',imageById(id,'照片 '+(i+1)),'',String(i))).join('')}</div>`:emptyState('还没有照片','随一条足迹放进一张照片，或从相册批量点亮。','importPhotos','选择照片'));
   },
   albumOpen:i=>showPhoto(photosFor([...data.visits].sort(recentFirst)),+i),
-  about:()=>dialog('Stary World · 1.5',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
-    <p>点星星读记忆，点地图上的数字展开附近地点。通过「＋」一键点亮今天，或打开城市填写详细记录。键盘按 / 搜索，地理地图可右键选点。</p><p>星图会为相邻城市留出一点间距，位置以地图模式为准。搜索可以组合日期、地名和记忆，如「2024 杭州」或「苏州 园林」。</p>
+  about:()=>dialog('Stary World · 1.6',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
+    <p>悬停或长按星星可预览城市风景和到访时间，轻点读手账，按准星回到全景。在地图外观中可进入纯欣赏，或微调地名。点地图上的数字展开附近地点。通过「＋」一键点亮今天，或打开城市填写详细记录。键盘按 / 搜索，地理地图可右键选点。</p><p>星图会为相邻城市留出一点间距，位置以地图模式为准。搜索可以组合日期、地名和记忆，如「2024 杭州」或「苏州 园林」。</p>
     <p>编辑已有到访时，手记、时间、标签、同行人和相册会自动保存到当前浏览器。等状态显示「已自动保存到本机」再关页面。首页补一句会保留草稿，点「记下」才写入正文。</p>
     <p>点城市旁的邮戳查看这次的纪念章，或从「我的 → 旅行护照」翻阅整本。每次到访一枚，支持调整章位、保存单页和导出 PDF。</p>
     <p>用同目录的 Stary World.exe 打开，修改后会自动更新「足迹自动备份.json」。网页版可在「我的 → 数据与备份」连接这个文件。切换入口前请先检查备份状态。</p>
@@ -267,6 +268,7 @@ Object.assign(actions,{
    </div>`,mainButton('files','数据与备份','sync'))
 });
 document.addEventListener('keydown',e=>{
+  if(Viewfinder.keyboard(e))return;
   if(Rewind.active){Rewind.keyboard(e);return}
   if(WriteQueue.active&&!document.querySelector('dialog[open]')){
     if(e.key==='Escape'){e.preventDefault();WriteQueue.exit()}
@@ -302,7 +304,7 @@ $('#handle').addEventListener('pointerup',e=>{
 });
 async function boot(){
   await Vault.init();await JsonMirror.init();
-  await restoreDrafts();await WriteQueue.init();
+  await Viewfinder.init();await Passport.init();await restoreDrafts();await WriteQueue.init();
   const look=await Vault.pref('starlight').catch(()=>null);
   if(look){ui.motion=look.motion!==false;if(Object.hasOwn(Scenery.names,look.scene))ui.scene=look.scene}
   const rest=await Vault.pref('tripPause').catch(()=>null);

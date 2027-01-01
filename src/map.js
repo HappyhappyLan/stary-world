@@ -6,7 +6,7 @@ const StarMap=(()=>{
   const placed=new Map();
   const isStarry=()=>(Rewind.active||ui.mode==='stars')&&!ui.picking;
   const pin=p=>isStarry()&&placed.get(p.id)||pos(p);
-  let restingCenter=null;
+  let restingCenter=null,flightId=0;
   const stations=()=>{
     if(!isStarry()||points.length<2||points.length>Math.min(8,Math.floor(map.getSize().x/60)))return false;
     if(Rewind.active)return Rewind.isTrip;
@@ -103,7 +103,7 @@ const StarMap=(()=>{
   }
   function fit(which=points){
     if(!map||ui.picking)return;
-    framing=true;map.invalidateSize({pan:false,animate:false});
+    Viewfinder.hide();framing=true;map.invalidateSize({pan:false,animate:false});
     const ps=which.filter(Boolean);
     if(ps.length){
       const bounds=L.latLngBounds(ps.map(pos));
@@ -120,7 +120,7 @@ const StarMap=(()=>{
   }
   function refresh(){
     if(!map||!map._loaded||framing)return;
-    lines.clearLayers();marks.clearLayers();
+    Viewfinder.hide();lines.clearLayers();marks.clearLayers();
     const z=map.getZoom(),size=map.getSize(),mob=isMobile(),starry=isStarry();
     const sequence=stations();
     sky.classList.toggle('starry',starry);sky.classList.toggle('crowded',points.length>18);sky.classList.toggle('stations',sequence);
@@ -200,10 +200,11 @@ const StarMap=(()=>{
       return box[0]>6&&box[2]<size.x-6&&box[1]>(mob?42:60)&&box[3]<horizon&&
         !occupied.some(other=>box[0]<other[2]&&box[2]>other[0]&&box[1]<other[3]&&box[3]>other[1]);
     }
+    Viewfinder.list(groups);
     // Label the outermost isolated stars as well as the larger groups.
     for(const g of groups){
       const nearest=Math.min(...groups.filter(q=>q!==g).map(q=>q.pt.distanceTo(g.pt)));
-      g.priority=(g.p.id===active?1000:0)+(g.p.favorite?50:0)+Math.min(100,nearest)*.73+Math.log2(rank(g.p)+1)*2.5+Math.sqrt(g.members.length)*3;
+      g.priority=(Viewfinder.selected===g.p.id?3000:0)+(g.p.id===active?1000:0)+(Viewfinder.get(g.p.id)?500:0)+(g.p.favorite?50:0)+Math.min(100,nearest)*.73+Math.log2(rank(g.p)+1)*2.5+Math.sqrt(g.members.length)*3;
     }
     groups.sort((a,b)=>b.priority-a.priority);
     let labelCount=0;
@@ -216,14 +217,15 @@ const StarMap=(()=>{
       const routeNo=pathIds.indexOf(p.id);
       const classes=['starmark',selected?'selected':'',hollow?'wish':'',visited?'repeated':'',isCluster?'cluster':'',routeNo>=0?'route':''].join(' ');
       let markerText='';
-      if(ui.labels&&(selected||labelCount<(starry?(mob?6:13):(mob?7:13))||groups.length<=(mob?8:15)||close)){
+      const adjusted=!!Viewfinder.get(p.id),editing=Viewfinder.selected===p.id;
+      if(ui.labels&&(selected||adjusted||editing||labelCount<(starry?(mob?6:13):(mob?7:13))||groups.length<=(mob?8:15)||close)){
         const width=Math.min(textWidth(label,selected),sequence?Math.max(34,size.x/points.length-10):115);
         const split=sequence?(mob?21:25):isCluster?32:selected||visited?starry?nameSplit():23:starry&&points.length>18?12:16;
         const left=[pt.x-width-split,pt.y-12,pt.x-split,pt.y+12],right=[pt.x+split,pt.y-12,pt.x+width+split,pt.y+12];
         const below=[pt.x-width/2,pt.y+split,pt.x+width/2,pt.y+split+23];
         const above=[pt.x-width/2,pt.y-split-23,pt.x+width/2,pt.y-split];
         const order=sequence?[below,above,left,right]:pt.x<size.x*.5?[left,right,below,above]:[right,left,below,above];
-        let rect=order.find(free);
+        let rect=Viewfinder.placeLabel(p.id,pt,width,free,order)||order.find(free);
         if(!rect&&selected){
           for(const shift of starry?[-19,19,-34,34]:[-12,12,-22,22]){
             const options=[left,right].map(a=>[a[0],a[1]+shift,a[2],a[3]+shift]);
@@ -232,12 +234,14 @@ const StarMap=(()=>{
         }
         if(rect){
           labelCount++;occupied.push(rect);
-          markerText=`<span class="map-name" style="left:${rect[0]-pt.x+17}px;top:${rect[1]-pt.y+17}px;width:${width}px">${h(label)}</span>`;
+          const dx=rect[0]-pt.x+width/2,dy=rect[1]-pt.y+12,d=Math.hypot(dx,dy);
+          const line=(adjusted||editing)&&d>36?'<span aria-hidden="true" class="name-trace" style="width:'+Math.max(0,d-13)+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)"></span>':'';
+          markerText=line+`<span class="map-name${editing?' editing':''}${adjusted?' nudged':''}" style="left:${rect[0]-pt.x+17}px;top:${rect[1]-pt.y+17}px;width:${width}px">${h(label)}</span>`;
         }
       }
       const star=L.divIcon({className:classes,html:`<i>${pinSvg}</i>${markerText}`,iconSize:[34,34],iconAnchor:[17,17]});
       const description=label+(hollow?' · 想去':'');
-      const marker=L.marker(pin(p),{icon:star,title:description,interactive:!ui.picking,keyboard:!ui.picking,
+      const marker=L.marker(pin(p),{icon:star,title:ui.tab==='map'&&!WriteQueue.active&&!Rewind.active?'':description,interactive:!ui.picking,keyboard:!ui.picking,
         alt:description,autoPanOnFocus:false,riseOnHover:false,zIndexOffset:selected?1800:0}).addTo(marks);
       const node=marker.getElement();
       if(node){
@@ -280,9 +284,10 @@ const StarMap=(()=>{
       }
     }
     if(ui.picking&&selected)drawPickMarker();
+    Viewfinder.controls();
   }
   function selectPoint(p){
-    if(ui.picking||!p)return;
+    if(ui.picking||!p||Viewfinder.active)return;
     if(Rewind.active){Rewind.select(p.id);return}
     if(WriteQueue.active){WriteQueue.select(p.id);return}
     if(ui.tab==='year'){
@@ -298,7 +303,7 @@ const StarMap=(()=>{
     if(keep){
       ui.pid=p.id;ui.page='city';ui.query='';ui.backTrip=null;ui.backLens=null;ui.isHome=false;ui.wandering=false;ui.fromCalendar='';
       ui.focusVisit=visitsAt(p.id).find(v=>(!ui.tag||visitTags(v).includes(ui.tag))&&v.date.startsWith(ui.mapYear))?.id||'';
-      sheet(false);fullscreen(false);render({scroll:true});
+      sheet(false);fullscreen(false);render({scroll:true});reveal(p.id,false,true);
     }else openCity(p.id);
   }
   actions.inGroup=id=>{dismiss(false);selectPoint(place(id))};
@@ -325,8 +330,41 @@ const StarMap=(()=>{
     else map.setView([33,104],Math.min(4,map.getSize().x/170+1.3),{animate:false});
     showPick();refresh();
   }
+  // Animate a real map view. Leaflet updates each marker and the geographic
+  // canvas in the same projection during a flight. No screenshot transforms.
+  function camera(center,zoom,seconds){
+    Viewfinder.hide();map.setView(map.getCenter(),map.getZoom(),{animate:false,reset:true});
+    const close=map.getCenter().distanceTo(center)<1&&Math.abs(map.getZoom()-zoom)<.01;
+    if(close)return refresh();
+    if(ui.motion&&!reduceMotion()&&L.Browser.any3d)map.flyTo(center,zoom,{duration:seconds});
+    else map.setView(center,zoom,{animate:false});
+  }
+  function overview(){
+    ++flightId;
+    if(ui.picking){map.setView([31,104],3.2);return}
+    if(!restingCenter||Rewind.active||WriteQueue.active){fit();return}
+    camera(restingCenter,fitLevel,.85);
+  }
+  function focusCity(p){
+    const s=map.getSize(),coord=pin(p);
+    let z=Math.max(map.getZoom(),fitLevel+(isStarry()?.8:1.8));
+    if(!isStarry()){
+      for(const other of points)if(other.id!==p.id){
+        const delta=map.project(coord,z).distanceTo(map.project(pos(other),z));
+        if(delta<35&&delta>.001)z=Math.min(14,z+Math.log2(38/delta));
+      }
+    }
+    z=Math.min(14,Math.round(z*10)/10);
+    const anchor=isStarry()?(isMobile()?.50:.455):.49;
+    const center=map.unproject(map.project(coord,z).add([0,s.y*(.5-anchor)]),z);
+    camera(center,z,.72);
+  }
+  function viewResize(full){
+    ++flightId;map.setView(map.getCenter(),map.getZoom(),{animate:false,reset:true});map.invalidateSize({animate:false,pan:false});
+    if(full)fit();else refresh();
+  }
   Object.assign(actions,{
-    zoomIn:()=>map.zoomIn(1),zoomOut:()=>map.zoomOut(1),fit:()=>{if(ui.picking)map.setView([31,104],3.2);else fit()},
+    zoomIn:()=>{++flightId;map.stop().zoomIn(1)},zoomOut:()=>{++flightId;map.stop().zoomOut(1)},fit:overview,
     global:()=>{map.fitWorld({padding:[20,20],animate:false});refresh()},
     choosePick:()=>{if(!selected)return;const p=selected,cb=pickHandler;endPick();cb(p)},
     cancelPick:()=>{const cb=pickHandler;endPick();cb(null)}
@@ -337,6 +375,7 @@ const StarMap=(()=>{
     map.setView([34,105],4);
     renderer=L.canvas({padding:.26,tolerance:0});buildLand();
     marks=L.layerGroup().addTo(map);lines=L.layerGroup().addTo(map);
+    map.on('movestart',Viewfinder.hide);
     map.on('moveend',refresh);
     map.on('click',e=>{
       if(!ui.picking)return;
@@ -345,7 +384,7 @@ const StarMap=(()=>{
       drawPickMarker();showPick();
     });
     map.on('contextmenu',e=>{
-      if(ui.picking||modal.open||Rewind.active||WriteQueue.active)return;
+      if(ui.picking||modal.open||Rewind.active||WriteQueue.active||Viewfinder.active)return;
       if(isStarry()){toast('要按坐标选点，请切换到地图。');return}
       const {lat,lng}=e.latlng.wrap();
       actions.atPosition('',null,nearestCity(Number(lat.toFixed(5)),Number(lng.toFixed(5)),data.places));
@@ -360,8 +399,9 @@ const StarMap=(()=>{
   function set(ps,sel='',route=[],doFit=false){
     const different=active!==sel;
     if(different||doFit){
+      ++flightId;
       const old=$('#flight');old.replaceChildren();old.getAnimations().forEach(a=>a.cancel());
-      map.stop();
+      map.setView(map.getCenter(),map.getZoom(),{animate:false,reset:true});
     }
     points=ps;active=sel;pathIds=route;
     const key=(Rewind.active?'time':ui.mode)+(stations()?'sequence':'sky')+ps.map(p=>p.id).join('|')+(Rewind.active?'':route.join('|'));
@@ -374,10 +414,15 @@ const StarMap=(()=>{
     }
     pointsKey=key;
   }
-  function reveal(id,inTrip=false){
+  function reveal(id,inTrip=false,approach=false){
     const p=place(id);if(!p)return;
+    const ticket=++flightId;
     requestAnimationFrame(()=>{
+      if(ticket!==flightId||ui.picking||Viewfinder.active)return;
       map.invalidateSize({animate:false});
+      if(approach&&!inTrip&&ui.tab==='map'&&active===id&&points.some(q=>q.id===id)&&!Rewind.active&&!WriteQueue.active){
+        focusCity(p);return;
+      }
       const pt=map.latLngToContainerPoint(pin(p)),s=map.getSize();
       if(isStarry()){
         if(pt.x<12||pt.x>s.x-12||pt.y<48||pt.y>s.y*.86)fit();
@@ -419,6 +464,6 @@ const StarMap=(()=>{
       if(h)lock?h.disable():h.enable();
     }
   }
-  return {init,set,stations,drift,playbackLock,redrawSky:paintStars,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
+  return {init,set,stations,drift,viewResize,redrawLabels:refresh,playbackLock,redrawSky:paintStars,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
     pulse:id=>requestAnimationFrame(()=>{$('[data-point="'+id+'"]')?.classList.add('bloom')})};
 })();

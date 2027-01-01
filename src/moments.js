@@ -2,20 +2,12 @@
 // An etched travel seal in the margin. Only the visible artwork depends on the
 // city. It doesn't assign a location, a visit date or a narrative.
 function travelSeal(p,v){
-  const silhouette={
-    lake:'M5 41Q13 38 21 41T40 42L46 42M9 39v-6l-3 1 7-5 7 5-3-1v6m-7-9v-5l-3 1 6-5 6 5-3-1v5m-5-8v-4l-2 1 4-5 4 5-2-1v4m-2-8v-3M23 41q12-18 25 0M26 41q10-13 19 0M17 45h13m4 0h7m-18 3h9',
-    sea:'M6 41l13-4h9l10 5h11M19 37l2-14h8l2 14m-11-14h10v-3H20zm2-3v-4h6v4m-8-4l5-5 5 5M32 20l14-4M32 21l14 2m-7 7q3-3 5 0 1-3 4-3M11 45h17m8 0h9m-22 3h8',
-    hill:'M5 39h47M9 37q6-5 7-18 7 25 23 0 1 10 10 17M15 42V19h3v23m19 0V19h3v23M21 37v-7m4 7v-5m5 5v-5m4 5v-8M12 45h11m6 0h15m-23 3h13',
-    wall:'M7 42V30h11v-6h3v-4l-5 1 12-7 12 7-5-1v4h3v6h11v12H7ZM21 24h14m-17 3h20m-20 3h20m-10-9v3m-4 18v-5a4 4 0 0 1 8 0v5m-20-8h6m20 0h6m-31 12h31',
-    field:'M6 36q10-6 23-3t21 3M7 41h42M16 41v-7q10-12 20 0v7M16 34h20m-12 7v-5h4v5M25 28v-7l8 1-8 2M40 20q3-4 6-1M13 45h11m8 0h9',
-    city:'M6 42h44M10 42V29l6-3v16m3 0V21h4v21m-2-21v-7m5 28V26h7v16m2 0V21l5-3v24m4 0V30l4 4v8M11 45h33m-24 3h15'
-  };
   const date=dateLabel(v.date,'number');
   return `<span class="seal">
     <svg viewBox="0 0 118 78" class="seal-ink" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
       <path d="M1 34q10-4 21 0t20 0M1 39q10-4 21 0t20 0M1 44q10-4 21 0t20 0M1 49q10-4 21 0t20 0" opacity=".58"/>
       <g transform="translate(48,9) rotate(-9 28 28)"><circle cx="28" cy="28" r="34" stroke-width="1.65"/><circle cx="28" cy="28" r="30.8" stroke-dasharray="1 2"/>
-        <path d="${silhouette[Scenery.forCity(p)]||silhouette.lake}"/>
+        <path transform="translate(28 31) scale(.28 .34)" stroke-width="3.4" d="${Passport.glyphFor(p)}"/>
         <path d="M25 6h6m-3-3v6M14 10h2m25 3h1m-1-2v3"/>
       </g>
     </svg>

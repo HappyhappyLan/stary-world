@@ -26,7 +26,7 @@ internal static class Start {
 #if CHECK
     internal static string Profile = Path.Combine(Root,"check-profile");
 #else
-    internal static string Profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Stary World","v1.5",Key);
+    internal static string Profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Stary World","v1.6",Key);
 #endif
     [STAThread]
     static int Main() {
@@ -37,7 +37,7 @@ internal static class Start {
         };
         try {
             bool first;
-            using(var mutex=new Mutex(true,"Local\\StaryWorld15_"+Key,out first)){
+            using(var mutex=new Mutex(true,"Local\\StaryWorld16_"+Key,out first)){
                 if(!first){Notice("这个文件夹的 Stary World 已打开。请切回原窗口继续记录。");return 2;}
                 Run();
             }
@@ -48,7 +48,7 @@ internal static class Start {
 #if CHECK
         Console.Error.WriteLine(message);Environment.ExitCode=1;
 #else
-        MessageBox.Show(message,"Stary World 1.5",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        MessageBox.Show(message,"Stary World 1.6",MessageBoxButtons.OK,MessageBoxIcon.Information);
 #endif
     }
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -81,8 +81,8 @@ internal static class Snapshot {
         }
     }
     public static string Write(string expected,string value){
-        if(!value.StartsWith("{\"app\":\"stary-world\",\"version\":5,\"release\":\"1.5\",",StringComparison.Ordinal)||
-           !value.EndsWith("\"autoFile\":\"stary-world-v1.5\"}",StringComparison.Ordinal))
+        if(!value.StartsWith("{\"app\":\"stary-world\",\"version\":5,\"release\":\"1.6\",",StringComparison.Ordinal)||
+           !value.EndsWith("\"autoFile\":\"stary-world-v1.6\"}",StringComparison.Ordinal))
             throw new IOException("未收到完整的 Stary World 备份。");
         lock(Gate){
             VerifyPath();
@@ -162,7 +162,7 @@ internal sealed partial class JournalWindow : Form {
                 loaded=e.IsSuccess&&Local(b.Source);
                 if(!loaded)Start.Notice("页面未打开，请确认 index.html 仍在此文件夹中。");
             };
-            await b.AddScriptToExecuteOnDocumentCreatedAsync("if(window===top&&location.protocol==='file:')Object.defineProperty(window,'staryDesktop15',{value:true});");
+            await b.AddScriptToExecuteOnDocumentCreatedAsync("if(window===top&&location.protocol==='file:')Object.defineProperty(window,'staryDesktop16',{value:true});");
             b.Navigate(home.AbsoluteUri);
 #if CHECK
             await Exercise();
@@ -207,7 +207,7 @@ internal sealed partial class JournalWindow : Form {
 #if CHECK
             Start.Notice(info);
 #else
-            if(MessageBox.Show(this,info+"\r\n\r\n仍要关闭吗？","Stary World 1.5",MessageBoxButtons.YesNo,
+            if(MessageBox.Show(this,info+"\r\n\r\n仍要关闭吗？","Stary World 1.6",MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){view.Focus();return;}
 #endif
         }

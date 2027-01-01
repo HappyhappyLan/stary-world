@@ -146,7 +146,7 @@ function openCity(id,fitted=false){
   if(!place(id))return;
   dismiss(false);setCity(id);
   render({fit:fitted,scroll:true});
-  if(!fitted)StarMap.reveal(id);
+  if(!fitted)StarMap.reveal(id,false,true);
 }
 const guard=fn=>async(...args)=>{try{return await fn(...args)}catch(e){reportError(e)}};
 let photoSet=[],photoIndex=0;

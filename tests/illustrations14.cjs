@@ -50,7 +50,7 @@ const dir=path.resolve(__dirname,'..');
        label(shortName(p.name),x+33,y+150,'18px '+sans,paper);
        label(dateLabel(visits.find(v=>v.place===p.id).date,'number'),x+259,y+149,'15px Georgia,serif',dim,'right');
      }
-     label('STARY WORLD     /     1.5',50,H-34,'bold 14px Georgia,serif',honey);
+     label('STARY WORLD     /     1.6',50,H-34,'bold 14px Georgia,serif',honey);
      label('城市风景插画，按初次到访日期排列',W-51,H-34,'15px '+sans,dim,'right');
      return {src:canvas.toDataURL('image/png'),size:all.size,signatures:signatures.size,types:motifs.size,count:places.length,ok:JSON.stringify(data)===before};
    });

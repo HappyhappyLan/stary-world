@@ -1,5 +1,5 @@
 'use strict';
-// Two clean, temporary pages. The real v1.2 exporter and v1.5 importer
+// Two clean, temporary pages. The real v1.2 exporter and v1.6 importer
 // exchange an in-memory file. The user's own browser storage is never used.
 const {pathToFileURL}=require('node:url');
 module.exports=async({page,assert,doAct,path,fs,errors})=>{
@@ -39,7 +39,7 @@ module.exports=async({page,assert,doAct,path,fs,errors})=>{
       assert.deepEqual(await summaryOf(next,id),[55,55,2,true,true,1]);
     }
     const stored=JSON.parse(await exportFile(next));
-    assert.equal(stored.release,'1.5');assert.equal(stored.version,5);
+    assert.equal(stored.release,'1.6');assert.equal(stored.version,5);
     const v=stored.journal.visits.find(v=>v.id===id);
     assert.equal(v.text.split('旧版模拟补记').length,2);assert.equal(v.moments[0].text,'新版的独立瞬间');
     for(const oldPhoto of Object.values(doc.images))assert.ok(Object.values(stored.images).includes(oldPhoto));
@@ -47,6 +47,6 @@ module.exports=async({page,assert,doAct,path,fs,errors})=>{
     assert.deepEqual(await summaryOf(old,id),[55,55,2,true,true,0]);
     assert.equal(await old.evaluate(()=>JSON.stringify(data)),JSON.stringify(doc.journal));
     await next.reload();await next.waitForSelector('.jot');assert.deepEqual(await summaryOf(next,id),[55,55,2,true,true,1]);
-    console.log('v1.2 real export → v1.5 two UI merges, old image bytes, old note, favorite and new moment preserved, old book stays separate OK');
+    console.log('v1.2 real export → v1.6 two UI merges, old image bytes, old note, favorite and new moment preserved, old book stays separate OK');
   }finally{await ctx.close()}
 };

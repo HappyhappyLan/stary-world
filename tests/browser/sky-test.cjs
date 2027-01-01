@@ -77,11 +77,11 @@ module.exports=async({page,doAct,assert,fs})=>{
         const candidate=await options.nth(1).getAttribute('data-id');
         await act('inGroup',candidate,'#modal');
         assert.equal(await p.evaluate('ui.pid'),candidate);
-        await act('fit');
+        await act('fit');await p.waitForTimeout(920);
         await p.locator('.count-pin').first().click();
         if(await p.locator('[data-act=zoomGroup]').count())await act('zoomGroup');
         else await act('close',null,'#modal');
-        await act('fit');
+        await act('fit');await p.waitForTimeout(920);
         const label=p.locator('.starmark:not(.selected) .map-name').first();
         const pid=await label.evaluate(x=>x.closest('.starmark').dataset.point);
         await label.click();await p.waitForTimeout(280);

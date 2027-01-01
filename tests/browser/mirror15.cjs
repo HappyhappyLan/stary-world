@@ -26,7 +26,7 @@ module.exports=async({page,assert,doAct,path,folder})=>{
       return JSON.parse(await (await (await root.getFileHandle('isolated-test.json')).getFile()).text());
     });
     const guard=await p.evaluate(async()=>{
-      const {handle}=await Vault.pref('mirror15');
+      const {handle}=await Vault.pref('mirror16');
       try{await readSync(handle);return ''}catch(e){return e.message}
     });
     assert.match(guard,/自动备份/);
@@ -56,7 +56,7 @@ module.exports=async({page,assert,doAct,path,folder})=>{
     assert.equal((await read()).journal.visits.find(v=>v.id===id).text,'授权中断仍在本机');
     await act('close',null,'#modal');await act('editVisit');
     await p.evaluate(async()=>{
-      const {handle}=await Vault.pref('mirror15'),w=await handle.createWritable();
+      const {handle}=await Vault.pref('mirror16'),w=await handle.createWritable();
       const z=JSON.parse(await (await handle.getFile()).text());z.release='X.X';
       await w.write(JSON.stringify(z));await w.close();
     });

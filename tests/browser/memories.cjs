@@ -145,7 +145,7 @@ module.exports=async({page,shot,doAct,assert,path,fs})=>{
     assert.deepEqual(await p.evaluate('data.visits.map(v=>v.id)'),before);
     const encoded=await p.evaluate('Vault.serialize()');
     assert.equal(JSON.parse(encoded).version,5);
-    assert.equal(JSON.parse(encoded).release,'1.5');
+    assert.equal(JSON.parse(encoded).release,'1.6');
     const stats=await p.evaluate(async bytes=>{
       const round=await Vault.parse(bytes),merge=Vault.merge(round);
       return [round.d.stages.length,merge.d.stages.length,merge.d.visits.length,merge.d.visits.filter(v=>v.people?.length).length];

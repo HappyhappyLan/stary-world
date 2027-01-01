@@ -15,7 +15,7 @@ module.exports=async({page,doAct,assert,path,fs})=>{
      const g=out.getContext('2d');g.scale(2,2);
      g.fillStyle='#f9f4e7';g.fillRect(0,0,920,665);
      g.fillStyle='#144b46';g.font='32px Georgia, SimSun, serif';g.fillText('杭州  ·  四季风景',38,67);
-     g.font='13px Georgia';g.fillStyle='#996047';g.fillText('S T A R Y    W O R L D    /    1 . 5',673,65);
+     g.font='13px Georgia';g.fillStyle='#996047';g.fillText('S T A R Y    W O R L D    /    1 . 6',673,65);
      const p=allVisited().find(p=>shortName(p.name)==='杭州'),c=document.createElement('canvas');
      c.width=820;c.height=410;
      for(let k=0;k<4;k++){

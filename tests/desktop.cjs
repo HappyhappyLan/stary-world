@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_pro
 const root=path.resolve(__dirname,'..'),compile=require('../desktop/build.cjs');
 const work=path.join(root,'output','build');fs.mkdirSync(work,{recursive:true});
 const fixture=JSON.parse(fs.readFileSync(path.join(root,'备份','原始足迹-55城.json'),'utf8'));
-Object.assign(fixture,{version:5,release:'1.5',autoFile:'stary-world-v1.5'});
+Object.assign(fixture,{version:5,release:'1.6',autoFile:'stary-world-v1.6'});
 fixture.journal.profile.slogan='desktop-fixture';
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 async function check(empty){

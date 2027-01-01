@@ -3,7 +3,7 @@
 // Windows host exposes exactly one journal next to index.html, never a path API.
 const LocalBook=(()=>{
   const name='足迹自动备份.json';
-  const port=window.staryDesktop15===true&&location.protocol==='file:'&&window.chrome?.webview;
+  const port=window.staryDesktop16===true&&location.protocol==='file:'&&window.chrome?.webview;
   const pending=new Map();
   const encoder=new TextEncoder();
   let seq=0;
@@ -50,8 +50,8 @@ const LocalBook=(()=>{
     if(!text&&port)return null;
     let file;
     try{file=JSON.parse(text)}catch{}
-    if(file?.autoFile!=='stary-world-v1.5'||file?.app!=='stary-world'||file.version!==5)
-      throw Error('这个文件不是 v1.5 的专用自动备份，已保留原文件。普通备份请用「导入」预览。');
+    if(file?.autoFile!=='stary-world-v1.6'||file?.app!=='stary-world'||file.version!==5)
+      throw Error('这个文件不是 v1.6 的专用自动备份，已保留原文件。普通备份请用「导入」预览。');
     const parsed=await Vault.parse(text);
     const matches=(d,imgs)=>JSON.stringify(d)===JSON.stringify(parsed.d)&&
       Object.keys(file.images).length===parsed.imgs.size&&[...parsed.imgs].every(([id,url])=>imgs.get(id)===url);

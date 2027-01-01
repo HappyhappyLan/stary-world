@@ -43,7 +43,7 @@ module.exports=async({page,assert,doAct,path})=>{
     const w=await file.createWritable();await w.write(Vault.serialize());await w.close();
     window.showOpenFilePicker=async()=>[file];
   });
-  await act('mirrorConnect');assert.match(await p.innerText('#dialog-msg'),/不是 v1.5 的专用自动备份/);
+  await act('mirrorConnect');assert.match(await p.innerText('#dialog-msg'),/不是 v1.6 的专用自动备份/);
   assert.ok(!(await read()).autoFile);
   console.log('Dedicated file attached to existing browser edits, reload, external edit, merge confirmation and ordinary JSON rejection passed.');
  }finally{await p.context().close()}

@@ -47,7 +47,7 @@ internal sealed partial class JournalWindow {
             Console.WriteLine("Verified foreign edit protection and recovery.");
         }else if(mode=="empty"){
             await Until("JsonMirror.short()==='JSON 已更新'","create file");
-            if(!Snapshot.Read().Contains("stary-world-v1.5"))throw new Exception("No new backup");
+            if(!Snapshot.Read().Contains("stary-world-v1.6"))throw new Exception("No new backup");
             Console.WriteLine("Verified automatic creation in empty directory.");
             await Browser.ExecuteScriptAsync("navigate('profile')");
             await Until("$('#profile-protection').textContent==='JSON 已更新' && $('.me-reel img').complete","status");

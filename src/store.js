@@ -1,7 +1,7 @@
 'use strict';
 // A separate book and photo store. Other versions are only imported from explicit backups.
 const Vault=(()=>{
-  const name='stary-world-v1-5-journal';
+  const name='stary-world-v1-6-journal';
   let seeded=false,db=null,rev='',previous=null,writing=false,warning='',blocked=false;
   const assert=(test,message)=>{if(!test)throw new Error(message)};
   const str=s=>typeof s==='string'?s:'';
@@ -360,7 +360,7 @@ const Vault=(()=>{
   function serialize(dedicated=false){
     const photos=Object.create(null);
     for(const id of refs(data))photos[id]=images.get(id);
-    return JSON.stringify({app:'stary-world',version:5,release:'1.5',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos,...(dedicated?{autoFile:'stary-world-v1.5'}:{})});
+    return JSON.stringify({app:'stary-world',version:5,release:'1.6',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos,...(dedicated?{autoFile:'stary-world-v1.6'}:{})});
   }
   return {init,commit,fromLegacy,parse,merge,validate,serialize,decode,get,pref:key=>get(key,'prefs'),setting,blank,
     get seeded(){return seeded},get writing(){return writing},get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},

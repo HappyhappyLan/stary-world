@@ -284,6 +284,62 @@ const Seasons=(()=>{
     if(name==='呼和浩特')stone(.321*w,y+.048*u,u*.26,4);
     if(name==='张家口')viaduct(.721*w,y+.043*u,u*.633,true);
     if(name==='泰安'){stone(.386*w,y-.068*u,.164*u,2);grove(.361,10,.157,dark)}
+    // Shoreline vignettes use the same horizon as the main painting.
+    const pen=(d,col,width=0)=>{
+      const shape=new Path2D(d);
+      if(width){c.strokeStyle=col;c.lineWidth=width;c.stroke(shape)}
+      else{c.fillStyle=col;c.fill(shape)}
+    };
+    if(name==='杭州'){
+      // Three little stone lanterns on the lake, each with a broken reflection.
+      for(const [x,t,k] of [[.39,.10,1],[.47,.064,.72],[.54,.113,1.18]]){
+        scale(w*x,y+u*t,u*.0013*k,()=>{
+          pen('M-14 0H14L12-5H7V-10Q19-18 6-28L13-31 4-35 0-49-4-35-13-31-6-28Q-19-18-7-10V-5H-12Z',dark);
+          circle(0,-19,3.5,light);line(-13,-30,13,-30,light,1.2);
+          for(let j=1;j<10;j++)box(-9+j*.72+Math.sin(j*4)*4,j*3,18-j*1.5,1.55,dark);
+          line(-29,2,22,2,light,1);
+        });
+      }
+    }
+    if(['武汉','南京','长沙','宜昌'].includes(name)){
+      scale(w*(name==='武汉'?.32:.68),y+.128*u,u*.00132,()=>{
+        pen('M-83-14Q-12-6 91-16L74 0H-70ZM-54-14V-30H33V-15H27V-42H-20V-31H52V-12Z',near);
+        box(-56,-33,115,4,dark);box(-22,-44,52,3,dark);
+        for(let i=0;i<11;i++)box(-49+i*9,-26,5,6,i%3?light:mid);
+        line(-5,-43,-5,-64,dark,2);pen('M-5-63L16-58-5-54Z','#bc5431');
+        for(let i=0;i<13;i++)line(-73+i*8,4+i%3*6,-46+i*8,4+i%3*6,i%2?light:dark,1.4);
+      });
+    }
+    if(['上海','澳门','香港','深圳','重庆','天津'].includes(name)){
+      scale(w*(name==='上海'?.2:.73),y+.14*u,u*.00144,()=>{
+        pen('M-62-5L-42 0H37L64-9ZM-35-10V-21H27V-8Z',dark);
+        box(-39,-23,74,3,near);
+        for(let j=0;j<7;j++)box(-29+j*8,-18,5,5,light);
+        line(0,-22,0,-82,near,2);
+        pen('M-4-79Q-49-62-51-26L-4-30ZM5-67Q37-51 42-29L5-31Z',isJade?'#a14831':'#c25938');
+        for(let j=0;j<5;j++){line(-4,-34-j*9,-48+j*6,-31-j*10,dark,1.4);line(5,-34-j*7,39-j*6,-32-j*7,dark,1.2)}
+        for(let j=0;j<15;j++)box(-41+Math.sin(j*5)*9+j*2,4+j*2.6,range(9,48),1.6,j%3?'#b4503680':light);
+      });
+    }
+    if(['苏州','绍兴','嘉兴','福州','抚州'].includes(name)){
+      scale(w*.16,h,u*.0023,()=>{
+        pen('M-8 0L-7-128-4-146H4L7-128 8 0ZM-35-115H74V-108H-35Z',near);
+        for(const [x,t] of [[-24,-88],[28,-80],[62,-90]]){
+          line(x,-112,x,t,near,1.6);line(x,t,x,t+40,'#b2421f',2);
+          circle(x,t+10,11,'#b64223',15);circle(x,t+10,7,'#ff9555',13);circle(x,t+9,3,light,10);
+          box(x-6,t-6,12,3,dark);box(x-6,t+23,12,3,dark);
+        }
+      });
+    }
+    if(water&&season!=='春'&&season!=='秋'){
+      c.save();if(person.seed%2){c.translate(w,0);c.scale(-1,1)}
+      for(let i=0;i<29;i++){
+        const x=u*range(-.01,.30),a=range(-.038,.078)*u,t=h-u*range(.03,.165)*(1-.62*x/(.3*u));
+        c.beginPath();c.moveTo(x,h);c.quadraticCurveTo(x+a*.18,t+u*.038,x+a,t);c.lineWidth=u*.0024;c.strokeStyle=near;c.stroke();
+        if(i%3===0)circle(x+a,t,u*.0043,isJade?'#977646':'#b7875b',u*.022,a/u*9);
+      }
+      c.restore();
+    }
     if(season==='春'||season==='秋'){
       const spring=season==='春',side=theme==='lake'&&!isJade?1:-1;
       const tones=spring?['#ffb4b7','#fbdad3','#e68b9a','#fff0da']:['#eb8838','#ffcb53','#c65229','#d78c34'];
@@ -371,11 +427,17 @@ const Seasons=(()=>{
         target.animate(again?[{filter:'brightness(1)'},{filter:'brightness(2.1)'},{filter:'brightness(1)'}]:
           [{opacity:0,transform:'scale(.08)'},{opacity:1,transform:'scale(1.7)',offset:.58},{transform:'scale(.92)',offset:.8},{transform:'none'}],
           {duration:again?800:1000,easing:'ease-out'});
+        if(!again)for(let j=0;j<12;j++){
+          const a=j*Math.PI/6,r=j%2?28:49,spark=document.createElement('b');
+          spark.style.cssText='position:absolute;left:50%;top:50%;width:5px;height:8px;pointer-events:none;background:var(--gold);clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)';
+          target.append(spark);
+          spark.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.29},{opacity:0,transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(.65)'}],{duration:940,delay:240+j%3*54,fill:'both'}).finished.then(()=>spark.remove());
+        }
         const wave=document.createElement('span');wave.className='light-ring';
         target.append(wave);wave.addEventListener('animationend',()=>wave.remove(),{once:true});
       }
       const stamp=$('.stamp-link .seal-ink'),frame=$('.leaf-scene,.cf-preview');
-      stamp?.animate([{opacity:0,transform:'scale(1.9) rotate(14deg)'},{opacity:1,transform:'scale(.85)'},{opacity:.76,transform:'none'}],{duration:450,delay:400,fill:'backwards'});
+      stamp?.animate([{opacity:0,transform:'scale(2) rotate(16deg)'},{opacity:1,transform:'scale(.91)',filter:'blur(.2px)',offset:.32},{opacity:.95,transform:'scale(1.035)',filter:'blur(1.55px)',offset:.45},{opacity:.82,transform:'none',filter:'blur(0)'}],{duration:910,delay:260,fill:'backwards'});
       frame?.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:460,delay:590,fill:'backwards'});
     });
   }

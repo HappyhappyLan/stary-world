@@ -2,7 +2,7 @@
 // The Windows launcher supplies one fixed destination. Ordinary web pages
 // write only to a file explicitly selected through the browser.
 const JsonMirror=(()=>{
-  const desktop=LocalBook.native,key=desktop?'desktopMirror15':'mirror15';
+  const desktop=LocalBook.native,key=desktop?'desktopMirror16':'mirror16';
   let active=null,timer=0,job=null,error='',started=false,stopping=false;
   const supported=()=>!!((desktop||window.showSaveFilePicker)&&globalThis.crypto?.subtle&&!Vault.warning);
   const pending=()=>active&&active.rev!==Vault.revision;
@@ -39,14 +39,14 @@ const JsonMirror=(()=>{
     if(Vault.warning)return muted('当前无法安全地自动备份。请及时手动导出完整 JSON。');
     if(!supported()&&!active)return muted('当前浏览器只在本机保存。Windows 可用同目录的「Stary World.exe」自动更新足迹自动备份.json。切换前请先导出本机新增记录。');
     const connect=!!window.showOpenFilePicker?
-      secondary('mirrorConnect','连接「足迹自动备份.json」','file')+muted('选择 v1.5 文件夹中的专用 JSON 并允许写入。浏览器里的新增足迹也会一起备份。'):'';
+      secondary('mirrorConnect','连接「足迹自动备份.json」','file')+muted('选择 v1.6 文件夹中的专用 JSON 并允许写入。浏览器里的新增足迹也会一起备份。'):'';
     return '<div class="mirror-panel">'+sectionHead('自动备份到 JSON')+
       (active||desktop?'<strong>'+h(name())+'</strong><p id="mirror-info" role="status" class="'+(error?'problem':'')+'">'+h(error||line()+(active?.at?' · '+active.at:''))+'</p>'+
         grouped(btn('mirrorRetry',desktop?'检查备份并恢复':'恢复备份','secondary','','id="mirror-retry" '+(error?'':'hidden')),desktop?'':btn('mirrorOff','停止自动备份','text-button'))+
         muted(desktop?'自动更新启动程序旁的文件，包含手账和照片。需要留存历史时，请另行导出。':'停止只解除自动写入，磁盘上的文件会保留。')
         :connect+btn('mirrorNew','新建自动备份文件','text-button'))+'</div>';
   }
-  const lock=fn=>navigator.locks?navigator.locks.request('stary-world-mirror15',fn):fn();
+  const lock=fn=>navigator.locks?navigator.locks.request('stary-world-mirror16',fn):fn();
   const fingerprint=async file=>LocalBook.hash(await file.arrayBuffer());
   async function backup(current,first=false){
     const handle=current.handle;
@@ -172,7 +172,7 @@ const JsonMirror=(()=>{
     mirrorConnect:async()=>{
       if(desktop||!supported()||active||job)return;
       const [handle]=await window.showOpenFilePicker({...syncOptions,id:'stary-backup',multiple:false});
-      if(handle.name!==LocalBook.name)throw Error('请选择 v1.5 目录下的「'+LocalBook.name+'」。');
+      if(handle.name!==LocalBook.name)throw Error('请选择 v1.6 目录下的「'+LocalBook.name+'」。');
       await avoidManual(handle);
       await checkPermission(handle,'readwrite');
       await connect(handle);
@@ -180,7 +180,7 @@ const JsonMirror=(()=>{
     },
     mirrorNew:async()=>{
       if(desktop||!supported()||active||job)return;
-      const handle=await window.showSaveFilePicker({...syncOptions,suggestedName:'Stary-World-v1.5-自动备份-'+today()+'.json'});
+      const handle=await window.showSaveFilePicker({...syncOptions,suggestedName:'Stary-World-v1.6-自动备份-'+today()+'.json'});
       if((await handle.getFile()).size)throw Error('请选择新文件，已有备份不会被覆盖。');
       await avoidManual(handle);
       job=lock(async()=>{

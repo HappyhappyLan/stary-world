@@ -1,0 +1,23 @@
+# 个人足迹与备份数据（含照片，不入库）
+备份/
+足迹自动备份.json
+我的房间.json
+
+# 构建产物与发布包
+output/
+便携版/
+node_modules/
+bin/
+obj/
+
+# 二进制运行时与安装包（由源码/官方依赖生成）
+*.exe
+*.dll
+*.zip
+*.pdf
+
+# 编辑器 / 系统缓存
+.joycode/
+.DS_Store
+Thumbs.db
+~$*
