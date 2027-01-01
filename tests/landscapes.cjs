@@ -43,7 +43,7 @@ const base=pathToFileURL(path.resolve('index.html')).href;
       g.save();g.translate(72,72);g.fillStyle='#b98543';
       g.beginPath();g.moveTo(0,-30);g.quadraticCurveTo(3,-3,24,0);g.quadraticCurveTo(3,3,0,29);g.quadraticCurveTo(-3,3,-24,0);g.quadraticCurveTo(-3,-3,0,-30);g.fill();g.restore();
       words('每个地方，都有自己的夜晚',115,88,46,ink,600,serif);
-      words('Stary World  /  1.3',1896,85,35,sub,500,serif,'right');
+      words('Stary World  /  1.4',1896,85,35,sub,500,serif,'right');
       for(const [i,a] of list.entries()){
         const x=48+(i%3)*624,y=140+Math.floor(i/3)*432;
         const picture=await Vault.decode(a.uri);

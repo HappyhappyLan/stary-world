@@ -27,6 +27,7 @@ function momentStrip(v,p){
   const action=btn('newMoment',icon('plus',15)+'记瞬间','write-instant',v.id);
   const label=isDay(v.date)?'回放这一天':'回放本次到访';
   const play=btn('dayView',icon('play',14)+`<span>${label}</span>`,'watch-day',v.id);
+  const middle=ui.theme==='film'?(items.length?`<small>${items.length} 个瞬间</small>`:''):btn('cityFilm',icon('film',15)+'城市胶片','film-link',v.id);
   const rows=items.map(m=>{
     const title=m.title||m.text||'照片';
     const picture=m.photo?btn('momentImage',imageById(m.photo,'放大瞬间照片'),'moment-pic',v.id,`data-photo="${h(m.photo)}"`):'';
@@ -35,7 +36,7 @@ function momentStrip(v,p){
       ${picture}</div>`;
   });
   return `<section class="day-strip" aria-label="这次到访的瞬间">
-    <div class="day-links">${play}${items.length?`<small>${items.length} 个瞬间</small>`:''}${action}</div>
+    <div class="day-links">${play}${middle}${action}</div>
     ${rows.slice(0,3).join('')}${rows.length>3?`<details class="other-instants"><summary>另外 ${rows.length-3} 个瞬间</summary>${rows.slice(3).join('')}</details>`:''}
   </section>`;
 }

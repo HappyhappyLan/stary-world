@@ -10,7 +10,7 @@ const uri=file=>{
   return 'data:'+type+';base64,'+fs.readFileSync(path.join(root,file)).toString('base64');
 };
 const declarations=['vendor/leaflet-license.txt','vendor/exifr-license.txt'].map(text).join('\n');
-const licenses='<!-- Stary World v1.3 · Private local edition\nMap and populated place data: Natural Earth, public domain. https://www.naturalearthdata.com/\n'+declarations.replace(/--/g,'—')+'\n-->';
+const licenses='<!-- Stary World v1.4 · Private local edition\nMap and populated place data: Natural Earth, public domain. https://www.naturalearthdata.com/\n'+declarations.replace(/--/g,'—')+'\n-->';
 let html=text('src/shell.html.in');
 html=html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
   const css=text(file).replace(/url\(([^)]+)\)/g,(token,ref)=>{
@@ -38,7 +38,7 @@ const markup=html.replace(/<script>[\s\S]*?<\/script>/gi,'');
 if(/<(?:script|img)\b[^>]* src="(?!data:)|<link[^>]*href="(?!data:)/i.test(markup))throw Error('Unexpected dependency');
 const out=path.join(root,'index.html');
 if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==html)fs.writeFileSync(out,html,'utf8');
-console.log('Stary World v1.3 · index.html · '+Buffer.byteLength(html)+' bytes');
+console.log('Stary World v1.4 · index.html · '+Buffer.byteLength(html)+' bytes');
 // Small independent practice edition. Only original illustrations and the
 // sample reader are bundled. No data store, user metadata or photo payloads.
 const demo=text('src/example.html.in')

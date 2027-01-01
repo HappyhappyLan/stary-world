@@ -14,7 +14,7 @@ module.exports=async({page,assert,path,doAct})=>{
       const current=await p.evaluate(()=>JSON.stringify(data));
       await act('layers');
       assert.ok(await p.isChecked('#motion'));
-      assert.equal(await p.locator('.theme-choice .theme-dot svg').count(),3);
+      assert.equal(await p.locator('.theme-choice .theme-dot svg').count(),6);
       assert.equal(await p.locator('#galaxy').count(),0);
       await p.uncheck('#motion');await act('theme',theme);await close();
       await p.reload();await p.waitForSelector('.journal-page');

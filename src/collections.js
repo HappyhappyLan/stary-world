@@ -63,7 +63,7 @@ function collectionItems(kind){
 function visitCollections(v){
   return [...namesOf(v),...namesOf(v).map(companionName),...chapters().filter(s=>inStage(v,s)).map(s=>s.name)];
 }
-function collectionLine(rows){
+function chronologicalRows(rows){
   // For same-day visits, use only orders the user has already confirmed.
   // Leave other time slots in place, including unrelated visits on that day.
   const ordered=rows.slice().sort(inOrder);
@@ -84,5 +84,8 @@ function collectionLine(rows){
       }
     }
   }
-  return placesFor(ordered).map(p=>p.id);
+  return ordered;
+}
+function collectionLine(rows){
+  return placesFor(chronologicalRows(rows)).map(p=>p.id);
 }

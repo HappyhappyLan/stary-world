@@ -60,7 +60,7 @@ module.exports=async({page,doAct,assert,path,folder})=>{
         const again=Vault.merge(Vault.fromLegacy(travelData));
         return [original.release,merged.d.visits.length,again.d.visits.length,momentsOf(merged.d.visits.find(v=>v.id===id)).length];
       },id);
-      assert.deepEqual(merge,['1.3',55,55,3]);
+      assert.deepEqual(merge,['1.4',55,55,3]);
       await act('editMoment');await act('deleteMoment');await p.locator('dialog.ask [value=yes]').click();
       await p.locator('dialog#modal').waitFor({state:'hidden'});assert.deepEqual(await snapshot(),[55,55,3,2]);
       await act('undo');assert.deepEqual(await snapshot(),[55,55,3,3]);

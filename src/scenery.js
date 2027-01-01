@@ -136,14 +136,22 @@ const Scenery=(()=>{
   function apply(p){
     const key=choose(p),sky=$('#sky'),shore=$('#shore');
     sky.classList.toggle('still',!ui.motion);
+    const view=Panorama.sceneFor(p,key);
+    const subject=p?.id||'';
+    if(sky.dataset.view!==view||sky.dataset.subject!==subject||sky.dataset.choice!==ui.scene){
+      const redraw=ui.theme==='film'||sky.dataset.view!==view;
+      sky.dataset.subject=subject;sky.dataset.choice=ui.scene;
+      sky.dataset.view=view;
+      if(redraw&&Editions.painted())StarMap.redrawSky();
+    }
     if(sky.dataset.scene===key)return;
     const prev=sky.dataset.scene;
     sky.dataset.scene=key;shore.src=image(key);
-    if(prev&&ui.art&&ui.motion&&!reduceMotion()&&!sky.classList.contains('depth')){
+    if(prev&&!Editions.painted()&&ui.art&&ui.motion&&!reduceMotion()&&!sky.classList.contains('depth')){
       shore.animate([{transform:'translateY(6px)',opacity:.4},{transform:'translateY(0)',opacity:1}],{duration:560,easing:'ease-out'});
     }
   }
   const panel=()=>`<div class="scene-choice">${Object.entries(names).map(([id,name])=>btn('scene',
-    (id==='auto'?icon('compass',25):`<img src="${image(id)}" alt="">`)+`<span>${name}</span>`,'scene-item'+(ui.scene===id?' chosen':''),id,`aria-pressed="${ui.scene===id}"`)).join('')}</div>`;
+    (id==='auto'?icon('compass',25):`<img src="${Editions.sceneImage(id)}" alt="">`)+`<span>${name}</span>`,'scene-item'+(ui.scene===id?' chosen':''),id,`aria-pressed="${ui.scene===id}"`)).join('')}</div>`;
   return {image,apply,choose,forCity,names,panel};
 })();

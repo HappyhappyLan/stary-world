@@ -1,0 +1,161 @@
+/* Stary World 1.4. The sheet, map, film frames, stamps and interactions
+   use the same edition. The six older scenery choices are independent. */
+:root[data-theme=jade]{
+ color-scheme:light;--paper:#fbf9ef;--ink:#173f39;--card:#fffef8;--sub:#506961;--pale:#f0f1e8;--line:#d7dbd0;
+ --tea:#276256;--teal-ink:#29544b;--mist:#e5eee5;--action:#1c4a42;--on-action:#fffae8;--sand:#efe0c5;
+ --gold:#a34028;--rust:#9d3a23;--foil:#a4472d;--paper-icon:#345953;--light:#963b25;
+ --sky:#143b36;--skysoft:#2d554e;--skyglass:#f5f7e8e3;--skyline:#2a5b4a38;
+ --ocean:linear-gradient(167deg,#c2ded7,#e2ecde 64%,#efe9cc);
+ --mapland:#aac5ae;--coast:#376b62;--river:#649691;--border:#316d67
+}
+:root[data-theme=film]{
+ color-scheme:dark;--paper:#292329;--ink:#fff3de;--card:#392e34;--sub:#d2bcaf;--pale:#362c32;--line:#584449;
+ --mist:#48363a;--tea:#ffcd93;--action:#f4c188;--on-action:#38202a;--sand:#564144;--rust:#f4b089;
+ --foil:#f6c187;--gold:#ffe3a5;--bad:#ffb2a0;--danger-bg:#58323e;--paper-icon:#f0d0b0;
+ --sky:#fff6e6;--skysoft:#fff0da;--skyline:#ffe9be49;--light:#ffdf9c;--skyglass:#2a1c30db;
+ --ocean:linear-gradient(#221d34,#49304c 55%,#985a61 87%,#4e3249);
+ --mapland:#966687;--coast:#f2bfac;--river:#f2b798;--border:#d5a3b8
+}
+:root[data-theme=ink]{
+ color-scheme:dark;--paper:#0d1c2b;--ink:#f9f5ea;--card:#15283a;--sub:#b7c8d2;--pale:#16293b;--line:#2a4153;
+ --mist:#1d3445;--tea:#f5d59b;--action:#ffdfa6;--on-action:#111d2a;--sand:#3e4351;--rust:#f1bd87;
+ --paper-icon:#c1d5dc;--bad:#ffb4ab;--danger-bg:#492735;--foil:#f3ce92;
+ --sky:#fff7e4;--skysoft:#d8e0ea;--light:#ffdda0;--skyline:#e5dfc930;--skyglass:#0d1c2de0;
+ --ocean:linear-gradient(165deg,#071426,#112b41 50%,#0a1728)
+}
+:root:is([data-theme=jade],[data-theme=film],[data-theme=ink]) #sky{background:var(--ocean)}
+:root:is([data-theme=jade],[data-theme=film]) #sky #shore{visibility:hidden}
+:root:is([data-theme=jade],[data-theme=film]) #sky:not(.starry) #stars{opacity:.39}
+:root:is([data-theme=jade],[data-theme=film]) #sky:is(.flat,.picking) #stars{opacity:0}
+:root:is([data-theme=jade],[data-theme=film]) #sky.starry:not(.flat) #stars{opacity:1}
+:root[data-theme=jade] #sky .haze{background:linear-gradient(#f9fae52e,transparent 22%,transparent 91%,#244d4630)}
+:root[data-theme=jade] body.sheet-up #sky{background:var(--ocean)}
+:root[data-theme=jade] #splash{background:linear-gradient(155deg,#b4d7d1,#f5efdc);color:var(--ink)}
+:root[data-theme=jade] #splash span{color:var(--sub)}
+:root[data-theme=jade] #splash img{filter:sepia(.8) saturate(1.4)}
+:root[data-theme=jade] .brand{font-weight:600}
+:root[data-theme=jade] .brand svg{filter:none}
+:root[data-theme=jade] :is(#sheet,.queue-page) .seal .seal-ink{color:#ae4128;opacity:.82}
+:root[data-theme=jade] #sky-mode .on{color:#fff9e9;background:var(--action)}
+:root[data-theme=jade] .roam-chip{border-color:var(--skyline);background:#ffffea55;color:var(--sky)}
+:root[data-theme=jade] #top-nav .active:after{box-shadow:none}
+:root[data-theme=jade] #map .map-name{color:#133e38;text-shadow:0 0 2px #fffde7,0 0 6px #f8f5db,0 0 12px #fbffef}
+:root[data-theme=jade] #map .starmark.selected .map-name{color:#963320}
+:root[data-theme=jade] #sky #map .starmark:not(.wish) svg{fill:#255d56;color:#255d56;filter:drop-shadow(0 0 3px #f6ffe698)}
+:root[data-theme=jade] #sky #map .starmark.treasured:not(.wish) svg{fill:#a54c28}
+:root[data-theme=jade] #sky #map .starmark.selected:not(.wish) svg{fill:var(--light);color:var(--light)}
+:root[data-theme=jade] #map .starmark.wish svg{fill:#f1efdd;stroke:#2c6b62;filter:drop-shadow(0 0 3px #f7ffed)}
+:root[data-theme=jade] #map .starmark i:before{background:radial-gradient(#fffae579,#f9f4d941 42%,transparent 72%)}
+:root[data-theme=jade] #map .starmark i:after{border-color:#a14628;outline-color:#2a79697a;box-shadow:0 0 0 4px #9c4b2c12}
+:root[data-theme=jade] #map .count-pin b{background:#244f48;color:#fffcea}
+:root[data-theme=jade] .atlas-label{color:#385b57;text-shadow:0 0 3px #fffde9}
+:root[data-theme=jade] #dust{opacity:.6}
+:root[data-theme=jade] #dust i{background:#fffce3;box-shadow:0 0 7px #fff6c5}
+:root[data-theme=jade] #dust i:nth-child(4n){background:#598e7f;box-shadow:none}
+:root[data-theme=jade] #flight path{stroke:#9b412a;filter:none}
+:root[data-theme=jade] #flight circle{fill:#a4422b}
+:root[data-theme=jade] .sun-button{background:#214f46;color:#fff8df;box-shadow:0 6px 24px #092a244a,inset 0 0 0 1px #cce6c255}
+:root[data-theme=jade] #map-credits{color:#183d35}
+:root[data-theme=jade] #sheet{background:radial-gradient(at top right,#f7eccd55,transparent 58%),var(--paper);box-shadow:-5px 0 27px #122d2812}
+:root[data-theme=jade] .ribbon{
+ background:linear-gradient(90deg,#f4f7e158,#e8edde2b),linear-gradient(180deg,#d5e8df 5%,#f9f5de 68%,#88ada0);
+ border:1px solid #5d92753d;color:#173d34;box-shadow:0 4px 12px #273d2a09
+}
+:root[data-theme=jade] .ribbon:before{opacity:.25}
+:root[data-theme=jade] .ribbon:after{background:var(--ribbon-view) center bottom/100% 100%;height:68%;mask-image:linear-gradient(transparent 36%,black 82%)}
+:root[data-theme=jade] .ribbon :is(.ribbon-size,.ribbon-head small,.ribbon-stop,.ribbon-head>svg){color:#204e45}
+:root[data-theme=jade] .ribbon-head small{border-color:#3158545e}
+:root[data-theme=jade] .ribbon-stop span{text-shadow:0 0 5px #fcffe6}
+:root[data-theme=jade] .ribbon .ribbon-stop[aria-pressed=true]{color:var(--light)}
+:root[data-theme=jade] .ribbon-stop[aria-pressed=true] i{box-shadow:0 0 0 1px #ae4c379c}
+:root[data-theme=jade] .ribbon-stop i svg{filter:none}
+:root[data-theme=jade] :is(.primary,.secondary,.jot-box,.jot-save,.day-links){border-radius:8px}
+:root[data-theme=ink] #sky:not(.picking) #stars{opacity:1}
+:root[data-theme=ink] #sky:not(.starry) #stars{opacity:.19}
+:root[data-theme=ink] #sky.flat #map{mask-image:linear-gradient(to bottom,transparent 0,black var(--head),black 100%)}
+:root[data-theme=ink] #sky .haze{display:none}
+:root[data-theme=ink] #sheet{background:var(--paper);border-left:1px solid var(--line)}
+:root[data-theme=ink] #sky .starmark i:before{opacity:.38}
+:root[data-theme=ink] #sky .starmark:not(.selected) svg{filter:drop-shadow(0 0 3px #ffd47b50)}
+:root[data-theme=ink] .ribbon{background:linear-gradient(152deg,#122d43,#112236);box-shadow:none;border:1px solid #345163}
+:root[data-theme=ink] .ribbon:after{display:none}
+:root[data-theme=ink] .ribbon .ribbon-stops{padding-bottom:17px}
+:root[data-theme=ink] .seal-ink{opacity:.58}
+:root[data-theme=ink] #mast:after{opacity:.28}
+:root[data-theme=ink] .sun-button{background:var(--light);box-shadow:none}
+:root[data-theme=film] #sheet{background:linear-gradient(156deg,#342831,var(--paper) 56%)}
+:root[data-theme=film] #sky .haze{background:linear-gradient(180deg,#190f2970,transparent 23%,#2c0e223d 72%,transparent 79%,#20122451)}
+:root[data-theme=film] #sky .map-name{text-shadow:0 1px 3px #2b1024,0 1px 8px #210c22,0 0 14px #30122d}
+:root[data-theme=film] #map .starmark:not(.wish) svg{fill:#fff1c6;filter:drop-shadow(0 0 5px #9f4d30)}
+:root[data-theme=film] #map .starmark.selected:not(.wish) svg{fill:#ffdc8e;filter:drop-shadow(0 0 5px #8c3522)}
+:root[data-theme=film] .ribbon{background:#201b21;border:1px solid #654749;border-radius:8px;box-shadow:none}
+:root[data-theme=film] .ribbon .ribbon-stops{gap:10px;padding:12px 14px 14px;position:relative}
+:root[data-theme=film] .ribbon:before,:root[data-theme=film] .ribbon:after{display:none}
+:root[data-theme=film] .ribbon-stop{transform:none;gap:6px;justify-content:center;min-width:0}
+:root[data-theme=film] .ribbon-stop i{width:100%;height:47px;overflow:hidden;border-radius:3px;opacity:.78}
+:root[data-theme=film] .ribbon-stop i img{height:100%;width:100%;object-fit:cover}
+:root[data-theme=film] .ribbon-stop:hover i,:root[data-theme=film] .ribbon-stop[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--foil);opacity:1}
+:root[data-theme=film] :is(.ribbon-stops,#time-film):before,:root[data-theme=film] :is(.ribbon-stops,#time-film):after{
+ content:"";position:absolute;left:14px;right:14px;top:1px;height:4px;background:repeating-linear-gradient(90deg,#b0957e77 0 6px,transparent 6px 13px)
+}
+:root[data-theme=film] :is(.ribbon-stops,#time-film):after{top:auto;bottom:5px}
+:root[data-theme=film] .sun-button{background:#f7c687;color:#352233}
+:root[data-theme=film] :is(.primary,.secondary,.jot-box,.jot-save,.day-links,.sun-button){border-radius:6px}
+:root[data-theme=film] .seal-ink{color:#ffb680}
+:root[data-theme=film] .ink-heading .name-line h1{font-weight:500;letter-spacing:.13em}
+:root[data-theme=film] .journal-page .name-line .eyebrow{font-family:Consolas,monospace;letter-spacing:.13em;color:#f8c592}
+:root:is([data-theme=film],[data-theme=ink]) .tag{color:var(--tea)}
+:root:is([data-theme=film],[data-theme=ink]) .text-button:not(.danger){color:var(--tea)}
+:root:is([data-theme=jade],[data-theme=film]) #sky.starry #map{mask-image:linear-gradient(transparent 0,#0004 calc(var(--head)*.5),black calc(var(--head) + 16px),black 82%,transparent)}
+.appearance-trigger span{display:none}
+#map .starmark i>svg,#map .starmark i:after{pointer-events:none}
+.appearance-panel .dialog-scroll .stack{gap:13px}
+.appearance-panel .line-option{min-height:38px}
+.appearance-panel .line-option small{font-size:11.5px}
+.appearance-panel .section-head{margin-bottom:0}
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.theme-grid .theme-choice{min-width:0;padding:5px 5px 8px;gap:6px;font-size:13px;border-radius:12px}
+.theme-grid .theme-choice.chosen{box-shadow:inset 0 0 0 1px var(--tea)}
+.theme-grid .theme-choice.chosen span:before{content:"✓ ";font-family:var(--sans);font-weight:600}
+.theme-grid .theme-dot{position:relative;height:61px;overflow:hidden;flex:none;isolation:isolate}
+.theme-grid .theme-dot img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.theme-grid .theme-dot.jade{color:#a4422b}
+.theme-grid .theme-dot.jade svg,.theme-grid .theme-dot.film svg,.theme-grid .theme-dot.ink svg{align-self:flex-start;margin-top:5px}
+.appearance-panel .scene-item:not(:first-child) img{height:50%}
+:root:is([data-theme=jade],[data-theme=film]) .appearance-panel .scene-item:not(:first-child) img{height:100%;object-fit:cover;filter:brightness(.69)}
+:root[data-theme=jade] .appearance-panel .scene-item:not(:first-child) img{filter:none}
+:root[data-theme=jade] .appearance-panel .scene-item:not(:first-child){color:var(--ink);font-weight:600}
+:root[data-theme=jade] .appearance-panel .scene-item.chosen{border-color:var(--tea);box-shadow:none}
+@media(min-width:1200px){
+ .mast-tools .icon-button.appearance-trigger{width:auto;border-radius:21px;padding-inline:10px}
+ .appearance-trigger span{display:inline;font-size:13px;white-space:nowrap}
+}
+@media(min-width:801px) and (max-width:895px){
+ #mast .mast-tools .appearance-trigger:not(:last-child){display:inline-flex;width:33px}
+ #mast .mast-tools .icon-button{width:32px}
+ #mast .brand{font-size:19px}
+}
+@media(max-width:800px){
+ :root:is([data-theme=jade],[data-theme=ink],[data-theme=film]) #sheet{border-left:0;box-shadow:0 -5px 30px #14333518}
+ .theme-grid .theme-dot{height:51px}
+ .theme-grid .theme-choice{font-size:12px;padding:5px 4px 6px}
+ .theme-grid{gap:7px}
+ .appearance-panel .scene-item{height:60px}
+ .appearance-panel .scene-item:first-child{height:36px}
+ .appearance-panel .dialog-scroll .stack{gap:11px}
+ :root[data-theme=film] .ribbon .ribbon-stops{padding-inline:12px;gap:9px}
+ :root[data-theme=film] .ribbon-stop i{height:40px}
+}
+@media(max-width:365px){
+ .theme-grid .theme-choice{font-size:11.5px}
+ .theme-grid .theme-dot{height:44px}
+ .appearance-panel .scene-choice{gap:6px}
+}
+@media(max-width:418px){
+ :root[data-theme=jade] .brand{font-size:20px;gap:5px}
+ :root[data-theme=jade] .brand svg{width:25px}
+}
+@media(max-width:345px){
+ :root[data-theme=jade] .brand{font-size:18px;gap:4px}
+ :root[data-theme=jade] .brand svg{width:21px}
+}

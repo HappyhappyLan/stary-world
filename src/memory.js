@@ -30,6 +30,18 @@ function discardQuickDrafts(){
   for(const id of noteDrafts.keys())clearQuickDraft(id);
   Vault.setting('jotIndex',[]).catch(()=>{});
 }
+function retainDraft(id,text){
+  if(text)noteDrafts.set(id,text);else noteDrafts.delete(id);
+  storeQuickDraft(id);
+}
+async function appendMemory(id,text,emptyOnly=false){
+  const next=structuredClone(data),target=next.visits.find(v=>v.id===id);
+  if(!target||emptyOnly&&!awaitsMemory(target))throw Error('这次到访已更新，请重新打开连续补记。');
+  target.text=target.text+(target.text&&!target.text.endsWith('\n')?'\n':'')+text;
+  target.tags=target.tags.filter(t=>!tagsFrom(target.text).includes(t));
+  await Vault.commit(next);
+  clearQuickDraft(id);
+}
 function jot(v,p){
   const value=noteDrafts.get(v.id)||'';
   const label=v.text||v.spot||v.photos.length||v.tags.length||momentsOf(v).length?'再补一句…':'在'+shortName(p.name)+'，最记得什么？';
@@ -46,8 +58,7 @@ journalPanel.addEventListener('input',e=>{
   const form=e.target.closest('[data-note]');
   if(!form)return;
   const text=e.target.value,id=form.dataset.note;
-  if(text)noteDrafts.set(id,text);else noteDrafts.delete(id);
-  storeQuickDraft(id);
+  retainDraft(id,text);
   $('.jot-save',form).disabled=!text.trim()||noteBusy.has(id);
 });
 journalPanel.addEventListener('submit',guard(async e=>{
@@ -58,11 +69,7 @@ journalPanel.addEventListener('submit',guard(async e=>{
   if(!row||!text||noteBusy.has(id))return;
   noteBusy.add(id);$('.jot-save',form).disabled=true;input.readOnly=true;
   try{
-    const next=structuredClone(data),target=next.visits.find(v=>v.id===id);
-    target.text=target.text+(target.text&&!target.text.endsWith('\n')?'\n':'')+text;
-    target.tags=target.tags.filter(t=>!tagsFrom(target.text).includes(t));
-    await Vault.commit(next);
-    clearQuickDraft(id);
+    await appendMemory(id,text);
     render();
     toast(Vault.warning?'仅本页保存，请导出备份':'已补入 '+shortName(place(row.place).name)+' · '+dateLabel(row.date,'number'),true);
   }finally{
@@ -96,7 +103,7 @@ function placeTitle(p,tools=''){
     </div>${tools?`<div class="title-buttons">${tools}</div>`:''}</div>`;
 }
 function memoryBlock(v,p){
-  return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${momentStrip(v,p)}${jot(v,p)}</div>`;
+  return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${CityFilm.preview(v)}${momentStrip(v,p)}${jot(v,p)}</div>`;
 }
 function tripRibbon(t,chosen,question=''){
   const rows=orderVisits(t.stops);
@@ -105,13 +112,13 @@ function tripRibbon(t,chosen,question=''){
   const lead=Math.max(0,Math.min(active-2,count-5));
   const slice=rows.slice(lead,lead+5);
   const scene=Scenery.choose(place(rows.find(v=>v.id===chosen)?.place||rows[0]?.place));
-  return `<section class="ribbon" style="--ribbon-view:url('${Scenery.image(scene)}')" aria-label="${h(t.name)} · 旅程星图">
+  return `<section class="ribbon" style="--ribbon-view:url('${Editions.sceneImage(scene)}')" aria-label="${h(t.name)} · 旅程星图">
     ${btn('trip',`<span class="ribbon-head">${icon('route',16)}<strong>${h(cap(t.name,15))}</strong>${t.draft?'<small>草稿</small>':''}</span>
     <span class="ribbon-size">${question?`<span class="invite-narrow">${h(question)}</span>`:''}<span class="ribbon-count">${count} 站</span> ${icon('next',15)}</span>`,'ribbon-title',t.id)}
     <div class="ribbon-stops">
       ${slice.map((v,i)=>{
         const name=shortName(place(v.place).name);
-        return btn('ribbonStop',`<i>${icon('star',16)}</i><span>${h(name)}</span>`,'ribbon-stop',v.id,
+        return btn('ribbonStop',`<i>${ui.theme==='film'?Editions.still(v):icon('star',16)}</i><span>${h(name)}</span>`,'ribbon-stop',v.id,
           `data-tour="${h(t.id)}" aria-label="查看第 ${lead+i+1} 站 ${h(name)}" title="${h(name)}" aria-pressed="${chosen===v.id}"`);
       }).join('')}
     </div>
@@ -137,11 +144,11 @@ function renderCity(){
   const favorite=v?ib('favorite','favorite',p.favorite?'取消星标':'设为星标城市',p.id,p.favorite?'favorite-on':'favorite-off'):'';
   const link=ui.backTrip&&findTrip(ui.backTrip.trip);
   const context=link&&link.stops.includes(ui.backTrip.stop)?btn('returnTrip',icon('left',14)+'回到'+h(cap(link.name,12))+' · 第 '+(link.stops.indexOf(ui.backTrip.stop)+1)+' 站','text-button return-trip'):'';
-  const first=!v?'待记录':vs.length===1?'初次点亮':vs.some(r=>!r.date)?vs.length+' 次到访':'第 '+(vs.length-vs.indexOf(v))+' / '+vs.length+' 次到访';
+  const visitCount=v?'到访 '+vs.length+' 次':'待记录';
   const where=regionName(p.country,p.province);
   const tools=favorite+(v?ib('cityCard','share','生成单城卡片',p.id):'')+ib('editPlace','more','地点设置',p.id);
   const title=`<header class="city-heading ink-heading">
-    <div class="spread journal-meta"><span>${h(where)} · ${wish?'想去':first}</span>
+    <div class="spread journal-meta"><span>${h(where)} · ${wish?'想去':visitCount}</span>
       <div class="title-buttons">${tools}</div>
     </div>
     <div class="ink-title">${placeTitle(p)}

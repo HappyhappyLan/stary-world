@@ -68,11 +68,11 @@ const textBody=text=>text?`<p class="prose">${h(text)}</p>`:'';
 const artThumb=()=>`<span class="mini-art"><span></span></span>`;
 const isMobile=()=>matchMedia('(max-width:800px)').matches;
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const ui={tab:'map',page:'city',pid:'',tripId:'',year:'',query:'',group:'recent',region:'',listYear:'',filter:'visited',tag:'',mapYear:'',yearMemory:0,theme:'paper',labels:true,art:true,mode:'stars',focusVisit:'',backTrip:null,tripStop:'',picking:false,expanded:false,motion:true,scene:'auto',lens:'year',lensId:'',backLens:null,wandering:false,fromCalendar:'',isHome:true};
+const ui={tab:'map',page:'city',pid:'',tripId:'',year:'',query:'',group:'recent',region:'',listYear:'',filter:'visited',tag:'',mapYear:'',yearMemory:0,theme:'jade',labels:true,art:true,mode:'stars',focusVisit:'',backTrip:null,tripStop:'',picking:false,expanded:false,motion:true,scene:'auto',lens:'year',lensId:'',backLens:null,wandering:false,fromCalendar:'',isHome:true};
 const actions={};
 const modal=$('#modal'),box=$('#lightbox');
 let onDialogExit=null,hasDraft=null,toastTimer=0,returnFocus=null;
-function toast(text,undo=false){
+function toast(text,undo=false,filmId=''){
   clearTimeout(toastTimer);
   const host=$('#messages');
   if(modal.open){
@@ -80,7 +80,7 @@ function toast(text,undo=false){
     if(slot){slot.textContent=text;slot.hidden=false}
     return;
   }
-  host.innerHTML=`<div class="toast"><span>${h(text)}</span>${undo&&Vault.canUndo?btn('undo','撤销','undo'):''}${ib('toastClose','close','关闭提示')}</div>`;
+  host.innerHTML=`<div class="toast"><span>${h(text)}</span>${filmId&&visit(filmId)?btn('cityFilm','看胶片','toast-film',filmId):''}${undo&&Vault.canUndo?btn('undo','撤销','undo'):''}${ib('toastClose','close','关闭提示')}</div>`;
   toastTimer=setTimeout(()=>host.replaceChildren(),undo?7500:4100);
 }
 const reportError=e=>{if(e?.name!=='AbortError'){console.error(e);toast(e?.message||'本次操作没有完成，请重试')}};
@@ -101,6 +101,7 @@ function dismiss(restore=true){
   if(restore&&cb)cb();else if(restore&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
 }
 async function requestDismiss(){
+  if(CityFilm.saving)return;
   if(hasDraft?.()&&!await ask('放弃未保存的修改？','这次填写的内容还未保存。取消后可以继续编辑。','放弃修改',true))return;
   dismiss();
 }
@@ -115,14 +116,14 @@ function ask(title,text,yes='确认',danger=false){
     el.showModal();
   });
 }
-async function change(fn,msg,imgs=new Map(),after=null){
+async function change(fn,msg,imgs=new Map(),after=null,filmId=''){
   const next=structuredClone(data);
   fn(next);
   await Vault.commit(next,imgs);
   dismiss(false);
   if(after)after();
   render({fit:!!after});
-  toast(Vault.warning?'仅本页保存，请导出备份':msg,true);
+  toast(Vault.warning?'仅本页保存，请导出备份':msg,true,Vault.warning?'':filmId);
 }
 function sheet(up){
   document.body.classList.toggle('sheet-up',!!up&&isMobile());
@@ -172,7 +173,7 @@ Object.assign(actions,{
 });
 document.addEventListener('click',guard(async e=>{
   const b=e.target.closest('[data-act]');
-  if(!b||b.disabled)return;
+  if(!b||b.disabled||WriteQueue.busy)return;
   const a=actions[b.dataset.act];
   if(!a)return;
   $('#dialog-msg')?.setAttribute('hidden','');

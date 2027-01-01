@@ -4,11 +4,13 @@ const StarMap=(()=>{
   const sky=$('#sky');
   let artSeed=1917,framing=false;
   const placed=new Map();
-  const isStarry=()=>ui.mode==='stars'&&!ui.picking;
+  const isStarry=()=>(Rewind.active||ui.mode==='stars')&&!ui.picking;
   const pin=p=>isStarry()&&placed.get(p.id)||pos(p);
   let restingCenter=null;
   const stations=()=>{
     if(!isStarry()||points.length<2||points.length>Math.min(8,Math.floor(map.getSize().x/60)))return false;
+    if(Rewind.active)return Rewind.isTrip;
+    if(WriteQueue.active)return WriteQueue.isTrip;
     if(withinCollection()&&ui.lens==='companion'&&ui.lensId)return true;
     return !!(ui.tab==='trips'&&ui.tripId&&points.length===findTrip(ui.tripId)?.stops.length);
   };
@@ -28,11 +30,18 @@ const StarMap=(()=>{
     }
     const label=$('#map-summary').getBoundingClientRect(),mode=$('#sky-mode').getBoundingClientRect();
     const limit=mobile?Math.max(label.bottom,mode.bottom):label.bottom;
-    const top=Math.min(s.y*.42,Math.max(s.y*.165,limit-frame.top+(mobile?14:25)));
-    const bottom=s.y-(ui.art?Math.max(mobile?55:88,parseFloat(getComputedStyle($('#shore')).height)*.89):mobile?30:95);
+    const top=Rewind.active?$('#time-head').getBoundingClientRect().bottom-frame.top+(mobile?18:33):Math.min(s.y*.42,Math.max(s.y*.165,limit-frame.top+(mobile?14:25)));
+    const room=Rewind.active?$('#time-foot').getBoundingClientRect().top-frame.top:0;
+    const painted=Editions.painted()&&ui.art;
+    const trim=ui.theme==='jade'?.31:.305;
+    const clearZone=painted?Math.min(s.y*trim,Math.max(0,s.y-top-(mobile?101:155))):0;
+    const entry=$('#time-entry').getBoundingClientRect();
+    const footPad=entry.width&&mobile?s.y-(entry.top-frame.top)+16:mobile?30:95;
+    const bottom=Rewind.active?room-Math.max(mobile?28:50,ui.art?Math.min(room*(painted?trim:.26),Math.max(0,room-top-104)):room*.095):
+      s.y-Math.max(clearZone,ui.art?Math.max(mobile?55:88,$('#shore').getBoundingClientRect().height*.89):footPad);
     const edge=Math.min(s.x*.155,mobile?28:Math.max(55,Math.min(110,s.x*.103)));
     const rect={left:edge,right:s.x-edge-(mobile?6:0),top,bottom:Math.max(bottom,top+20)};
-    const current=ui.labels&&points.length>18&&place(active);
+    const current=!Rewind.active&&ui.labels&&points.length>18&&place(active);
     const caption=current?{id:active,width:textWidth(shortName(current.name),true),pad:mobile?8:11,split:nameSplit()}:null;
     let layout;
     if(sequence){
@@ -42,10 +51,11 @@ const StarMap=(()=>{
       const last=mobile?Math.min(s.x-side-room,s.x-75):s.x-side-room;
       layout=stationLayout(points,{...rect,left:side,right:last,bottom:Math.max(top+24,bottom-(mobile?13:0))});
     }else layout=starPositions(points,rect,mobile?(s.y<320?20:25):s.x<700?32:43,avoid,caption);
+    if(!sequence)separateStars(layout,rect,avoid,mobile,caption);
     for(const a of layout)placed.set(a.p.id,map.containerPointToLatLng([a.x,a.y]));
   }
   function paintStars(){
-    const cv=$('#stars'),w=sky.clientWidth,h=sky.clientHeight;
+    const cv=$('#stars'),w=sky.clientWidth,h=Rewind.active?cv.clientHeight:sky.clientHeight;
     if(!w||!h)return;
     const ratio=Math.min(devicePixelRatio||1,2);
     cv.width=w*ratio;cv.height=h*ratio;
@@ -60,6 +70,7 @@ const StarMap=(()=>{
         return `<i style="left:${(unit(s)*100).toFixed(2)}%;top:${(unit(s+604)*83).toFixed(2)}%;width:${(1.1+unit(s+215)*1.5).toFixed(2)}px;animation-duration:${(3.2+unit(s+159)*5.7).toFixed(2)}s;animation-delay:-${(unit(s+380)*8.8).toFixed(2)}s"></i>`;
       }).join('');
     }
+    if(Editions.draw(cv,w,h))return;
     const r=()=>{artSeed=artSeed*16807%2147483647;return artSeed/2147483647};
     for(let j=0;j<Math.max(98,w*h/1650);j++){
       const x=w*r(),y=r()*h*.92,size=.25+Math.pow(r(),4)*1.12;
@@ -73,7 +84,7 @@ const StarMap=(()=>{
     layers=L.layerGroup();
     const css=getComputedStyle(document.documentElement);
     const color=k=>css.getPropertyValue('--'+k).trim();
-    const dawn=ui.theme==='dawn',base={interactive:false,renderer,smoothFactor:.7,lineCap:'round',lineJoin:'round'};
+    const dawn=Editions.isDay(),base={interactive:false,renderer,smoothFactor:.7,lineCap:'round',lineJoin:'round'};
     const shapes=(rows,style)=>{
       L.geoJSON(rows.map(row=>({type:row.at(-2),coordinates:row.at(-1)})),{...base,style:{...base,...style}}).addTo(layers);
     };
@@ -81,13 +92,13 @@ const StarMap=(()=>{
     shapes(ATLAS.provinces,{color:color('border'),fill:false,weight:.72,opacity:dawn?.32:.27});
     shapes(ATLAS.water,{color:color('river'),fillColor:dawn?'#b6d5de':'#0b314d',weight:.6,opacity:.4,fillOpacity:.68});
     shapes(ATLAS.rivers,{color:color('river'),weight:.85,opacity:dawn?.54:.26});
-    if(ui.mode==='atlas')layers.addTo(map);
+    if(ui.mode==='atlas'&&!Rewind.active)layers.addTo(map);
   }
   const pos=p=>L.latLng(Math.max(-85,Math.min(85,p.lat)),p.lng);
   function padding(){
     const size=map.getSize(),mob=isMobile();
     const top=mob?(ui.tab==='map'?96:127):Math.min(size.y*.29,ui.tab==='map'?150:175);
-    const bottom=ui.art?Math.min(size.y*(mob?.24:.237),parseFloat(getComputedStyle($('#shore')).height)+8):42;
+    const bottom=ui.art?Math.min(size.y*(mob?.24:.237),$('#shore').getBoundingClientRect().height+8):42;
     return {paddingTopLeft:[Math.min(size.x*.18,mob?52:98),Math.min(size.y*(mob?.39:.3),top)],paddingBottomRight:[Math.min(size.x*.19,mob?60:108),bottom],animate:false};
   }
   function fit(which=points){
@@ -117,18 +128,31 @@ const StarMap=(()=>{
     sky.classList.toggle('depth',close);
     sky.classList.toggle('flat',!ui.art);
     const riskBottom=ui.art&&!close?size.y-$('#shore').getBoundingClientRect().height*.55:size.y-18;
-    const horizon=ui.art&&!close?size.y-$('#shore').getBoundingClientRect().height*.65:size.y-15;
+    const horizon=Rewind.active?$('#time-foot').getBoundingClientRect().top-$('#sky').getBoundingClientRect().top-4:ui.art&&!close?size.y-$('#shore').getBoundingClientRect().height*.65:size.y-15;
     const occupied=[];
     const groups=[];
     const route=pathIds.map(place).filter(Boolean);
+    // In a confirmed short trip only, show the remaining stops as muted waypoints.
+    // They are separate from lit stars and never enter the visible count.
+    if(sequence&&Rewind.active&&Rewind.isTrip&&Rewind.ahead.length){
+      const later=Rewind.ahead;
+      L.polyline([place(active),...later].map(pin),{color:Editions.isDay()?'#355c55':'#f7dfbe',weight:1.2,dashArray:'3 7',opacity:.62,interactive:false,className:'time-ahead'}).addTo(lines);
+      for(const p of later){
+        const title=shortName(p.name);
+        const icon=L.divIcon({className:'time-point',iconAnchor:[19,19],iconSize:[38,38],html:`<i></i>${ui.labels?'<span>'+h(cap(title,4))+'</span>':''}`});
+        const mark=L.marker(pin(p),{icon,title:'跳至'+title,keyboard:true,autoPanOnFocus:false}).addTo(marks);
+        mark.getElement().setAttribute('aria-label','跳至'+title);
+        mark.on('click',()=>Rewind.future(p.id));
+      }
+    }
     if(route.length>1){
       const coords=route.map(pin);
-      L.polyline(coords,{color:ui.theme==='dawn'?'#975820':'#ffdc94',weight:2,dashArray:'4 7',opacity:.95,interactive:false,className:'travel-link'}).addTo(lines);
+      L.polyline(coords,{color:Editions.isDay()?'#99452a':'#ffdc94',weight:Rewind.active?1.6:2,dashArray:Rewind.active?null:'4 7',opacity:.9,interactive:false,className:'travel-link'}).addTo(lines);
     }
     const repeated=new Map(),wanted=new Set(pendingWishes().map(w=>w.place));
-    for(const v of data.visits)repeated.set(v.place,(repeated.get(v.place)||0)+1);
-    const ordered=[...points].sort((a,b)=>(b.id===active)-(a.id===active)||rank(b)-rank(a));
-    const reviewing=ui.tab==='trips'&&ui.tripId&&points.length<=12;
+    for(const v of Rewind.active?Rewind.shown:data.visits)repeated.set(v.place,(repeated.get(v.place)||0)+1);
+    const ordered=points.filter(p=>!Rewind.active||repeated.has(p.id)).sort((a,b)=>(b.id===active)-(a.id===active)||rank(b)-rank(a));
+    const reviewing=!Rewind.active&&ui.tab==='trips'&&ui.tripId&&points.length<=12;
     const r=reviewing?24:mob?33:29;
     for(const p of ordered){
       const pt=map.latLngToContainerPoint(pin(p));
@@ -138,7 +162,7 @@ const StarMap=(()=>{
       else groups.push({pt,p,members:[p]});
     }
     const pad=starry&&points.length>18?(mob?8:11):mob?12:14;
-    for(const el of [$('#mast'),$('#sky-mode'),$('#sky-tools')]){
+    for(const el of [$('#mast'),$('#sky-mode'),$('#sky-tools'),$('#time-entry'),$('#time-head')].filter(Boolean)){
       const r=el.getBoundingClientRect();if(r.width)occupied.push([r.left-3,r.top-3,r.right+3,r.bottom+3]);
     }
     const summaryRect=$('#map-summary').getBoundingClientRect();
@@ -237,7 +261,7 @@ const StarMap=(()=>{
         });
       }
     }
-    if(ui.mode==='atlas'&&ui.labels&&(z>5.8||!groups.length)&&ui.tab!=='trips'){
+    if(!starry&&ui.mode==='atlas'&&ui.labels&&(z>5.8||!groups.length)&&ui.tab!=='trips'){
       const bounds=map.getBounds();
       const maxBg=mob?5:13;
       let n=0;
@@ -259,6 +283,8 @@ const StarMap=(()=>{
   }
   function selectPoint(p){
     if(ui.picking||!p)return;
+    if(Rewind.active){Rewind.select(p.id);return}
+    if(WriteQueue.active){WriteQueue.select(p.id);return}
     if(ui.tab==='year'){
       const row=timeRows().filter(v=>v.place===p.id).sort(recentFirst)[0];
       if(row){openLensVisit(row);return}
@@ -319,7 +345,7 @@ const StarMap=(()=>{
       drawPickMarker();showPick();
     });
     map.on('contextmenu',e=>{
-      if(ui.picking||modal.open)return;
+      if(ui.picking||modal.open||Rewind.active||WriteQueue.active)return;
       if(isStarry()){toast('要按坐标选点，请切换到地图。');return}
       const {lat,lng}=e.latlng.wrap();
       actions.atPosition('',null,nearestCity(Number(lat.toFixed(5)),Number(lng.toFixed(5)),data.places));
@@ -338,12 +364,12 @@ const StarMap=(()=>{
       map.stop();
     }
     points=ps;active=sel;pathIds=route;
-    const key=ui.mode+(stations()?'sequence':'sky')+ps.map(p=>p.id).join('|')+route.join('|');
-    if(ui.mode==='atlas'&&!map.hasLayer(layers))layers.addTo(map);
-    if(ui.mode!=='atlas'&&map.hasLayer(layers))map.removeLayer(layers);
+    const key=(Rewind.active?'time':ui.mode)+(stations()?'sequence':'sky')+ps.map(p=>p.id).join('|')+(Rewind.active?'':route.join('|'));
+    if(!isStarry()&&!map.hasLayer(layers))layers.addTo(map);
+    if(isStarry()&&map.hasLayer(layers))map.removeLayer(layers);
     if(doFit||pointsKey!==key)fit();
     else{
-      if(different&&ui.labels&&isStarry()&&ps.length>18&&map.getZoom()===fitLevel&&restingCenter?.equals(map.getCenter()))frameStars();
+      if(!Rewind.active&&different&&ui.labels&&isStarry()&&ps.length>18&&map.getZoom()===fitLevel&&restingCenter?.equals(map.getCenter()))frameStars();
       refresh();
     }
     pointsKey=key;
@@ -388,6 +414,11 @@ const StarMap=(()=>{
     if(x||y)map.panBy([x,y],{animate:true,duration:.94,easeLinearity:.28});
     flight.animate([{transform:'translate(0,0)'},{transform:`translate(${-x}px,${-y}px)`}],{duration:940,easing:'cubic-bezier(.17,.63,.35,1)',fill:'both'});
   }
-  return {init,set,stations,drift,redrawSky:paintStars,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
+  function playbackLock(lock){
+    for(const h of [map.dragging,map.touchZoom,map.doubleClickZoom,map.scrollWheelZoom,map.boxZoom,map.keyboard]){
+      if(h)lock?h.disable():h.enable();
+    }
+  }
+  return {init,set,stations,drift,playbackLock,redrawSky:paintStars,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
     pulse:id=>requestAnimationFrame(()=>{$('[data-point="'+id+'"]')?.classList.add('bloom')})};
 })();

@@ -58,7 +58,7 @@ vm.runInContext(`(async()=>{
   data=one.d;images=one.imgs;const twice=Vault.merge({d:conflict,imgs:images});
   assert.equal(momentCount(twice.d.visits),5);assert.equal(visit(jx.id).moments[0].id,early.id);
   Vault.validate(twice.d,twice.imgs);
-  const doc=JSON.parse(Vault.serialize());eq([doc.version,doc.release],[5,'1.3']);
+  const doc=JSON.parse(Vault.serialize());eq([doc.version,doc.release],[5,'1.4']);
   console.log('v1.2 schema import, old-to-new and new-to-old merges, different edits survive, repeat-safe export OK');
 
   const bad=change=>{const d=copy(data),v=d.visits.find(row=>row.id===hz.id);change(d,v);assert.throws(()=>Vault.validate(d,images))};

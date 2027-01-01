@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="jade">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0a182b">
+  <meta name="theme-color" content="#d4e6db">
   <meta name="referrer" content="no-referrer">
-  <title>Stary World 1.3 · 旅行星图</title>
+  <title>Stary World 1.4 · 旅行星图</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet.css">
   <link rel="stylesheet" href="src/style.css">
@@ -16,6 +16,10 @@
   <link rel="stylesheet" href="src/keepsake.css">
   <link rel="stylesheet" href="src/folio.css">
   <link rel="stylesheet" href="src/atlas13.css">
+  <link rel="stylesheet" href="src/editions.css">
+  <link rel="stylesheet" href="src/queue.css">
+  <link rel="stylesheet" href="src/timeline.css">
+  <link rel="stylesheet" href="src/film.css">
 </head>
 <body>
   <main id="world">
@@ -38,6 +42,8 @@
       <div id="sky-mode"></div>
       <div id="sky-tools"></div>
       <div id="sky-actions"></div>
+      <div id="time-entry"></div>
+      <section id="time-stage" aria-label="时光拖杆" hidden></section>
       <div id="map-credits"><button type="button" data-act="about">Natural Earth</button></div>
       <div id="spot-pick" hidden></div>
     </section>
@@ -70,6 +76,8 @@
   <script src="src/store.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/scenery.js"></script>
+  <script src="src/panorama.js"></script>
+  <script src="src/editions.js"></script>
   <script src="src/sky.js"></script>
   <script src="src/map.js"></script>
   <script src="src/records.js"></script>
@@ -87,6 +95,9 @@
   <script src="src/leaf.js"></script>
   <script src="src/day-print.js"></script>
   <script src="src/playback.js"></script>
+  <script src="src/queue.js"></script>
+  <script src="src/timeline.js"></script>
+  <script src="src/film.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

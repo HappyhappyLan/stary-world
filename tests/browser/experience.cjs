@@ -33,7 +33,7 @@ module.exports=async({browser,page,shot,doAct,assert,base,fs,path,folder})=>{
     await act('ignoreDraft');await p.waitForFunction(()=>data.dismissed.length===1);await act('restoreDrafts');await p.waitForFunction(()=>data.dismissed.length===0);
     await act('nav','map');await act('layers');await act('theme','night');await act('mapMode','stars');
     await p.uncheck('#show-labels');await act('close',null,'#modal');
-    await p.reload();await p.waitForSelector('.name-line h1');assert.deepEqual(await p.evaluate('preferences()'),{theme:'night',labels:false,art:true,mode:'stars'});
+    await p.reload();await p.waitForSelector('.name-line h1');assert.deepEqual(await p.evaluate('preferences()'),{theme:'night',labels:false,art:true,arts:{ink:false,jade:true,night:true},mode:'stars'});
     await shot(p,'pureNight');await act('layers');await act('theme','dawn');await act('mapMode','atlas');await p.check('#show-labels');await act('close',null,'#modal');await shot(p,'daylight');
     await act('filter');await act('filterTag','西湖');
     assert.equal(await p.evaluate('mapPlaces().length'),1);await act('resetFilter');await act('full');await act('zoomIn');

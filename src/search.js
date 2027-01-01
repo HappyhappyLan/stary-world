@@ -37,11 +37,13 @@ function dateFields(d){
 function memoryFields(v){
   return [v.text,v.spot,...momentStrings(v),...visitTags(v),...visitCollections(v),...dateFields(v.date)].filter(Boolean).map(compact);
 }
+// A single rule shared by the saved search, its result count and the writing queue.
+const awaitsMemory=v=>!!v&&!(v.text.trim()||v.spot?.trim()||v.photos.length||v.tags.length||momentsOf(v).length);
 function visitFits(v,flags,count){
   if(flags.has('favorite')&&!place(v.place)?.favorite)return false;
   if(flags.has('wish')||flags.has('again')&&count<2)return false;
   if(flags.has('moments')&&!momentsOf(v).length)return false;
-  if(flags.has('empty')&&(v.text||v.spot||v.photos.length||v.tags.length||momentsOf(v).length))return false;
+  if(flags.has('empty')&&!awaitsMemory(v))return false;
   if(flags.has('photo')&&!v.photos.length||flags.has('noPhoto')&&v.photos.length)return false;
   if(flags.has('noDate')&&v.date||flags.has('noText')&&(v.text||momentsOf(v).some(m=>m.text)))return false;
   return true;
@@ -61,7 +63,7 @@ function lookupJournal(raw,scope={}){
     const wishOnly=!person&&!vs.length&&wish&&[...flags].every(f=>f==='wish')&&containsAll([compact(wish.text),...dateFields(wish.date).map(compact)],left);
     if(!matches.length&&!echo&&!wishOnly)continue;
     saved.push(p);
-    hits.set(p.id,{visit:matches[0]||null,count:matches.length,echo:matches.length?null:echo});
+    hits.set(p.id,{visit:matches[0]||null,count:matches.length,ids:matches.map(v=>v.id),echo:matches.length?null:echo});
     rank.set(p.id,terms.length&&[compact(p.name),compact(shortName(p.name)),compact(p.en)].some(x=>terms.includes(x))?0:1);
   }
   saved.sort((a,b)=>rank.get(a.id)-rank.get(b.id));

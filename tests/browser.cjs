@@ -16,7 +16,11 @@ const errors=[];
       p.setDefaultTimeout(8000);
       p.on('pageerror',e=>errors.push(e.stack));
       await p.goto(base,{waitUntil:'domcontentloaded'});
-      await p.locator('#splash').waitFor({state:'hidden'});
+      try{await p.locator('#splash').waitFor({state:'hidden',timeout:15000})}
+      catch(e){
+        console.error('Startup failed at',w,h,await p.locator('#splash').innerText(),errors.slice(-2));
+        throw e;
+      }
       await p.waitForTimeout(300);
       return p;
     }

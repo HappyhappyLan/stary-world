@@ -62,6 +62,10 @@ function refreshMatches(){
   const trips=finder.matches?.trips||[];
   let html=trips.length?sectionHead('旅程 · '+trips.length)+trips.map(tripRow).join(''):'';
   if(finder.saved.length){
+    if(search&&finder.matches&&searchTerms(q).flags.has('empty')){
+      finder.queue=local.flatMap(p=>finder.matches.hits.get(p.id)?.ids||[]);
+      if(finder.queue.length)html+=btn('writeMatches',icon('edit',16)+'连续补记这 '+finder.queue.length+' 次到访'+icon('next',16),'primary run-search');
+    }
     html+=sectionHead(q||regions?'我的地点 · '+finder.saved.length:search?'最近到访':'已有地点',!q&&!regions&&search?btn('list','全部足迹','text-button'):'');
     html+=finder.saved.map(p=>{
       const rows=visitsAt(p.id),matched=finder.matches?.hits.get(p.id);
@@ -199,7 +203,7 @@ async function lightToday(p){
   await change(d=>{
     pid=ensurePlace(d,p).id;
     d.visits.unshift({id:vid,place:pid,date:day,text:'',spot:'',tags:[],photos:[],created:new Date().toISOString()});
-  },shortName(p.name)+(returning?' · 已记录今天的重游':' · 今天已点亮'),new Map(),()=>{setCity(pid);ui.focusVisit=vid;$('#panel').scrollTop=0});
+  },shortName(p.name)+(returning?' · 已记录今天的重游':' · 今天已点亮'),new Map(),()=>{setCity(pid);ui.focusVisit=vid;$('#panel').scrollTop=0},vid);
   StarMap.reveal(pid);StarMap.pulse(pid);
 }
 function suggestPhotoDate(){
@@ -316,6 +320,10 @@ async function saveEntry(){
       else d.wishes.unshift({id:uid('w'),place:pid,text,date});
     }else{
       const v={id:vid,place:pid,date,text,spot,photos:a.photos.slice(),tags:a.tags.filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
+      if(a.item?.filmCover!==undefined){
+        const c=a.item.filmCover;
+        v.filmCover=c&&v.photos.includes(c.photo)?{...c}:null;
+      }
       if(a.item&&momentsOf(a.item).length){
         v.moments=structuredClone(a.item.moments);repairPhotoLinks(v);
       }
@@ -332,7 +340,7 @@ async function saveEntry(){
       if(a.item){ui.backTrip=context;ui.backLens=lens;ui.fromCalendar=calendar}
     }
     $('#panel').scrollTop=0;
-  });
+  },!a.item&&!isWish?vid:'');
   StarMap.reveal(pid,ui.tab==='trips');StarMap.pulse(pid);
 }
 async function removeEntry(){
