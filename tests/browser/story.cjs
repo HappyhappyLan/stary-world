@@ -22,7 +22,7 @@ module.exports=async({page,shot,doAct,assert})=>{
       await p.keyboard.press('ArrowRight');assert.equal(await p.evaluate('ui.tripStop'),ids[4]);
       await p.keyboard.press('Escape');assert.equal(await p.evaluate('ui.tripStop'),'');
       await act('deleteTrip');await p.locator('dialog.ask [value=yes]').click();
-      await p.waitForFunction('data.trips.length===0');assert.equal(await p.evaluate('data.visits.length'),55);
+      await p.waitForFunction(()=>data.trips.length===0);assert.equal(await p.evaluate('data.visits.length'),55);
       await act('undo');assert.equal(await p.evaluate('data.trips.length'),1);
     }
     assert.equal(await p.evaluate("document.querySelector('#panel').scrollWidth-document.querySelector('#panel').clientWidth"),0);

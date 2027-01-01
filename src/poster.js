@@ -9,7 +9,7 @@ async function drawPoster(model){
   const sans='"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
   const white='#fbf7e8',gold='#ffdc9b',dark='#17384b',jade='#466762',ash='#63787a';
   const night=theme==='star';
-  const shore=await Vault.decode(SHORE_SVG);
+  const shore=await Vault.decode(Scenery.image(Scenery.choose(route[0]||placeList[0])));
   const artH=H*.265;
   const radial=(x,y,r,color)=>{
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');
@@ -73,6 +73,11 @@ async function drawPoster(model){
     const m=Math.min((w-164)/Math.max(.01,hi-lo),(height-92)/Math.max(.01,top-bot));
     const screen=new Map();
     pts.forEach((p,i)=>screen.set(p.id,{x:x+w/2+(xs[i]-(lo+hi)/2)*m,y:y+height/2-(ys[i]-(top+bot)/2)*m}));
+    const grouped=model.scope==='companion'&&route.length>=2&&route.length<=8;
+    if(grouped){
+      const side=w*Math.max(.084,.41/route.length);
+      for(const pt of stationLayout(route,{left:x+side,right:x+w-side,top:y+50,bottom:y+height-45}))screen.set(pt.p.id,pt);
+    }
     if(route.length>1){
       ctx.save();ctx.strokeStyle='#ffdea1d9';ctx.lineWidth=3;ctx.setLineDash([5,11]);ctx.lineCap='round';
       ctx.beginPath();route.forEach((p,i)=>{const pt=screen.get(p.id);if(pt)ctx[i?'lineTo':'moveTo'](pt.x,pt.y)});
@@ -102,7 +107,7 @@ async function drawPoster(model){
       const left=[pt.x-30-length,pt.y-21,pt.x-30,pt.y+21];
       const above=[pt.x-length/2,pt.y-69,pt.x+length/2,pt.y-27];
       const below=[pt.x-length/2,pt.y+27,pt.x+length/2,pt.y+69];
-      const boxes=pt.x>W/2?[right,left,below,above]:[left,right,below,above];
+      const boxes=grouped?[below,above,left,right]:pt.x>W/2?[right,left,below,above]:[left,right,below,above];
       const crossesRoute=a=>{
         for(let i=1;i<route.length;i++){
           const p1=screen.get(route[i-1].id),p2=screen.get(route[i].id);

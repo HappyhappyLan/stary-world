@@ -1,0 +1,66 @@
+/* The illustrated scenery and diffracted light sit outside the hit areas. */
+#sky[data-scene=sea]{--mist-hue:#7ab7c9;--sky-floor:#183f57}
+#sky[data-scene=wall]{--mist-hue:#f9ac77;--sky-floor:#343a54}
+#sky[data-scene=hill]{--mist-hue:#ac99dd;--sky-floor:#253a5b}
+#sky[data-scene=city]{--mist-hue:#aea2ed;--sky-floor:#123a55}
+#sky[data-scene=field]{--mist-hue:#8ac9b9;--sky-floor:#154247}
+:root:not([data-theme=dawn]) #sky.starry:not(.flat){
+  background:
+    radial-gradient(ellipse 79% 35% at 23% 86%,color-mix(in srgb,var(--mist-hue,#f3cb94) 28%,transparent),transparent),
+    radial-gradient(ellipse 85% 50% at 74% 49%,#1c4f702e,transparent),
+    linear-gradient(176deg,#061123 0%,#0c213b 36%,var(--sky-floor,#183954) 67%,#527187 84%,#0c243e 100%)
+}
+#dust,#flight{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#dust{z-index:0;opacity:.85}
+#dust i{position:absolute;aspect-ratio:1;border-radius:50%;background:#fff2c7;box-shadow:0 0 5px 1px #ffdeb891;opacity:.53}
+#dust i:nth-child(3n){background:#b4e0ff;box-shadow:0 0 4px #87dafa}
+#sky:not(.starry) #dust,#sky.flat #dust,#sky.picking #dust,#sky.flat #flight,#sky.picking #flight,#sky:not(.starry) #flight,#sky.still #flight{display:none}
+#sky.starry:not(.still) #dust i{animation-name:smallSpark;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+#flight{z-index:3}
+#flight path{stroke-dasharray:1;filter:drop-shadow(0 0 4px #ffce8a)}
+#flight circle{filter:drop-shadow(0 0 5px #ffdf9a)}
+#sky.starry .starmark i:before{background:radial-gradient(#ffde964d 0,#fbbd632b 24%,#e4af7215 43%,transparent 70%)}
+#sky.starry.crowded .starmark:not(.selected) i:before{width:calc(40px * var(--shine));height:calc(40px * var(--shine))}
+#sky.starry .starmark:not(.selected):not(.bloom) i:before{animation:none;opacity:.74}
+#sky.starry:not(.still) .starmark:not(.selected):not(.bloom) i:before{
+  animation:starHalo var(--tempo,4s) ease-in-out var(--phase) infinite;will-change:opacity,transform
+}
+#sky.starry:not(.still) .starmark:not(.selected):not(.wish):not(:hover):not(:focus-visible) i svg{
+  animation:citySpark var(--tempo,4s) ease-in-out var(--phase) infinite;transform-origin:center;will-change:opacity,transform
+}
+#sky.starry .starmark.treasured:not(.selected) svg{fill:#ffd078;filter:drop-shadow(0 0 7px #ffbe5c)}
+#sky.starry .starmark.repeated:not(.selected) svg{fill:#ffe0ae}
+#sky.starry:not(.still) .starmark.selected i:before{animation:chosenLight 3.4s ease-in-out infinite}
+#sky.starry:not(.still) .starmark.selected i:after{animation:selectedRing 3.4s ease-in-out infinite}
+#sky.starry .starmark.selected i:before{height:62px;width:62px}
+#sky.starry .starmark.treasured:not(.selected) i:before{background:radial-gradient(#f5b650a3,#f1b85c39 31%,transparent 71%)}
+#sky.starry .starmark.selected svg{fill:var(--gold)}
+#sky.starry .starmark.selected.wish svg{fill:#152c40}
+#sky.starry .starmark:not(.selected):not(.repeated):not(.wish):nth-child(5n) svg{fill:#e4f3ff}
+[data-theme=dawn] #sky.starry .starmark:not(.wish) svg{fill:#9a4a19!important}
+[data-theme=dawn] #sky.starry .starmark.treasured svg{fill:#b76821!important}
+[data-theme=dawn] #dust{opacity:.4}
+@keyframes smallSpark{0%,68%,100%{opacity:.1;transform:scale(.62)}32%{opacity:.9;transform:scale(1.12)}47%{opacity:.43;transform:scale(.88)}}
+@keyframes starHalo{
+  0%,100%{opacity:.3;transform:scale(.83)}22%{opacity:.64;transform:scale(1)}38%{opacity:.44;transform:scale(.88)}
+  62%{opacity:.99;transform:scale(1.22)}76%{opacity:.74;transform:scale(1)}88%{opacity:.42;transform:scale(.92)}
+}
+@keyframes citySpark{
+  0%,100%{opacity:.61;transform:scale(.84)}24%{opacity:.88;transform:scale(1)}41%{opacity:.68;transform:scale(.91)}
+  61%{opacity:1;transform:scale(1.23)}74%{opacity:.95;transform:scale(1.02)}87%{opacity:.76;transform:scale(.95)}
+}
+@keyframes chosenLight{0%,100%{opacity:.54;transform:scale(.87)}50%{opacity:1;transform:scale(1.13)}}
+@keyframes selectedRing{0%,100%{box-shadow:0 0 0 4px #ffdb9422}50%{box-shadow:0 0 0 7px #ffdb942c}}
+@media(max-width:800px){
+  #sky.starry.crowded .starmark:not(.selected) i:before{height:calc(30px * var(--shine));width:calc(30px * var(--shine))}
+  #sky.starry.crowded .starmark:not(.selected) svg{width:calc(13.8px * var(--shine));height:calc(13.8px * var(--shine))}
+  #sky.starry.crowded .starmark.repeated:not(.selected) i:after{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:reduce){#flight{display:none}}
+.scene-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scene-item{position:relative;isolation:isolate;min-width:0;height:73px;border:2px solid transparent;background:linear-gradient(169deg,#0a1930,#365b72 86%);color:#fff7e4;border-radius:12px;overflow:hidden;align-items:flex-start;padding:9px 4px}
+.scene-item img{position:absolute;bottom:0;width:100%;height:39px;z-index:-1;left:0}
+.scene-item span{font-size:12px;letter-spacing:.05em}
+.scene-item:first-child{grid-column:1/-1;height:38px;background:var(--pale);color:var(--ink);align-items:center}
+.scene-item.chosen{border-color:#e8b570;box-shadow:0 0 0 1px #d59f5561}
+.scene-item:first-child.chosen{color:var(--tea);background:var(--mist)}

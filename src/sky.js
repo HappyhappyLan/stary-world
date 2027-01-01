@@ -99,16 +99,31 @@ function starPositions(points,rect,spacing,avoid=[],caption=null){
   }
   return pts;
 }
+function starNoise(p,offset=0){
+  const v=Math.sin(p.lat*121.99+p.lng*29.717+offset*71.61)*43231.377;
+  return v-Math.floor(v);
+}
 function sparkleScale(p){
-  const visits=visitsAt(p.id);
-  return Math.min(1.3,.78+(visits.some(v=>v.text||v.tags.length||v.spot)?.18:0)+(visits.some(v=>v.photos.length)?.2:0)+(visits.length>1?.2:0));
+  const vs=visitsAt(p.id);
+  const accent=(vs.some(v=>v.text||v.tags.length||v.spot)?.1:0)+(vs.some(v=>v.photos.length)?.14:0);
+  if(p.favorite)return 1.42;
+  return Math.min(1.32,.54+Math.pow(starNoise(p),1.35)*.67+accent+(vs.length>1?.28:0));
+}
+function starRhythm(node,p){
+  const duration=2.55+3.65*starNoise(p,1);
+  // A stable phase keeps unrelated stars from restarting on selection.
+  const phase=((document.timeline.currentTime||0)/1000+starNoise(p,2)*duration)%duration;
+  node.style.setProperty('--shine',sparkleScale(p).toFixed(3));
+  node.style.setProperty('--phase',-phase.toFixed(3)+'s');
+  node.style.setProperty('--tempo',duration.toFixed(3)+'s');
+  node.classList.toggle('treasured',!!p.favorite);
 }
 // No avatar, names, dates, coordinates, lettering or controls in the wallpaper.
 async function drawWallpaper(points,tall,route=[],stations=false){
   const w=tall?1440:2560,H=tall?2560:1440;
   const c=document.createElement('canvas');c.width=w;c.height=H;
   const ctx=c.getContext('2d',{alpha:false}),day=ui.theme==='dawn';
-  const shore=await Vault.decode(SHORE_SVG);
+  const shore=await Vault.decode(Scenery.image($('#sky').dataset.scene));
   const colours=day?['#bfd8e4','#d1e3e7','#d9e6dc','#f5dfbc','#618094']:['#071327','#122c49','#22465e','#859aa3','#112c47'];
   const g=ctx.createLinearGradient(0,0,0,H);
   [0,.39,.66,.88,1].forEach((k,i)=>g.addColorStop(k,colours[i]));
@@ -145,7 +160,7 @@ async function drawWallpaper(points,tall,route=[],stations=false){
     ctx.quadraticCurveTo(x-r*.09,y+r*.10,x-r,y);ctx.quadraticCurveTo(x-r*.09,y-r*.10,x,y-r);
     if(lit){ctx.fillStyle=day?'#90582d':'#ffe2a6';ctx.fill()}
     else{ctx.strokeStyle=day?'#426460':'#b8e4dc';ctx.lineWidth=3;ctx.stroke()}
-    if(visitsAt(p.id).length>1){
+    if(visitsAt(p.id).length>1||p.favorite){
       ctx.strokeStyle=day?'#936041':'#ffdea580';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r*1.4,0,Math.PI*2);ctx.stroke();
     }
   }
@@ -155,7 +170,8 @@ actions.wallpaper=async()=>{
   const pts=mapPlaces();
   if(!pts.length){toast('当前没有可生成壁纸的城市');return}
   const t=ui.tab==='trips'&&ui.tripId?findTrip(ui.tripId):null;
-  const canvas=await drawWallpaper(pts,innerHeight>innerWidth,t&&!t.draft?orderVisits(t.stops).map(v=>v.place):[],StarMap.stations());
+  const path=t&&!t.draft?orderVisits(t.stops).map(v=>v.place):withinCollection()&&ui.lens==='companion'&&ui.lensId?collectionLine(timeRows()):[];
+  const canvas=await drawWallpaper(pts,innerHeight>innerWidth,path,StarMap.stations());
   const blob=await new Promise(res=>canvas.toBlob(res,'image/png'));
   if(!blob)throw new Error('壁纸生成失败，请重试');
   saveBlob(blob,'Stary-World-'+canvas.width+'x'+canvas.height+'.png');

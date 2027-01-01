@@ -1,6 +1,7 @@
 'use strict';
 let studio=null;
 function scopeOptions(scope){
+  if(scope==='stage'||scope==='companion')return collectionItems(scope).filter(([id])=>collectionRows(scope,id).length);
   if(scope==='year')return keys(data.visits.map(v=>v.date.slice(0,4))).sort().reverse().map(y=>[y,y+' 年']);
   if(scope==='city')return placesFor(data.visits.slice().sort(recentFirst)).map(p=>[p.id,cityLabel(p)]);
   if(scope==='trip')return data.trips.map(t=>[t.id,t.name]);
@@ -23,6 +24,16 @@ function cardSource(s){
     trip=data.trips.find(t=>t.id===s.item);
     if(trip){rows=orderVisits(trip.stops);title=trip.name;route=rows.map(v=>place(v.place));extra=trip.text}
   }
+  if(s.scope==='stage'||s.scope==='companion'){
+    rows=collectionRows(s.scope,s.item);
+    if(s.scope==='stage'){
+      title=collectionTitle(s.scope,s.item);label='人生阶段';
+    }else{
+      title=s.item===SOLO?'一个人的旅行':s.showPartner?companionName(s.item):'我们的旅行星座';
+      label=s.item===SOLO?'独行足迹':'共同足迹';
+      route=collectionLine(rows).map(place);
+    }
+  }
   const stats=summary(rows);
   const dates=rangeLabel(rows);
   const tags=keys(rows.flatMap(visitTags)).slice(0,4);
@@ -43,6 +54,9 @@ function cardSource(s){
     if(f.revisits)band.push([f.revisits,'次重游']);else if(provinces)band.push(provinces);
     if(months)band.push([months,'个出发月份']);else if(stats.country>1)band.push([stats.country,'个国家']);
   }
+  if(s.scope==='stage'||s.scope==='companion'){
+    band=[[stats.city,'座城市'],[stats.visit,'次到访'],stats.days?[stats.days,'个旅行日']:[stats.country,'个国家']];
+  }
   if(focus){
     band=[[stats.visit,'次到访']];
     if(stats.photo&&s.showPhotos)band.push([stats.photo,'张照片']);
@@ -53,25 +67,27 @@ function cardSource(s){
 }
 function openStudio(scope='all',item='all'){
   if(!data.visits.length){toast('先记录一次到访，再生成足迹卡。');return}
-  const initial={scope,item,theme:'star',ratio:'portrait',title:'',showName:true,showDate:true,showWords:false,showCoords:false,showPhotos:true,uncropped:true,ids:[],canvas:null,seq:0};
+  const initial={scope,item,theme:'star',ratio:'portrait',title:'',showName:true,showDate:true,showWords:false,showCoords:false,showPartner:false,showPhotos:true,uncropped:true,ids:[],canvas:null,seq:0};
   studio=initial;refreshStudio(true);
 }
 function refreshStudio(reset=false){
   const s=studio;
   const options=scopeOptions(s.scope);
   if(!options.some(([key])=>key===s.item))s.item=options[0]?.[0]||'all';
+  if(reset)s.showPartner=false;
   const src=cardSource(s);
   const canUsePhoto=s.theme==='paper'||s.scope==='city';
   if(reset){s.title=src.title;s.ids=src.photos.slice();s.showCoords=false;s.showWords=false}
-  const scopeSelect=[['all','全部'],['city','单城'],['trip','旅程'],['year','年度']];
+  const scopeSelect=[['all','全部'],['city','单城'],['trip','旅程'],['year','年度'],['stage','阶段'],['companion','同行']];
   const controls=`<div class="poster-controls stack">
-    <div><span class="form-label">分享范围</span><div class="date-types">${scopeSelect.map(([k,t])=>btn('scope',t,'chip'+(k===s.scope?' active':''),k,scopeOptions(k).length?'':'disabled title="先保存一段旅程或补充日期"')).join('')}</div>
+    <div><span class="form-label">分享范围</span><div class="date-types">${scopeSelect.map(([k,t])=>btn('scope',t,'chip'+(k===s.scope?' active':''),k,scopeOptions(k).length?'':'disabled title="请先记录对应的足迹"')).join('')}</div>
     ${s.scope!=='all'?`<select id="card-item" aria-label="选择分享内容">${options.map(([id,label])=>option(id,label,s.item)).join('')}</select>`:''}</div>
     ${field('标题',`<input id="card-title" value="${h(s.title)}" maxlength="48" placeholder="${h(src.title)}">`)}
     <div><span class="form-label">卡片样式</span><div class="date-types">${chip('template','星空','star',s.theme==='star','stars')}${chip('template','明信片','paper',s.theme==='paper','card')}</div>
       <div class="date-types">${chip('ratio','3 ∶ 4','portrait',s.ratio==='portrait')}${chip('ratio','9 ∶ 16','tall',s.ratio==='tall')}</div>
     </div>
     <div class="privacy-picks">${switchLabel('share-name','显示昵称',s.showName)}
+    ${s.scope==='companion'&&s.item!==SOLO?switchLabel('share-person','在标题里写出同行人',s.showPartner,'默认隐藏同行人称呼'):''}
     ${switchLabel('share-date','显示到访日期',s.showDate)}
     ${src.words?switchLabel('share-text','显示记忆或关键词',s.showWords):''}
     ${src.coordinate?switchLabel('share-coord','显示城市坐标',s.showCoords):''}
@@ -84,6 +100,10 @@ function refreshStudio(reset=false){
     `<small id="poster-size">1080 × ${s.ratio==='tall'?'1920':'1440'}</small>${navigator.share&&navigator.canShare?ib('shareCard','share','调用系统分享'):''}${save}`,'card-dialog',()=>{studio=null});
   if($('#card-item'))$('#card-item').onchange=e=>{s.item=e.target.value;refreshStudio(true)};
   $('#card-title').oninput=e=>{s.title=e.target.value;paintCard()};
+  if($('#share-person'))$('#share-person').onchange=e=>{
+    s.showPartner=e.target.checked;s.title=cardSource(s).title;
+    $('#card-title').value=s.title;paintCard();
+  };
   for(const [id,key] of [['share-name','showName'],['share-date','showDate'],['share-text','showWords'],['share-coord','showCoords'],['share-photos','showPhotos']]){
     const el=$('#'+id);
     if(el)el.onchange=()=>{s[key]=el.checked;drawPosterPhotos();paintCard()};

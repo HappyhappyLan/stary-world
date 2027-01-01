@@ -67,17 +67,18 @@ function placeTitle(p,tools=''){
     </div>${tools?`<div class="title-buttons">${tools}</div>`:''}</div>`;
 }
 function memoryBlock(v,p){
-  return `<div class="memory-body">${spotLine(v)}${memoryPhotos(v)}${memoryWords(v)}${jot(v,p)}</div>`;
+  return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${jot(v,p)}</div>`;
 }
-function tripRibbon(t,chosen){
+function tripRibbon(t,chosen,question=''){
   const rows=orderVisits(t.stops);
   const count=rows.length;
   const active=rows.findIndex(v=>v.id===chosen);
   const lead=Math.max(0,Math.min(active-2,count-5));
   const slice=rows.slice(lead,lead+5);
-  return `<section class="ribbon" aria-label="${h(t.name)} · 旅程星图">
+  const scene=Scenery.choose(place(rows.find(v=>v.id===chosen)?.place||rows[0]?.place));
+  return `<section class="ribbon" style="--ribbon-view:url('${Scenery.image(scene)}')" aria-label="${h(t.name)} · 旅程星图">
     ${btn('trip',`<span class="ribbon-head">${icon('route',16)}<strong>${h(cap(t.name,15))}</strong>${t.draft?'<small>草稿</small>':''}</span>
-    <span class="ribbon-size">${count} 站 ${icon('next',15)}</span>`,'ribbon-title',t.id)}
+    <span class="ribbon-size">${question?`<span class="invite-narrow">${h(question)}</span>`:''}<span class="ribbon-count">${count} 站</span> ${icon('next',15)}</span>`,'ribbon-title',t.id)}
     <div class="ribbon-stops">
       ${slice.map((v,i)=>{
         const name=shortName(place(v.place).name);
@@ -104,12 +105,12 @@ function renderCity(){
   if(!p)return emptyState('点亮第一颗星','搜索去过的城市，或选择一张旅行照片。','add','点亮城市');
   const vs=visitsAt(p.id),w=wished(p.id),wish=!!w&&!vs.length;
   const v=vs.find(r=>r.id===ui.focusVisit)||vs[0];
-  const related=[...data.trips,...suggestTrips()].filter(t=>t.stops.some(id=>visit(id)?.place===p.id));
+  const favorite=v?ib('favorite','favorite',p.favorite?'取消星标':'设为星标城市',p.id,p.favorite?'favorite-on':'favorite-off'):'';
   const link=ui.backTrip&&findTrip(ui.backTrip.trip);
   const context=link&&link.stops.includes(ui.backTrip.stop)?btn('returnTrip',icon('left',14)+'回到'+h(cap(link.name,12))+' · 第 '+(link.stops.indexOf(ui.backTrip.stop)+1)+' 站','text-button return-trip'):'';
-  const first=vs.length===1?'初次点亮':vs.some(r=>!r.date)?vs.length+' 次到访':'第 '+(vs.length-vs.indexOf(v))+' / '+vs.length+' 次到访';
+  const first=!v?'待记录':vs.length===1?'初次点亮':vs.some(r=>!r.date)?vs.length+' 次到访':'第 '+(vs.length-vs.indexOf(v))+' / '+vs.length+' 次到访';
   const where=regionName(p.country,p.province);
-  const tools=(v?ib('cityCard','share','生成单城卡片',p.id):'')+ib('editPlace','more','地点设置',p.id);
+  const tools=favorite+(v?ib('cityCard','share','生成单城卡片',p.id):'')+ib('editPlace','more','地点设置',p.id);
   const title=`<header class="city-heading">
     <div class="spread journal-meta"><span>${h(where)} · ${wish?'想去':first}</span>
     ${v?`<time class="when">${h(dateLabel(v.date,'number'))}</time>`:''}</div>
@@ -117,29 +118,28 @@ function renderCity(){
   const heart=w?`<div class="echo"><div class="spread"><span class="kicker">${h(dateLabel(w.date,'number'))} · ${wish?'许下愿望':'心愿已实现'}</span>${btn('editWish','编辑','text-button',p.id)}</div>${textBody(w.text)}</div>`:'';
   const echoes=p.echoes.slice().reverse();
   const comments=echoes.length?`<details open class="echoes"><summary>回声 · ${echoes.length}</summary>${echoes.map(e=>`<div class="echo">${textBody(e.text)}<div class="spread"><small>${h(e.date)}</small>${ib('dropEcho','trash','删除回声',e.id)}</div></div>`).join('')}</details>`:'';
-  const compactActions=wish?`<div class="memory-actions">${mainButton('revisit','我来到了这里','stars',p.id)}</div>`:
+  const compactActions=!v?`<div class="memory-actions">${mainButton('revisit',wish?'我来到了这里':'添加到访','stars',p.id)}</div>`:
     `<div class="journal-actions">
       ${btn('editVisit',icon('edit',15)+'完整手账','text-button',v.id)}
       ${btn('echo',icon('chat',15)+'回声'+(echoes.length?' '+echoes.length:''),'text-button',p.id)}
       ${btn('revisit',icon('plus',15)+'记录重游','text-button',p.id)}
     </div>`;
-  const match=related.find(t=>t.stops.includes(v?.id))||related[0];
-  const previous=match?.stops.find(id=>visit(id)?.place===p.id);
-  const chosen=match?.stops.includes(v?.id)?v.id:previous;
+  const journey=v?homeTrip(p,v):'';
   const recent=placesFor([...data.visits].sort(recentFirst)).filter(x=>x.id!==p.id).slice(0,4);
-  const recall=anniversary();
-  return `<div class="journal-page">${context}${title}
+  const recall=!wish&&ui.isHome?recallFor():null;
+  const calendarBack=ui.fromCalendar?btn('calendar',icon('left',14)+'回到记忆日历','text-button return-trip',ui.fromCalendar):'';
+  return `<div class="journal-page">${context}${lensBack()}${calendarBack}${wanderingBar()}${recall?.exact?recallTeaser(recall):''}${title}
     ${v?memoryBlock(v,p):''}${compactActions}${heart}${comments}
     ${v?visitTimeline(vs,v.id):''}
-    ${match?tripRibbon(match,chosen):''}
-    ${related.filter(t=>t!==match).map(tripRow).join('')}
-    ${recall&&recall.place!==p.id?`<section class="block-section">${sectionHead('那年今日')}${cityRow(place(recall.place),recall,recall.text||'翻开当年的记忆')}</section>`:''}
+    ${journey}
+    ${recall&&!recall.exact?recallTeaser(recall):''}
     ${wish?`<section class="block-section">${sectionHead('想去清单',btn('list','全部'+icon('next',14),'more-link'))}${pendingWishes().filter(x=>x.place!==p.id).map(x=>cityRow(place(x.place),null,x.text)).join('')}${secondary('wish','再许一个愿望','heart')}</section>`:
       `<div class="journal-foot"><details><summary>最近足迹</summary>${recent.map(c=>cityRow(c,visitsAt(c.id)[0])).join('')}</details>${btn('list','全部足迹'+icon('next',14),'more-link')}</div>`}
     </div>`;
 }
 function openVisit(id){
   const v=visit(id);if(!v)return;
+  if(ui.tab==='year'&&timeRows().some(row=>row.id===id))return openLensVisit(v);
   const via=ui.tab==='trips'&&ui.tripId&&ui.tripStop===id?{trip:ui.tripId,stop:id}:null;
   dismiss(false);setCity(v.place);ui.focusVisit=id;ui.backTrip=via;
   render({scroll:true});StarMap.reveal(v.place);
@@ -148,7 +148,7 @@ function jumpToStop(trip,stop){
   const t=findTrip(trip);
   if(!t||!t.stops.includes(stop))return;
   dismiss(false);clearFilters();
-  ui.tab='trips';ui.tripId=t.id;ui.backTrip=null;ui.query='';
+  ui.tab='trips';ui.tripId=t.id;ui.backTrip=null;ui.backLens=null;ui.isHome=false;ui.query='';
   showStop(stop);
 }
 Object.assign(actions,{

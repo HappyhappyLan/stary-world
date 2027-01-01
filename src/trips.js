@@ -37,13 +37,18 @@ function renderTrips(){
   const drafts=suggestTrips(),saved=data.trips;
   if(!ui.tripId){
     const title=pageHeading('我的旅程',btn('tripNew',icon('plus',16)+'新建','secondary compact'),'旅行星座 · '+saved.length+' 段');
-    const feature=saved[0]||drafts[0];
+    const feature=saved[0]||recommendedTrip(drafts);
     const first=feature?btn('trip',`${feature.cover?imageById(feature.cover):''}<strong>${h(feature.name)}</strong><small>${feature.draft?'待确认 · ':''}${h(rangeLabel(orderVisits(feature.stops)))} · ${feature.stops.length} 站</small>`,'trip-cover '+(feature.cover?'with-photo':''),feature.id):'';
     const savedList=saved.length>1?`<section>${sectionHead('已记录')}${saved.slice(1).map(tripRow).join('')}</section>`:'';
     const pending=drafts.filter(t=>t!==feature);
     const restore=data.dismissed.length?btn('restoreDrafts','恢复忽略项','text-button'):'';
-    return title+first+savedList+`<section class="block-section">${sectionHead('旅程草稿 · '+drafts.length,restore)}${muted('根据相邻日期整理。确认属于同一趟旅行后，再按你的顺序点亮连线。')}${pending.map(tripRow).join('')}</section>`+
-      (!feature?emptyState('把几颗星连成一段旅程','从已记录的到访中挑选站点。','tripNew','整理旅程'):'');
+    const undoPause=tripPause.day===today()||Object.values(tripPause.until).some(d=>d>today())?btn('restorePrompts','恢复首页推荐','text-button'):'';
+    const intro=feature?.draft?invitation(feature):first;
+    return title+intro+savedList+
+      (pending.length?`<details class="draft-shelf"><summary>${icon('book',17)}<strong>旅程草稿</strong><span>${pending.length} 段</span>${icon('down',14)}</summary>
+      ${muted('由相邻日期生成，想整理时再翻开。')}${pending.map(tripRow).join('')}</details>`:'')+
+      `<div class="row wrap restore-row">${restore}${undoPause}</div>`+
+      (!feature&&!pending.length?emptyState('把几颗星连成一段旅程','从已记录的到访中挑选站点。','tripNew','整理旅程'):'');
   }
   const t=findTrip(ui.tripId),vs=orderVisits(t.stops);
   if(t.stops.includes(ui.tripStop))return renderStop(t,vs,t.stops.indexOf(ui.tripStop));
@@ -154,7 +159,7 @@ Object.assign(actions,{
   },
   ignoreDraft:async id=>change(d=>d.dismissed.push(id),'已忽略这段草稿',new Map(),()=>{ui.tripId='';sheet(true)}),
   restoreDrafts:()=>change(d=>{d.dismissed=[]},'已恢复建议草稿'),
-  year:id=>{ui.year=id;ui.yearMemory=0;render({fit:true,scroll:true})},
+  year:id=>{ui.lens='year';ui.year=id;ui.yearMemory=0;render({fit:true,scroll:true})},
   shuffle:()=>{ui.yearMemory++;render()},
   yearPhoto:id=>showPhoto(photosFor(byYear(ui.year).sort(recentFirst)),Number(id))
 });

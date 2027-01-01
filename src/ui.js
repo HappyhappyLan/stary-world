@@ -1,5 +1,9 @@
 'use strict';
 const paths={
+ compass:'M12 2a10 10 0 1 0 .01 0M16.7 7.3l-3 6.4-6.4 3 3-6.4zM11 11l2 2',
+ people:'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3.5 3.5 0 0 1 0 7m2 3c2.5 0 4 2.2 4 5v1',
+ scene:'M3 19h18L14 7l-4 7-2-4zM5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ favorite:'m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z',
  plus:'M12 4v16M4 12h16',minus:'M4 12h16',close:'M5 5l14 14M19 5L5 19',
  back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',
  star:'M12 1Q13 11 23 12Q13 13 12 23Q11 13 1 12Q11 11 12 1Z',
@@ -59,7 +63,7 @@ const textBody=text=>text?`<p class="prose">${h(text)}</p>`:'';
 const artThumb=()=>`<span class="mini-art"><span></span></span>`;
 const isMobile=()=>matchMedia('(max-width:800px)').matches;
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const ui={tab:'map',page:'city',pid:'',tripId:'',year:'',query:'',group:'recent',region:'',listYear:'',filter:'visited',tag:'',mapYear:'',yearMemory:0,theme:'paper',labels:true,art:true,mode:'stars',focusVisit:'',backTrip:null,tripStop:'',picking:false,expanded:false};
+const ui={tab:'map',page:'city',pid:'',tripId:'',year:'',query:'',group:'recent',region:'',listYear:'',filter:'visited',tag:'',mapYear:'',yearMemory:0,theme:'paper',labels:true,art:true,mode:'stars',focusVisit:'',backTrip:null,tripStop:'',picking:false,expanded:false,motion:true,scene:'auto',lens:'year',lensId:'',backLens:null,wandering:false,fromCalendar:'',isHome:true};
 const actions={};
 const modal=$('#modal'),box=$('#lightbox');
 let onDialogExit=null,hasDraft=null,toastTimer=0,returnFocus=null;
@@ -123,6 +127,7 @@ function fullscreen(on){
 }
 function clearFilters(){ui.tag='';ui.mapYear='';ui.filter='visited'}
 function setCity(id){
+  ui.backLens=null;ui.fromCalendar='';ui.wandering=false;ui.isHome=false;
   ui.pid=id;ui.tab='map';ui.page='city';ui.tripId='';ui.tripStop='';ui.backTrip=null;ui.focusVisit='';
   ui.query='';ui.region='';ui.listYear='';
   clearFilters();

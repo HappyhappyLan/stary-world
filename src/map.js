@@ -8,9 +8,9 @@ const StarMap=(()=>{
   const pin=p=>isStarry()&&placed.get(p.id)||pos(p);
   let restingCenter=null;
   const stations=()=>{
-    if(!isStarry()||ui.tab!=='trips'||!ui.tripId||points.length<2)return false;
-    const width=map.getSize().x;
-    return points.length===findTrip(ui.tripId)?.stops.length&&points.length<=Math.min(8,Math.floor(width/60));
+    if(!isStarry()||points.length<2||points.length>Math.min(8,Math.floor(map.getSize().x/60)))return false;
+    if(withinCollection()&&ui.lens==='companion'&&ui.lensId)return true;
+    return !!(ui.tab==='trips'&&ui.tripId&&points.length===findTrip(ui.tripId)?.stops.length);
   };
   const textWidth=(name,selected)=>Math.max(34,Math.min(115,Array.from(name).length*(selected?(isMobile()&&points.length>18?13:16):13)+10));
   const nameSplit=()=>isMobile()&&points.length>18?18:23;
@@ -54,6 +54,15 @@ const StarMap=(()=>{
     cv.width=w*ratio;cv.height=h*ratio;
     const c=cv.getContext('2d');c.scale(ratio,ratio);
     artSeed=1931;
+    const dust=$('#dust');
+    const count=Math.max(20,Math.min(116,Math.round(w*h/8500)));
+    if(dust.childElementCount!==count){
+      const unit=i=>{const u=Math.sin(i*31.76)*42019;return u-Math.floor(u)};
+      dust.innerHTML=Array.from({length:count},(_,n)=>{
+        const s=n+41;
+        return `<i style="left:${(unit(s)*100).toFixed(2)}%;top:${(unit(s+604)*83).toFixed(2)}%;width:${(1.1+unit(s+215)*1.5).toFixed(2)}px;animation-duration:${(3.2+unit(s+159)*5.7).toFixed(2)}s;animation-delay:-${(unit(s+380)*8.8).toFixed(2)}s"></i>`;
+      }).join('');
+    }
     const r=()=>{artSeed=artSeed*16807%2147483647;return artSeed/2147483647};
     for(let j=0;j<Math.max(98,w*h/1650);j++){
       const x=w*r(),y=r()*h*.92,size=.25+Math.pow(r(),4)*1.12;
@@ -175,7 +184,7 @@ const StarMap=(()=>{
     // Label the outermost isolated stars as well as the larger groups.
     for(const g of groups){
       const nearest=Math.min(...groups.filter(q=>q!==g).map(q=>q.pt.distanceTo(g.pt)));
-      g.priority=(g.p.id===active?1000:0)+Math.min(100,nearest)*.73+Math.log2(rank(g.p)+1)*2.5+Math.sqrt(g.members.length)*3;
+      g.priority=(g.p.id===active?1000:0)+(g.p.favorite?50:0)+Math.min(100,nearest)*.73+Math.log2(rank(g.p)+1)*2.5+Math.sqrt(g.members.length)*3;
     }
     groups.sort((a,b)=>b.priority-a.priority);
     let labelCount=0;
@@ -214,9 +223,7 @@ const StarMap=(()=>{
       const node=marker.getElement();
       if(node){
         node.dataset.point=p.id;node.setAttribute('aria-label',description);
-        const variance=starry&&points.length>18?.94+.125*Math.sin(p.lat*37+p.lng*59):1;
-        node.style.setProperty('--shine',sparkleScale(p)*variance);
-        node.style.setProperty('--phase',-(Math.abs(p.lat*19+p.lng*7)%5).toFixed(2)+'s');
+        starRhythm(node,p);
       }
       marker.on('click',()=>selectPoint(p));
       if(isCluster&&!ui.picking){
@@ -257,6 +264,10 @@ const StarMap=(()=>{
   }
   function selectPoint(p){
     if(ui.picking||!p)return;
+    if(ui.tab==='year'){
+      const row=timeRows().filter(v=>v.place===p.id).sort(recentFirst)[0];
+      if(row){openLensVisit(row);return}
+    }
     if(ui.tab==='trips'&&ui.tripId){
       const t=findTrip(ui.tripId);
       const ids=t?.stops.filter(id=>visit(id)?.place===p.id);
@@ -264,7 +275,7 @@ const StarMap=(()=>{
     }
     const keep=ui.tab==='map'&&(ui.tag||ui.mapYear||ui.filter==='all');
     if(keep){
-      ui.pid=p.id;ui.page='city';ui.query='';ui.backTrip=null;
+      ui.pid=p.id;ui.page='city';ui.query='';ui.backTrip=null;ui.backLens=null;ui.isHome=false;ui.wandering=false;ui.fromCalendar='';
       ui.focusVisit=visitsAt(p.id).find(v=>(!ui.tag||visitTags(v).includes(ui.tag))&&v.date.startsWith(ui.mapYear))?.id||'';
       sheet(false);fullscreen(false);render({scroll:true});
     }else openCity(p.id);
@@ -327,6 +338,10 @@ const StarMap=(()=>{
   }
   function set(ps,sel='',route=[],doFit=false){
     const different=active!==sel;
+    if(different||doFit){
+      const old=$('#flight');old.replaceChildren();old.getAnimations().forEach(a=>a.cancel());
+      map.stop();
+    }
     points=ps;active=sel;pathIds=route;
     const key=ui.mode+(stations()?'sequence':'sky')+ps.map(p=>p.id).join('|')+route.join('|');
     if(ui.mode==='atlas'&&!map.hasLayer(layers))layers.addTo(map);
@@ -359,6 +374,25 @@ const StarMap=(()=>{
       refresh();
     });
   }
-  return {init,set,stations,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
+  function drift(origin,id){
+    const to=place(id);if(!to)return;
+    if(!isStarry()||!ui.motion||reduceMotion()){reveal(id);return}
+    const s=map.getSize(),end=map.latLngToContainerPoint(pin(to));
+    const from=place(origin);
+    const start=from&&from!==to?map.latLngToContainerPoint(pin(from)):L.point(s.x*.18,s.y*.38);
+    const middleX=(start.x+end.x)*.5,middleY=Math.max(75,Math.min(start.y,end.y)-s.y*.17);
+    const flight=$('#flight');
+    const arc=`M${start.x},${start.y} Q${middleX.toFixed(1)},${middleY.toFixed(1)} ${end.x},${end.y}`;
+    flight.innerHTML=`<svg width="100%" height="100%" aria-hidden="true">
+       <path d="${arc}" fill="none" pathLength="1" stroke="#ffe3a9" stroke-linecap="round" stroke-width="1.7"/>
+       <circle r="3" fill="#fff8d4"><animateMotion dur=".92s" fill="freeze" path="${arc}" calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".25 .25 .24 1"/></circle></svg>`;
+    const path=$('path',flight),dot=$('circle',flight);
+    path.animate([{strokeDashoffset:1,opacity:.1},{opacity:.88,offset:.37},{strokeDashoffset:0,opacity:0}],{duration:1220,easing:'ease-out',fill:'both'});
+    dot.animate([{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.83},{opacity:0}],{duration:1090,fill:'both'});
+    const x=Math.round((end.x-s.x*.5)*.37),y=Math.round((end.y-s.y*.49)*.29);
+    if(x||y)map.panBy([x,y],{animate:true,duration:.94,easeLinearity:.28});
+    flight.animate([{transform:'translate(0,0)'},{transform:`translate(${-x}px,${-y}px)`}],{duration:940,easing:'cubic-bezier(.17,.63,.35,1)',fill:'both'});
+  }
+  return {init,set,stations,drift,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
     pulse:id=>requestAnimationFrame(()=>{$('[data-point="'+id+'"]')?.classList.add('bloom')})};
 })();

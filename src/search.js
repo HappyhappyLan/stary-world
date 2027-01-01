@@ -4,11 +4,13 @@
 function searchTerms(raw){
   const text=String(raw||'').normalize('NFKC').trim().toLowerCase();
   const terms=[],flags=new Set();
+  const companion=text.match(/^(?:和|跟|与)(.+?)一起(?:去过的地方|去过的城市|的旅行|旅行|出行)?$/u);
+  if(companion&&companion[1].trim())return {terms:[],flags,raw:text,person:compact(companion[1])};
   const modes={
     '待补记':'empty','未补记':'empty','待补充':'empty','没有文字':'noText',
     '无照片':'noPhoto','没有照片':'noPhoto','没照片':'noPhoto','未配图':'noPhoto','还没有整理照片的旅行':'noPhoto',
     '有照片':'photo','有图':'photo','照片':'photo','多次到访':'again','重游':'again','去过两次以上的城市':'again',
-    '待补日期':'noDate','日期待补':'noDate','想去':'wish','去过':'visited'
+    '收藏':'favorite','星标':'favorite','已收藏':'favorite','待补日期':'noDate','日期待补':'noDate','想去':'wish','去过':'visited'
   };
   for(let word of text.replace(/(\d{4})\s*年/g,'$1年').split(/[\s,，、;；/]+/u)){
     if(!word)continue;
@@ -33,9 +35,10 @@ function dateFields(d){
   return fields.filter(Boolean);
 }
 function memoryFields(v){
-  return [v.text,v.spot,...visitTags(v),...dateFields(v.date)].filter(Boolean).map(compact);
+  return [v.text,v.spot,...visitTags(v),...visitCollections(v),...dateFields(v.date)].filter(Boolean).map(compact);
 }
 function visitFits(v,flags,count){
+  if(flags.has('favorite')&&!place(v.place)?.favorite)return false;
   if(flags.has('wish')||flags.has('again')&&count<2)return false;
   if(flags.has('empty')&&(v.text||v.spot||v.photos.length||v.tags.length))return false;
   if(flags.has('photo')&&!v.photos.length||flags.has('noPhoto')&&v.photos.length)return false;
@@ -44,7 +47,7 @@ function visitFits(v,flags,count){
 }
 const containsAll=(fields,terms)=>terms.every(t=>fields.some(f=>f.includes(t)));
 function lookupJournal(raw,scope={}){
-  const {terms,flags}=searchTerms(raw);
+  const {terms,flags,person}=searchTerms(raw);
   const saved=[],hits=new Map(),rank=new Map(),trips=[];
   const ps=placesFor([...data.visits].sort(recentFirst)).concat(pendingWishes().map(w=>place(w.place)));
   for(const p of ps){
@@ -52,9 +55,9 @@ function lookupJournal(raw,scope={}){
     const words=wordForms(p),vs=visitsAt(p.id),wish=wished(p.id);
     if(flags.has('wish')&&!wish)continue;
     const left=terms.filter(t=>!words.some(f=>f.includes(t)));
-    const matches=vs.filter(v=>visitFits(v,flags,vs.length)&&containsAll(memoryFields(v),left));
+    const matches=vs.filter(v=>(!person||namesOf(v).some(n=>compact(n)===person))&&visitFits(v,flags,vs.length)&&containsAll(memoryFields(v),left));
     const echo=!flags.size&&left.length?p.echoes.find(e=>containsAll([compact(e.text),compact(e.date)],left)):null;
-    const wishOnly=!vs.length&&wish&&[...flags].every(f=>f==='wish')&&containsAll([compact(wish.text),...dateFields(wish.date).map(compact)],left);
+    const wishOnly=!person&&!vs.length&&wish&&[...flags].every(f=>f==='wish')&&containsAll([compact(wish.text),...dateFields(wish.date).map(compact)],left);
     if(!matches.length&&!echo&&!wishOnly)continue;
     saved.push(p);
     hits.set(p.id,{visit:matches[0]||null,count:matches.length,echo:matches.length?null:echo});
@@ -76,11 +79,13 @@ function lookupJournal(raw,scope={}){
   return {saved,hits,trips};
 }
 function matchMemory(v,raw){
-  const {terms,flags}=searchTerms(raw);
+  const {terms,flags,person}=searchTerms(raw);
+  if(person&&!namesOf(v).some(n=>compact(n)===person))return false;
   return visitFits(v,flags,visitsAt(v.place).length)&&containsAll(memoryFields(v),terms);
 }
 function matchPlace(p,raw,rows=visitsAt(p.id)){
-  const {terms,flags}=searchTerms(raw);
+  const {terms,flags,person}=searchTerms(raw);
+  if(person)return rows.some(v=>namesOf(v).some(n=>compact(n)===person));
   const left=terms.filter(t=>!wordForms(p).some(field=>field.includes(t)));
   if(!left.length&&!flags.size)return true;
   if(!flags.size&&p.echoes.some(e=>containsAll([compact(e.text)],left)))return true;

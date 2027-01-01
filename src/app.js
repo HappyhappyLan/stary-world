@@ -1,5 +1,5 @@
 'use strict';
-const navSpec=[['map','地图','map'],['trips','旅程','route'],['year','年度','calendar'],['profile','我的','person']];
+const navSpec=[['map','地图','map'],['trips','旅程','route'],['year','时光','calendar'],['profile','我的','person']];
 function pageHeading(title,action='',kicker=''){
   return `<div class="spread"><div class="flex1">${kicker?`<div class="kicker">${h(kicker)}</div>`:''}<h2>${h(title)}</h2></div>${action}</div>`;
 }
@@ -18,7 +18,7 @@ const spotLine=v=>v.spot?`<div class="visit-spot">${icon('pin',15)}<span>${h(v.s
 
 function mapPlaces(){
   if(ui.tab==='trips'&&ui.tripId){const t=findTrip(ui.tripId);if(t)return placesFor(orderVisits(t.stops))}
-  if(ui.tab==='year')return placesFor(byYear(ui.year));
+  if(ui.tab==='year')return ui.lens==='companion'&&ui.lensId?collectionLine(timeRows()).map(place):placesFor(timeRows());
   if(ui.tab==='profile'||ui.tab==='trips')return allVisited();
   const vs=byYear(ui.mapYear).filter(v=>!ui.tag||visitTags(v).includes(ui.tag));
   const ps=ui.filter==='wishes'?[]:placesFor(vs);
@@ -26,6 +26,7 @@ function mapPlaces(){
   return ps;
 }
 function mapStats(stats){
+  if(withinCollection())return timeHeading();
   if(ui.tab==='year')return `<div class="sky-title">${h(ui.year)} 年的足迹</div><span class="sky-sub">${stats.city} 座城市 · ${stats.visit} 次到访</span>`;
   if(ui.tab==='trips'&&ui.tripId){
     const t=findTrip(ui.tripId);if(t)return `<div class="sky-title">${h(cap(t.name,16))}</div><span class="sky-sub">${h(rangeLabel(orderVisits(t.stops)))} · ${t.draft?'待确认':'旅行星座'}</span>`;
@@ -72,48 +73,66 @@ function renderProfile(){
   </div>
   ${btn('provinces',`<span>中国省级行政区</span><span>${s.province} / ${PROVINCES.length} ${icon('next',14)}</span>`,'spread grow')}
   <div class="meter"><span style="width:${s.province/PROVINCES.length*100}%"></span></div>
-  ${menuRow('cards','卡片工坊','足迹、单城、旅程和年度海报','card')}
+  ${menuRow('calendar','记忆日历','那年今日 · 沿着月日翻开过去','clock')}
+  ${menuRow('lens','人生阶段',chapters().length?'回看 '+chapters().length+' 段时光':'按自己的时间划分旅程','book','stage')}
+  ${menuRow('lens','旅行伙伴','独行和结伴旅行的专属星图','people','companion')}
+  ${menuRow('cards','卡片工坊','足迹、单城、旅程、年度、阶段和同行卡片','card')} 
   ${menuRow('importPhotos','照片批量点亮','从拍摄日期和位置整理足迹','photo')}
   ${menuRow('files','数据与备份',Vault.warning?'临时保存模式':'本地保存 · 导入、导出与同步文件','sync')}
   ${menuRow('layers','地图外观','星空手账、夜色与晨光','layers')}
-  ${menuRow('about','关于 Stary World','版本 1.1 · 地图与使用说明','stars')}`;
+  ${menuRow('about','关于 Stary World','版本 1.2 · 地图与使用说明','stars')}`;
 }
 function topChrome(){
   const top=$('#top-nav'),bottom=$('#dock');
   const nav=([id,title,svg],phone)=>btn('nav',(phone?icon(svg,21):'')+title,id===ui.tab?'active':'',id,id===ui.tab?'aria-current="page"':'');
   top.innerHTML=navSpec.slice(0,3).map(n=>nav(n,false)).join('');
   bottom.innerHTML=navSpec.map((x,i)=>(i===2?btn('add',icon('plus',25),'add-dock','', 'aria-label="点亮城市"'):'')+nav(x,true)).join('');
-  $('#mast-tools').innerHTML=ib('filter','filter','筛选足迹')+ib('layers','layers','地图外观')+ib('full',ui.expanded?'shrink':'full',ui.expanded?'退出全屏':'全屏星图');
+  const roam=ui.tab==='map'&&ui.page==='city'&&ui.filter==='visited'&&!ui.tag&&!ui.mapYear&&data.visits.length?
+    btn('wander',icon('compass',17)+'<span>随机降落</span>','roam-chip','','title="随机降落" aria-label="随机降落"'):'';
+  $('#mast-tools').innerHTML=roam+ib('filter','filter','筛选足迹')+ib('layers','layers','地图外观')+ib('full',ui.expanded?'shrink':'full',ui.expanded?'退出全屏':'全屏星图');
   $('#user-row').innerHTML=btn('nav',`${avatar()}<span><strong>${h(data.profile.name)}</strong><small>${h(data.profile.slogan)}</small></span>`,'person','profile','aria-label="我的主页"')+ib('cards','share','卡片工坊','','tinted')+ib('files','sync','数据与备份','','tinted');
-  $('#global-search').innerHTML=btn('search',icon('find',18)+'<span class="flex1">搜索城市、旅程或记忆</span><kbd>/</kbd>','search-main');
+  $('#global-search').innerHTML=btn('search',icon('find',18)+'<span class="flex1">搜索城市、同行人或记忆</span><kbd>/</kbd>','search-main');
   $('#sky-tools').innerHTML=`<div class="tools">${ib('zoomIn','plus','放大')+ib('zoomOut','minus','缩小')}</div>${ib('fit','aim','回到当前足迹','','glass')}${ui.mode==='atlas'?ib('global','world','查看世界','','glass optional'):ib('wallpaper','download','保存纯净星空壁纸','','glass')}`;
   $('#sky-actions').innerHTML=btn('add',icon('plus',20)+'点亮城市','sun-button');
   $('#sky-mode').innerHTML=[['stars','星图','stars'],['atlas','地图','map']].map(([id,title,symbol])=>btn('toggleMode',icon(symbol,15)+title,ui.mode===id?'on':'',id,`aria-pressed="${ui.mode===id}"`)).join('');
   document.body.dataset.mode=ui.mode;
   $('#storage-status').hidden=!Vault.warning;$('#storage-status').textContent=Vault.warning;
 }
-let lastShown='',lastSeen='';
+let lastShown='',lastSeen='',readKey='';
 function render({fit=false,scroll=false}={}){
   if(ui.tab==='map'&&ui.page==='city'&&ui.pid&&!Vault.warning&&(ui.pid!==lastShown||ui.focusVisit!==lastSeen)){
     lastShown=ui.pid;lastSeen=ui.focusVisit;
     Vault.setting('lastPage',{place:lastShown,visit:lastSeen}).catch(()=>{});
   }
   document.body.dataset.tab=ui.tab;
+  document.body.classList.toggle('time-view',ui.tab==='year');
   document.body.classList.toggle('reading-stop',!!(ui.tab==='trips'&&ui.tripId&&ui.tripStop));
-  document.title=data.profile.name+' · Stary World 1.1';
+  document.title=data.profile.name+' · Stary World 1.2';
   topChrome();
   if(ui.tab==='trips'&&ui.tripId&&!findTrip(ui.tripId))ui.tripId='';
   const panel=$('#panel'),last=panel.scrollTop;
-  const view=ui.tab==='trips'?renderTrips():ui.tab==='year'?renderYear():ui.tab==='profile'?renderProfile():ui.page==='list'?renderList():renderCity();
+  const view=ui.tab==='trips'?renderTrips():ui.tab==='year'?renderTime():ui.tab==='profile'?renderProfile():ui.page==='list'?renderList():renderCity();
   panel.innerHTML=view;panel.scrollTop=scroll?0:last;
   const trip=ui.tab==='trips'&&ui.tripId?findTrip(ui.tripId):null;
-  $('#map-summary').innerHTML=mapStats(summary(ui.tab==='year'?byYear(ui.year):data.visits));
+  $('#map-summary').innerHTML=mapStats(summary(ui.tab==='year'?timeRows():data.visits));
   const selected=trip?visit(ui.tripStop)?.place||'':ui.tab==='map'&&ui.page==='city'?ui.pid:'';
   document.body.classList.toggle('on-trip',!!trip);
-  StarMap.set(mapPlaces(),selected,trip&&!trip.draft?orderVisits(trip.stops).map(v=>v.place):[],fit);
+  const markers=mapPlaces();
+  const route=trip&&!trip.draft?orderVisits(trip.stops).map(v=>v.place):withinCollection()&&ui.lensId&&ui.lens==='companion'?collectionLine(timeRows()):[];
+  const landscape=place(selected)||markers[0]||place(ui.pid);
+  Scenery.apply(landscape);
+  StarMap.set(markers,selected,route,fit);
+  const nextKey=[ui.tab,ui.page,selected,ui.focusVisit,ui.lensId,ui.tripStop].join('/');
+  if(nextKey!==readKey&&readKey&&ui.motion&&!reduceMotion()){
+    if(selected)StarMap.pulse(selected);
+    const page=$('.journal-page,.journey-reader,.lens-book',panel);
+    if(page)page.animate([{opacity:.44,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'cubic-bezier(.2,.68,.24,1)'});
+  }
+  readKey=nextKey;
 }
 function navigate(tab,extra=''){
   dismiss(false);fullscreen(false);clearFilters();
+  ui.lens='year';ui.lensId='';ui.wandering=false;ui.backLens=null;ui.fromCalendar='';ui.isHome=tab==='map';
   ui.tab=tab;ui.focusVisit='';ui.backTrip=null;ui.query='';ui.tripId=tab==='trips'?extra:'';ui.tripStop='';
   if(tab==='year')ui.year=extra||byYear('').filter(v=>v.date).sort(recentFirst)[0]?.date.slice(0,4)||String(yearNow());
   if(tab==='map'){
@@ -138,15 +157,18 @@ function layerPanel(){
     ${sectionHead('主题')}<div class="three">${[['paper','星空手账'],['night','夜色'],['dawn','晨光']].map(([id,l])=>btn('theme',`<i class="theme-dot ${id}"></i>${l}`,'theme-choice '+(ui.theme===id?'chosen':''),id)).join('')}</div>
     <div class="small-divider"></div>
     ${grouped(chip('mapMode','地理底图','atlas',ui.mode==='atlas','map'),chip('mapMode','旅行星图','stars',ui.mode==='stars','stars'))}
-    ${switchLabel('show-art','江南水岸',ui.art,'星空、月亮与水岸插画')}
+    ${switchLabel('motion','星光闪烁',ui.motion,reduceMotion()?'系统已设置减少动态效果，当前静止显示':'也控制随机降落与手账切换动画')}
+    ${switchLabel('show-art','城市风景',ui.art,'星空、月亮和夜景插画')}
+    ${Scenery.panel()}
     ${switchLabel('show-labels','城市名称',ui.labels,'密集区域会自动避让')}
     ${muted('星图会稍微分开靠近的城市。地图按实际坐标显示，点地名读手账，点数字查看附近城市。空心星表示想去。')}
   </div>`,mainButton('close','完成'));
-  for(const [key,field] of [['art','#show-art'],['labels','#show-labels']])$(field).onchange=e=>{ui[key]=e.target.checked;applyLook()};
+  for(const [key,field] of [['art','#show-art'],['labels','#show-labels'],['motion','#motion']])$(field).onchange=e=>{ui[key]=e.target.checked;applyLook()};
 }
 function applyLook(){
   document.documentElement.dataset.theme=ui.theme;StarMap.recolor();render({fit:true});
   Vault.setting('appearance',preferences()).catch(()=>{});
+  Vault.setting('starlight',{motion:ui.motion,scene:ui.scene}).catch(()=>{});
 }
 function filters(){
   const years=keys(data.visits.map(v=>v.date.slice(0,4))).sort().reverse();
@@ -168,6 +190,11 @@ Object.assign(actions,{
   group:id=>{ui.group=id;render({scroll:true})},filter:filters,selectFilter:id=>showFiltered(id),wishes:()=>showFiltered('wishes'),
   filterTag:id=>showFiltered('visited',id),filterYear:id=>showFiltered('visited','',id),
   resetFilter:()=>{dismiss(false);navigate('map')},
+  scene:id=>{
+    ui.scene=id;ui.art=true;$('#show-art').checked=true;
+    $$('.scene-item',modal).forEach(b=>{b.classList.toggle('chosen',b.dataset.id===id);b.setAttribute('aria-pressed',String(b.dataset.id===id))});
+    applyLook();
+  },
   toggleMode:id=>{if(ui.mode!==id){ui.mode=id;applyLook()}},layers:layerPanel,theme:id=>{ui.theme=id;applyLook();layerPanel()},mapMode:id=>{ui.mode=id;applyLook();layerPanel()},
   provinces:()=>{
     const landed=keys(allVisited().filter(p=>p.country===CN).map(p=>p.province)).filter(v=>PROVINCES.includes(v));
@@ -179,8 +206,10 @@ Object.assign(actions,{
     dialog('旅行相册',ids.length?`<div class="gallery">${ids.map((id,i)=>btn('albumOpen',imageById(id,'照片 '+(i+1)),'',String(i))).join('')}</div>`:emptyState('还没有照片','随一条足迹放进一张照片，或从相册批量点亮。','importPhotos','选择照片'));
   },
   albumOpen:i=>showPhoto(photosFor([...data.visits].sort(recentFirst)),+i),
-  about:()=>dialog('Stary World · 1.1',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
+  about:()=>dialog('Stary World · 1.2',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
     <p>点星星读记忆，点地图上的数字展开附近地点。通过「＋」一键点亮今天，或打开城市填写详细记录。键盘按 / 搜索，地理地图可右键选点。</p><p>星图会为相邻城市留出一点间距，位置以地图模式为准。搜索可以组合日期、地名和记忆，如「2024 杭州」或「苏州 园林」。</p>
+    <p>「随机降落」会带你回到某次过去的旅行。点城市名旁的星标收藏这座城市。进入「时光」可以按人生阶段或旅行伙伴生成星图。</p>
+    <p>外观里可切换六种风景。自动模式按城市名称选择插画，仅作装饰。同行人的星座按到访时间串联，不代表实际路线。</p>
     <p>旅程草稿按相邻日期归组。确认站点与顺序后才会连线，连线只表示到访先后。</p>
     <p>记录保存在本机当前浏览器中。移动文件、切换浏览器或清理站点数据前，请先导出含照片的备份。</p>
     <p class="hint">离线地理示意采用 Natural Earth 1:50m 与 1:10m 城市数据，边界与城市位置仅供旅行记录参考。地图渲染 Leaflet，照片信息读取 exifr。完整来源见目录内说明。</p>
@@ -216,6 +245,10 @@ $('#handle').addEventListener('pointerup',e=>{
 });
 async function boot(){
   await Vault.init();
+  const look=await Vault.pref('starlight').catch(()=>null);
+  if(look){ui.motion=look.motion!==false;if(Object.hasOwn(Scenery.names,look.scene))ui.scene=look.scene}
+  const rest=await Vault.pref('tripPause').catch(()=>null);
+  if(rest?.until&&typeof rest.until==='object')tripPause=rest;
   const a=await Vault.pref('appearance').catch(()=>null);
   if(a){
     if(['paper','night','dawn'].includes(a.theme))ui.theme=a.theme;

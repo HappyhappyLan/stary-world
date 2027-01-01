@@ -7,7 +7,7 @@ function openFinder(mode='search',query='',callback=null,back=null){
   dialog(title,`<div class="stack">
     ${!choose&&!search?grouped(chip('findMode','去过','add',!wish,'star'),chip('findMode','想去','wish',wish,'heart')):''}
     <label class="search-field">${icon('find',18)}<input type="search" id="city-query" value="${h(query)}" placeholder="${search?'试试 2024 杭州、苏州 园林、江南四日':'输入城市名、中文或英文'}" aria-label="搜索城市或记忆" autocomplete="off"></label>
-    ${search?`<div id="quick-searches" class="quick-searches">${['待补记','有照片','重游','想去'].map(q=>chip('suggestQuery',q,q)).join('')}</div>`:''}
+    ${search?`<div id="quick-searches" class="quick-searches">${['待补记','有照片','重游','想去','星标'].map(q=>chip('suggestQuery',q,q)).join('')}</div>`:''}
     <div id="region-fields" hidden></div>
     <div id="quick-entries" class="three">
       ${btn('findRegion',icon('world',20)+'按地区选','picker-tool')}
@@ -64,7 +64,7 @@ function refreshMatches(){
     html+=finder.saved.map(p=>{
       const rows=visitsAt(p.id),matched=finder.matches?.hits.get(p.id);
       const r=matched?.visit||rows[0],w=wished(p.id);
-      const content=[r?.spot,r?.text,...(r?.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
+      const content=[r?.spot,r?.text,...namesOf(r),...(r?.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
       const caption=matched?.echo?'回声 · '+matched.echo.text:content||w?.text||regionName(p.country,p.province);
       const subtitle=search?memoryExcerpt(caption,q):(regionName(p.country,p.province)+' · '+(rows.length?rows.length+' 次到访':'想去'));
       const label=choose?'选这里':search?(r?.date?dateLabel(r.date,'number'):'查看'):wish?(rows.length?'已去过':'已收藏'):'';
@@ -150,6 +150,10 @@ function cleanJournal(d){
     if(t.cover&&!t.stops.some(id=>d.visits.find(v=>v.id===id).photos.includes(t.cover)))t.cover='';
   }
   d.trips=d.trips.filter(t=>t.stops.length>=2);
+  for(const stage of d.stages||[]){
+    stage.include=stage.include.filter(id=>vs.has(id));
+    stage.exclude=stage.exclude.filter(id=>vs.has(id));
+  }
 }
 function afterRemove(id){
   const next=place(id)||placesFor(data.visits.slice().sort(recentFirst))[0]||data.places[0];
@@ -233,18 +237,21 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
     <div class="entry-extras">
       <button type="button" data-act="pickPhotos" class="upload-btn">${icon('photo')} <span id="photo-progress">添加照片</span></button>
       <input type="file" id="photo-input" accept="image/*" multiple hidden>
-      ${btn('expandEntry',icon('book',17)+'地点与标签'+icon('down',14),'text-button','','aria-expanded="'+!!(item||carry?.spot||carry?.tags?.length)+'" aria-controls="extra-entry"')}
+      ${btn('expandEntry',icon('book',17)+'地点、同行与标签'+icon('down',14),'text-button','','aria-expanded="'+!!(item||carry?.spot||carry?.tags?.length||carry?.peopleText)+'" aria-controls="extra-entry"')}
     </div>
-    <div class="stack" id="extra-entry" ${item||carry?.spot||carry?.tags?.length?'':'hidden'}>
+    <div class="stack" id="extra-entry" ${item||carry?.spot||carry?.tags?.length||carry?.peopleText?'':'hidden'}>
       ${field('这次去了哪里',`<input id="visit-spot" value="${h(carry?.spot||item?.spot||'')}" maxlength="120" placeholder="景点、街道，或一家喜欢的小店">`,'选填')}
+      ${field('与谁同行',`<input id="visit-people" autocomplete="off" value="${h(carry?.peopleText??namesOf(item).join('、'))}" placeholder="称呼用顿号分隔，留空表示未记录">`,'选填')}
+      <div class="people-chips" id="people-chips"></div>
       <div id="quick-tags"></div>
     </div>`}
   </div>`,(item?btn('removeEntry',isWish?'删除心愿':'删除本次到访','text-button danger'):secondary('close','取消'))+mainButton('saveEntry',action,isWish?'heart':'stars'),'entry-form',back);
   hasDraft=()=>f.working||$('#memory').value!==(item?.text||'')||(!isWish&&(
-    $('#visit-spot').value!==(item?.spot||'')||readDate()!==date||f.dateType!==dateType(date)||
+    $('#visit-people').value!==namesOf(item).join('、')||$('#visit-spot').value!==(item?.spot||'')||readDate()!==date||f.dateType!==dateType(date)||
     JSON.stringify(f.photos)!==JSON.stringify(item?.photos||[])||JSON.stringify(f.tags)!==JSON.stringify(item?.tags||[])));
   if(!isWish){
-    entryDateUI();drawPhotos();drawTags();suggestPhotoDate();
+    entryDateUI();drawPhotos();drawTags();suggestPhotoDate();drawPeople();
+    $('#visit-people').oninput=drawPeople;
     $('#date-picker').addEventListener('change',suggestPhotoDate);
     $('#photo-input').onchange=guard(async e=>{
       const files=Array.from(e.target.files);e.target.value='';
@@ -281,6 +288,16 @@ function drawTags(){
   const picks=keys([...entry.tags,'美食','山海','人文','独行','和朋友','出差']);
   $('#quick-tags').innerHTML=`<div class="tag-list">${picks.map(k=>chip('entryTag','#'+k,k,entry.tags.includes(k))).join('')}</div>`;
 }
+function drawPeople(){
+  const list=parsePeople($('#visit-people').value);
+  const picks=keys([SOLO,'家人','朋友',...namesOf(entry.item),...peopleList()]).slice(0,9);
+  $('#people-chips').innerHTML=picks.map(k=>chip('entryCompanion',k,k,list.includes(k))).join('');
+}
+actions.entryCompanion=n=>{
+  const el=$('#visit-people'),list=parsePeople(el.value);
+  el.value=(list.includes(n)?list.filter(x=>x!==n):n===SOLO?[SOLO]:[...list.filter(x=>x!==SOLO),n]).join('、');
+  drawPeople();
+};
 async function saveEntry(){
   const a=entry;if(a.working)return;
   const isWish=a.kind==='wish',date=isWish?a.date:readDate();
@@ -297,6 +314,7 @@ async function saveEntry(){
       else d.wishes.unshift({id:uid('w'),place:pid,text,date});
     }else{
       const v={id:vid,place:pid,date,text,spot,photos:a.photos.slice(),tags:a.tags.filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
+      putPeople(v,parsePeople($('#visit-people').value));
       if(a.item)d.visits[d.visits.findIndex(r=>r.id===v.id)]=v;
       else d.visits.unshift(v);
       cleanJournal(d);
@@ -304,9 +322,9 @@ async function saveEntry(){
   },msg,a.pending,()=>{
     if(a.item&&!isWish)noteDrafts.delete(a.item.id);
     if(!retainStop||!findTrip(ui.tripId)?.stops.includes(ui.tripStop)){
-      const context=ui.backTrip;
+      const context=ui.backTrip,lens=ui.backLens,calendar=ui.fromCalendar;
       setCity(pid);ui.focusVisit=vid;
-      if(a.item)ui.backTrip=context;
+      if(a.item){ui.backTrip=context;ui.backLens=lens;ui.fromCalendar=calendar}
     }
     $('#panel').scrollTop=0;
   });
@@ -374,7 +392,7 @@ Object.assign(actions,{
   },
   changeCity:()=>{
     const f=entry;
-    const keep={text:$('#memory').value,spot:$('#visit-spot')?.value||'',date:f.kind==='wish'?f.date:readDate(),dateType:f.dateType,photos:f.photos,tags:f.tags,pending:f.pending,photoDates:f.photoDates};
+    const keep={text:$('#memory').value,peopleText:$('#visit-people')?.value||'',spot:$('#visit-spot')?.value||'',date:f.kind==='wish'?f.date:readDate(),dateType:f.dateType,photos:f.photos,tags:f.tags,pending:f.pending,photoDates:f.photoDates};
     const prior=finder;
     const choose=p=>{
       if(p!==f.p&&f.kind==='wish'&&p.id&&(wished(p.id)||visitsAt(p.id).length))return toast('这里已有足迹或心愿，请选择其他城市。');

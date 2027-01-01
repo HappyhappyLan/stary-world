@@ -8,7 +8,7 @@ module.exports=async({browser,page,shot,doAct,assert,base,fs,path,folder})=>{
     await act('revisit');await act('expandEntry');await p.fill('#visit-spot','茶馆试站');await p.fill('#memory','雨夜 #小坐');
     await act('dateType','month');await p.fill('#date-exact','2025-02');await act('entryTag','独行');
     await p.locator('#photo-input').setInputFiles(path.join(folder,'test-exif.jpg'));
-    await p.waitForFunction('entry.photos.length===1&&!entry.working');
+    await p.waitForFunction(()=>entry.photos.length===1&&!entry.working);
     await p.keyboard.press('Escape');await answer(false);
     await act('changeCity');await p.fill('#city-query','苏州');await act('chooseSaved');
     assert.equal(await p.inputValue('#memory'),'雨夜 #小坐');assert.equal(await p.inputValue('#date-exact'),'2025-02');
@@ -23,14 +23,14 @@ module.exports=async({browser,page,shot,doAct,assert,base,fs,path,folder})=>{
     await act('chooseSaved');await p.waitForSelector('.visit-spot');assert.match(await p.innerText('#panel'),/苏州/);
     assert.equal(await p.evaluate('data.visits[0].spot'),'茶馆试站');
     assert.equal(await p.evaluate(async text=>Vault.merge(await Vault.parse(text)).d.visits.length,stored),56);
-    await act('revisit');await p.fill('#memory','测试关闭保护');await act('close');await answer(true);await p.waitForFunction('!modal.open');
+    await act('revisit');await p.fill('#memory','测试关闭保护');await act('close');await answer(true);await p.waitForFunction(()=>!modal.open);
     assert.equal(await p.evaluate('summary().visit'),56);
-    await act('editVisit');await act('removeEntry');await answer(true);await p.waitForFunction('summary().visit===55');
+    await act('editVisit');await act('removeEntry');await answer(true);await p.waitForFunction(()=>summary().visit===55);
     assert.equal(await p.evaluate('summary().city'),55);assert.match(await p.innerText('#panel'),/园林/);
     await act('nav','trips');await act('trip');await act('tripEdit');await p.fill('#trip-name','临时改名');
     await act('close',null,'#modal');await answer(false);assert.equal(await p.inputValue('#trip-name'),'临时改名');
-    await act('close',null,'#modal');await answer(true);await p.waitForFunction('!modal.open');
-    await act('ignoreDraft');await p.waitForFunction('data.dismissed.length===1');await act('restoreDrafts');await p.waitForFunction('data.dismissed.length===0');
+    await act('close',null,'#modal');await answer(true);await p.waitForFunction(()=>!modal.open);
+    await act('ignoreDraft');await p.waitForFunction(()=>data.dismissed.length===1);await act('restoreDrafts');await p.waitForFunction(()=>data.dismissed.length===0);
     await act('nav','map');await act('layers');await act('theme','night');await act('mapMode','stars');
     await p.uncheck('#show-labels');await act('close',null,'#modal');
     await p.reload();await p.waitForSelector('.name-line h1');assert.deepEqual(await p.evaluate('preferences()'),{theme:'night',labels:false,art:true,mode:'stars'});
