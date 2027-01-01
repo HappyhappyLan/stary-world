@@ -3,29 +3,27 @@ function anniversary(day=today()){
   return data.visits.filter(v=>isDay(v.date)&&v.date.slice(5)===day.slice(5)&&v.date<day).sort(recentFirst)[0]||null;
 }
 function renderStop(t,rows,index){
-  const v=rows[index],p=place(v.place),en=cityEn(p),next=rows[index+1],prev=rows[index-1];
-  const heading=shortName(p.name),caption=regionName(p.country,p.province);
-  const n=rows.length;
-  const route=rows.map((r,i)=>btn('storyStop',`<i></i>`,i===index?'here':i<index?'passed':'',r.id,`aria-label="第 ${i+1} 站 ${h(shortName(place(r.place).name))}" ${i===index?'aria-current="step"':''}`)).join('');
-  return `<div class="spread">
-    ${btn('trip',icon('back',15)+h(cap(t.name,15)),'more-link',t.id)}
-    ${t.draft?btn('tripEdit','整理站点','text-button',t.id):ib('tripCard','share','生成旅程卡',t.id)}
+  const v=rows[index],p=place(v.place),next=rows[index+1],prev=rows[index-1];
+  return `<div class="journey-reader">
+    <div class="reader-tools">
+      ${btn('trip',icon('route',16)+h(cap(t.name,11))+' · '+rows.length+' 站'+icon('down',13),'text-button',t.id)}
+      ${btn('search',icon('find',16)+'搜索记忆','reader-find')}
     </div>
-    <div class="story city-heading" aria-live="polite">
-      <div class="story-progress" role="group" aria-label="选择旅程站点">${route}</div>
-      <div class="spread"><span class="kicker">第 ${index+1} / ${n} 站　${h(caption)}</span><time>${h(dateLabel(v.date,'number'))}</time></div>
-      <div class="name-line"><h1 class="${heading.length>5?'long':''}">${h(heading)}</h1>${en&&en.toLowerCase()!==heading.toLowerCase()?`<span class="eyebrow">${h(en)}</span>`:''}</div>
-      ${spotLine(v)}${textBody(plainText(v))}${tagButtons(visitTags(v))}
-      ${v.photos.length?`<div class="gallery ${v.photos.length===1?'one':v.photos.length===2?'pair':''}">${v.photos.map((id,i)=>btn('photo',imageById(id,'旅行照片 '+(i+1)),'',v.id,`data-n="${i}"`)).join('')}</div>`:''}
-      <div class="memory-actions">
-        ${prev?secondary('storyStop','上一站','left',prev.id):secondary('trip','全程','route',t.id)}
-        ${next?btn('storyStop','下一站 · '+h(cap(shortName(place(next.place).name),6))+icon('right',16),'primary',next.id):t.draft?mainButton('tripEdit','整理站点与顺序','route',t.id):mainButton('tripCard','生成旅行星座卡','card',t.id)}
-      </div>
-      <div class="spread story-bottom">
-        ${btn('selectVisit','打开城市手账'+icon('next',14),'more-link',v.id)}
-        ${btn('editVisit',icon('edit',15)+(v.text||v.photos.length||v.tags.length?'编辑这次到访':'补一段记忆'),'text-button',v.id)}
-      </div>
-    </div>`;
+    <header class="city-heading">
+      <div class="spread journal-meta"><span>${h(regionName(p.country,p.province))} · 第 ${index+1} / ${rows.length} 站</span>
+      <time class="when">${h(dateLabel(v.date,'number'))}</time></div>
+      ${placeTitle(p,ib('editVisit','edit','编辑这次到访',v.id)+(t.draft?ib('tripEdit','route','整理站点',t.id):ib('tripCard','share','分享旅程',t.id)))}
+    </header>
+    ${memoryBlock(v,p)}
+    <div class="memory-actions">
+      ${prev?btn('storyStop',icon('left',15)+'上一站','text-button',prev.id):btn('trip',icon('route',15)+'全程','text-button',t.id)}
+      ${next?btn('storyStop','下一站 · '+h(cap(shortName(place(next.place).name),7))+icon('right',15),'text-button',next.id):btn('trip','回到全程'+icon('next',15),'text-button',t.id)}
+    </div>
+    <div class="spread reader-bottom">
+      ${btn('selectVisit','打开城市手账'+icon('next',13),'more-link',v.id)}
+      ${t.draft?btn('tripEdit','整理站点与顺序','text-button',t.id):btn('tripCard','生成旅行星座卡','text-button',t.id)}
+    </div>
+  </div>`;
 }
 function showStop(id){
   const t=findTrip(ui.tripId);
@@ -33,8 +31,7 @@ function showStop(id){
   ui.tripStop=id;
   fullscreen(false);sheet(false);render({scroll:true});
   StarMap.reveal(visit(id).place,true);
-  const current=$('.story-progress .here');
-  if(current)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.clientWidth/2+current.clientWidth/2;
+
 }
 function renderTrips(){
   const drafts=suggestTrips(),saved=data.trips;

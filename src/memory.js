@@ -1,0 +1,159 @@
+'use strict';
+// Each draft belongs to one visit, even while flipping between stops. No text
+// is attached to a visit until the user explicitly saves it.
+const noteDrafts=new Map();
+const noteBusy=new Set();
+function jot(v,p){
+  const value=noteDrafts.get(v.id)||'';
+  const label=v.text||v.spot||v.photos.length||v.tags.length?'再补一句…':'在'+shortName(p.name)+'，最记得什么？';
+  return `<form class="jot" data-note="${h(v.id)}">
+    <div class="jot-box">
+      ${ib('attachNote','photo','给这次到访添加照片',v.id)}
+      <input type="text" maxlength="500" autocomplete="off" aria-label="为${h(shortName(p.name))}补一句记忆" placeholder="${h(label)}" value="${h(value)}">
+    </div>
+    <button class="jot-save" type="submit" ${value.trim()?'':'disabled'}>记下</button>
+  </form>`;
+}
+const journalPanel=$('#panel');
+journalPanel.addEventListener('input',e=>{
+  const form=e.target.closest('[data-note]');
+  if(!form)return;
+  const text=e.target.value,id=form.dataset.note;
+  if(text)noteDrafts.set(id,text);else noteDrafts.delete(id);
+  $('.jot-save',form).disabled=!text.trim()||noteBusy.has(id);
+});
+journalPanel.addEventListener('submit',guard(async e=>{
+  const form=e.target.closest('[data-note]');if(!form)return;
+  e.preventDefault();
+  const input=$('input',form),id=form.dataset.note;
+  const text=input.value.trim(),row=visit(id);
+  if(!row||!text||noteBusy.has(id))return;
+  noteBusy.add(id);$('.jot-save',form).disabled=true;input.readOnly=true;
+  try{
+    const next=structuredClone(data),target=next.visits.find(v=>v.id===id);
+    target.text=target.text+(target.text&&!target.text.endsWith('\n')?'\n':'')+text;
+    target.tags=target.tags.filter(t=>!tagsFrom(target.text).includes(t));
+    await Vault.commit(next);
+    noteDrafts.delete(id);
+    render();
+    toast(Vault.warning?'仅本页保存，请导出备份':'已补入 '+shortName(place(row.place).name)+' · '+dateLabel(row.date,'number'),true);
+  }finally{
+    noteBusy.delete(id);
+    if(form.isConnected){input.readOnly=false;$('.jot-save',form).disabled=false}
+  }
+}));
+window.addEventListener('beforeunload',e=>{
+  if([...noteDrafts.keys()].some(id=>visit(id)&&noteDrafts.get(id).trim())){e.preventDefault();e.returnValue=''}
+});
+function memoryWords(v){
+  const sentences=[],tags=[];
+  for(const tag of visitTags(v)){
+    if(/[！？!？。…]/u.test(tag)||Array.from(tag).length>7)sentences.push(tag);
+    else tags.push(tag);
+  }
+  const intro=sentences.map(t=>btn('tag',`<span>${h(t)}</span>`,'journal-quote',t,`aria-label="查看标签 ${h(t)}"`)).join('');
+  return intro+textBody(plainText(v))+tagButtons(tags);
+}
+function memoryPhotos(v){
+  if(!v.photos.length)return '';
+  return `<div class="gallery memory-photos ${v.photos.length===1?'one':'film'}" aria-label="本次到访的照片">${v.photos.map((id,i)=>
+    btn('photo',imageById(id,'旅行照片 '+(i+1)),'',v.id,`data-n="${i}"`)).join('')}</div>`;
+}
+function placeTitle(p,tools=''){
+  const title=shortName(p.name),en=cityEn(p);
+  return `<div class="spread journal-title"><div class="name-line flex1">
+    <h1 class="${title.length>5?'long':''}">${h(title)}</h1>
+    ${en&&en.toLowerCase()!==title.toLowerCase()?`<span class="eyebrow">${h(en)}</span>`:''}
+    </div>${tools?`<div class="title-buttons">${tools}</div>`:''}</div>`;
+}
+function memoryBlock(v,p){
+  return `<div class="memory-body">${spotLine(v)}${memoryPhotos(v)}${memoryWords(v)}${jot(v,p)}</div>`;
+}
+function tripRibbon(t,chosen){
+  const rows=orderVisits(t.stops);
+  const count=rows.length;
+  const active=rows.findIndex(v=>v.id===chosen);
+  const lead=Math.max(0,Math.min(active-2,count-5));
+  const slice=rows.slice(lead,lead+5);
+  return `<section class="ribbon" aria-label="${h(t.name)} · 旅程星图">
+    ${btn('trip',`<span class="ribbon-head">${icon('route',16)}<strong>${h(cap(t.name,15))}</strong>${t.draft?'<small>草稿</small>':''}</span>
+    <span class="ribbon-size">${count} 站 ${icon('next',15)}</span>`,'ribbon-title',t.id)}
+    <div class="ribbon-stops">
+      ${slice.map((v,i)=>{
+        const name=shortName(place(v.place).name);
+        return btn('ribbonStop',`<i>${icon('star',16)}</i><span>${h(name)}</span>`,'ribbon-stop',v.id,
+          `data-tour="${h(t.id)}" aria-label="查看第 ${lead+i+1} 站 ${h(name)}" title="${h(name)}" aria-pressed="${chosen===v.id}"`);
+      }).join('')}
+    </div>
+  </section>`;
+}
+function visitTimeline(vs,current){
+  if(vs.length<2)return '';
+  return `<section class="past-visits">
+    ${sectionHead('到访时间轴',`<small>共 ${vs.length} 次</small>`)}
+    ${vs.map((v,i)=>{
+      const label=[v.spot,plainText(v),...visitTags(v).map(t=>'#'+t)].filter(Boolean).join(' · ');
+      return btn('seeVisit',`<span class="pin-dot"></span><span class="flex1"><time>${h(dateLabel(v.date,'number'))}</time>
+        <small>${h(label|| (v.photos.length?v.photos.length+' 张照片':'留下一句记忆'))}</small></span>
+        ${v.photos.length?thumb(place(v.place),v.photos[0]):''}${current===v.id?'<em>正在看</em>':icon('next',14)}`,
+        'timeline-row',v.id,`aria-pressed="${current===v.id}"`);
+    }).join('')}</section>`;
+}
+function renderCity(){
+  const p=place(ui.pid);
+  if(!p)return emptyState('点亮第一颗星','搜索去过的城市，或选择一张旅行照片。','add','点亮城市');
+  const vs=visitsAt(p.id),w=wished(p.id),wish=!!w&&!vs.length;
+  const v=vs.find(r=>r.id===ui.focusVisit)||vs[0];
+  const related=[...data.trips,...suggestTrips()].filter(t=>t.stops.some(id=>visit(id)?.place===p.id));
+  const link=ui.backTrip&&findTrip(ui.backTrip.trip);
+  const context=link&&link.stops.includes(ui.backTrip.stop)?btn('returnTrip',icon('left',14)+'回到'+h(cap(link.name,12))+' · 第 '+(link.stops.indexOf(ui.backTrip.stop)+1)+' 站','text-button return-trip'):'';
+  const first=vs.length===1?'初次点亮':vs.some(r=>!r.date)?vs.length+' 次到访':'第 '+(vs.length-vs.indexOf(v))+' / '+vs.length+' 次到访';
+  const where=regionName(p.country,p.province);
+  const tools=(v?ib('cityCard','share','生成单城卡片',p.id):'')+ib('editPlace','more','地点设置',p.id);
+  const title=`<header class="city-heading">
+    <div class="spread journal-meta"><span>${h(where)} · ${wish?'想去':first}</span>
+    ${v?`<time class="when">${h(dateLabel(v.date,'number'))}</time>`:''}</div>
+    ${placeTitle(p,tools)}</header>`;
+  const heart=w?`<div class="echo"><div class="spread"><span class="kicker">${h(dateLabel(w.date,'number'))} · ${wish?'许下愿望':'心愿已实现'}</span>${btn('editWish','编辑','text-button',p.id)}</div>${textBody(w.text)}</div>`:'';
+  const echoes=p.echoes.slice().reverse();
+  const comments=echoes.length?`<details open class="echoes"><summary>回声 · ${echoes.length}</summary>${echoes.map(e=>`<div class="echo">${textBody(e.text)}<div class="spread"><small>${h(e.date)}</small>${ib('dropEcho','trash','删除回声',e.id)}</div></div>`).join('')}</details>`:'';
+  const compactActions=wish?`<div class="memory-actions">${mainButton('revisit','我来到了这里','stars',p.id)}</div>`:
+    `<div class="journal-actions">
+      ${btn('editVisit',icon('edit',15)+'完整手账','text-button',v.id)}
+      ${btn('echo',icon('chat',15)+'回声'+(echoes.length?' '+echoes.length:''),'text-button',p.id)}
+      ${btn('revisit',icon('plus',15)+'记录重游','text-button',p.id)}
+    </div>`;
+  const match=related.find(t=>t.stops.includes(v?.id))||related[0];
+  const previous=match?.stops.find(id=>visit(id)?.place===p.id);
+  const chosen=match?.stops.includes(v?.id)?v.id:previous;
+  const recent=placesFor([...data.visits].sort(recentFirst)).filter(x=>x.id!==p.id).slice(0,4);
+  const recall=anniversary();
+  return `<div class="journal-page">${context}${title}
+    ${v?memoryBlock(v,p):''}${compactActions}${heart}${comments}
+    ${v?visitTimeline(vs,v.id):''}
+    ${match?tripRibbon(match,chosen):''}
+    ${related.filter(t=>t!==match).map(tripRow).join('')}
+    ${recall&&recall.place!==p.id?`<section class="block-section">${sectionHead('那年今日')}${cityRow(place(recall.place),recall,recall.text||'翻开当年的记忆')}</section>`:''}
+    ${wish?`<section class="block-section">${sectionHead('想去清单',btn('list','全部'+icon('next',14),'more-link'))}${pendingWishes().filter(x=>x.place!==p.id).map(x=>cityRow(place(x.place),null,x.text)).join('')}${secondary('wish','再许一个愿望','heart')}</section>`:
+      `<div class="journal-foot"><details><summary>最近足迹</summary>${recent.map(c=>cityRow(c,visitsAt(c.id)[0])).join('')}</details>${btn('list','全部足迹'+icon('next',14),'more-link')}</div>`}
+    </div>`;
+}
+function openVisit(id){
+  const v=visit(id);if(!v)return;
+  const via=ui.tab==='trips'&&ui.tripId&&ui.tripStop===id?{trip:ui.tripId,stop:id}:null;
+  dismiss(false);setCity(v.place);ui.focusVisit=id;ui.backTrip=via;
+  render({scroll:true});StarMap.reveal(v.place);
+}
+function jumpToStop(trip,stop){
+  const t=findTrip(trip);
+  if(!t||!t.stops.includes(stop))return;
+  dismiss(false);clearFilters();
+  ui.tab='trips';ui.tripId=t.id;ui.backTrip=null;ui.query='';
+  showStop(stop);
+}
+Object.assign(actions,{
+  seeVisit:id=>{if(visit(id)?.place===ui.pid){ui.focusVisit=id;render({scroll:true})}},
+  attachNote:id=>{actions.editVisit(id);$('#photo-input').click()},
+  ribbonStop:(id,b)=>jumpToStop(b.dataset.tour,id),
+  returnTrip:()=>{if(ui.backTrip)jumpToStop(ui.backTrip.trip,ui.backTrip.stop)}
+});

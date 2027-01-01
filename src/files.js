@@ -36,7 +36,7 @@ async function filesPanel(){
     <div class="small-divider"></div>
     <div>${Vault.canUndo?menuRow('undoFile','撤销上次更改','恢复到上一次保存之前','undo'):''}
     ${menuRow('initialData','查看随附的原始足迹','预览最初的 55 条记录，可合并或恢复','book')}</div>
-    ${muted('当前版本使用独立本地存储。更换浏览器、移动文件或清除站点数据之前，请先导出。')}</div>`,'','files');
+    ${muted('v1.1 独立保存。若 v1.0 有新记录，请从旧版导出 JSON 后在这里导入。更换浏览器、移动文件或清除站点数据之前，请先导出。')}</div>`,'','files');
   $('#backup-file').onchange=guard(async e=>{
     const file=e.target.files[0];e.target.value='';
     if(!file)return;
@@ -52,7 +52,7 @@ function previewImport(bundle,label,handle=null){
   const before=totals(data),incoming=totals(bundle.d),after=totals(merged.d);
   const metrics=[['city','地点'],['visits','到访'],['photos','照片'],['echoes','回声'],['trips','旅程'],['wishes','想去']];
   dialog(handle?'读取同步文件':'确认导入',`<div class="stack">
-    <p class="hint">${h(label)} · ${bundle.legacy?'旧版格式':'Stary World 1.0'} · ${h(bundle.d.profile.name)}</p>
+    <p class="hint">${h(label)} · ${bundle.legacy?'旧版格式':'Stary World '+h(bundle.release||'1.0')} · ${h(bundle.d.profile.name)}</p>
     <table class="import-grid"><thead><tr><th>内容</th><th>本机</th><th>文件</th><th>合并后</th></tr></thead><tbody>
       ${metrics.map(([key,title])=>`<tr><th>${title}</th><td>${before[key]}</td><td>${incoming[key]}</td><td>${after[key]}</td></tr>`).join('')}
     </tbody></table>
@@ -64,11 +64,14 @@ function previewImport(bundle,label,handle=null){
 async function useTransfer(replace){
   const t=transfer;
   if(!t||t.at!==Vault.revision)throw new Error('当前记录已变动，请重新选择备份。');
-  if(replace&&!await ask('替换本机全部记录？','仅影响此新版的本地资料。建议先导出本机备份。替换后可撤销一次。','确认替换',true))return;
+  const draftCount=[...noteDrafts].filter(([id,word])=>visit(id)&&word.trim()).length;
+  const draftWarning=draftCount?'另有 '+draftCount+' 条还没点「记下」的文字。请先返回保存，替换会丢弃这些文字。':'';
+  if(replace&&!await ask('替换本机全部记录？',draftWarning+'仅影响此新版的本地资料。建议先导出本机备份。替换后可撤销一次。','确认替换',true))return;
   const chosen=replace?t:t.merged;
   await Vault.commit(structuredClone(chosen.d),chosen.imgs);
   let linked=true;
   if(t.handle)try{await link(t.handle,t.sourceRevision,replace)}catch{linked=false}
+  if(replace)noteDrafts.clear();
   transfer=null;dismiss(false);
   const newest=placesFor(data.visits.slice().sort(recentFirst))[0]||data.places[0];
   setCity(newest?.id||'');render({fit:true,scroll:true});
@@ -112,7 +115,7 @@ Object.assign(actions,{
   exportJSON:async()=>{
     const text=Vault.serialize();
     await Vault.parse(text);
-    saveBlob(new Blob([text],{type:'application/json'}),'stary-world-v1-'+today()+'-'+Date.now().toString().slice(-6)+'.json');
+    saveBlob(new Blob([text],{type:'application/json'}),'stary-world-v1.1-'+today()+'-'+Date.now().toString().slice(-6)+'.json');
     await Vault.setting('lastExport',{time:minuteStamp(),rev:Vault.revision}).catch(()=>{});
     dismiss(false);toast('含照片的备份已生成，请确认文件已保存');
   },

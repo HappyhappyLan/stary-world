@@ -5,7 +5,7 @@ module.exports=async({browser,page,shot,doAct,assert,base,fs,path,folder})=>{
   try{
     const stamp=await p.evaluate('Vault.revision');
     const hz=await p.evaluate('ui.pid');
-    await act('revisit');await p.fill('#visit-spot','茶馆试站');await p.fill('#memory','雨夜 #小坐');
+    await act('revisit');await act('expandEntry');await p.fill('#visit-spot','茶馆试站');await p.fill('#memory','雨夜 #小坐');
     await act('dateType','month');await p.fill('#date-exact','2025-02');await act('entryTag','独行');
     await p.locator('#photo-input').setInputFiles(path.join(folder,'test-exif.jpg'));
     await p.waitForFunction('entry.photos.length===1&&!entry.working');

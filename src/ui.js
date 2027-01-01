@@ -59,7 +59,7 @@ const textBody=text=>text?`<p class="prose">${h(text)}</p>`:'';
 const artThumb=()=>`<span class="mini-art"><span></span></span>`;
 const isMobile=()=>matchMedia('(max-width:800px)').matches;
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const ui={tab:'map',page:'city',pid:'',tripId:'',year:'',query:'',group:'recent',region:'',listYear:'',filter:'visited',tag:'',mapYear:'',yearMemory:0,theme:'paper',labels:true,art:true,mode:'atlas',picking:false,expanded:false};
+const ui={tab:'map',page:'city',pid:'',tripId:'',year:'',query:'',group:'recent',region:'',listYear:'',filter:'visited',tag:'',mapYear:'',yearMemory:0,theme:'paper',labels:true,art:true,mode:'stars',focusVisit:'',backTrip:null,tripStop:'',picking:false,expanded:false};
 const actions={};
 const modal=$('#modal'),box=$('#lightbox');
 let onDialogExit=null,hasDraft=null,toastTimer=0,returnFocus=null;
@@ -123,7 +123,7 @@ function fullscreen(on){
 }
 function clearFilters(){ui.tag='';ui.mapYear='';ui.filter='visited'}
 function setCity(id){
-  ui.pid=id;ui.tab='map';ui.page='city';ui.tripId='';
+  ui.pid=id;ui.tab='map';ui.page='city';ui.tripId='';ui.tripStop='';ui.backTrip=null;ui.focusVisit='';
   ui.query='';ui.region='';ui.listYear='';
   clearFilters();
   if(wished(id)&&!visitsAt(id).length)ui.filter='wishes';
@@ -156,7 +156,7 @@ Object.assign(actions,{
   sheet:()=>sheet(!document.body.classList.contains('sheet-up')),
   boxBack:()=>showPhoto(photoSet,photoIndex-1),boxNext:()=>showPhoto(photoSet,photoIndex+1),boxEnd:()=>box.close(),
   photo:(id,b)=>showPhoto(visit(id)?.photos||[],Number(b.dataset.n||0)),
-  city:id=>openCity(id),tag:id=>{ui.tag=id;ui.mapYear='';ui.filter='visited';ui.tab='map';ui.page='list';ui.group='recent';ui.query='';ui.region='';ui.listYear='';sheet(false);render({fit:true,scroll:true})},
+  city:id=>openCity(id),tag:id=>{ui.tag=id;ui.mapYear=ui.tab==='year'?ui.year:'';ui.filter='visited';ui.tab='map';ui.page='list';ui.group='recent';ui.query='';ui.region='';ui.listYear='';sheet(false);render({fit:true,scroll:true})},
   full:()=>{fullscreen(!ui.expanded);render({fit:true})}
 });
 document.addEventListener('click',guard(async e=>{

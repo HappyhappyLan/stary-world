@@ -2,7 +2,51 @@
 const StarMap=(()=>{
   let map,renderer,layers,marks,lines,tapMarker,ro,fitLevel=4,points=[],pathIds=[],active='',pointsKey='',pickHandler=null,selected=null;
   const sky=$('#sky');
-  let artSeed=1917;
+  let artSeed=1917,framing=false;
+  const placed=new Map();
+  const isStarry=()=>ui.mode==='stars'&&!ui.picking;
+  const pin=p=>isStarry()&&placed.get(p.id)||pos(p);
+  let restingCenter=null;
+  const stations=()=>{
+    if(!isStarry()||ui.tab!=='trips'||!ui.tripId||points.length<2)return false;
+    const width=map.getSize().x;
+    return points.length===findTrip(ui.tripId)?.stops.length&&points.length<=Math.min(8,Math.floor(width/60));
+  };
+  const textWidth=(name,selected)=>Math.max(34,Math.min(115,Array.from(name).length*(selected?(isMobile()&&points.length>18?13:16):13)+10));
+  const nameSplit=()=>isMobile()&&points.length>18?18:23;
+  function frameStars(){
+    placed.clear();if(!isStarry())return;
+    const s=map.getSize(),mobile=isMobile();
+    const sequence=stations();
+    sky.classList.toggle('stations',sequence);
+    if(s.y<110||!s.x)return;
+    const frame=sky.getBoundingClientRect();
+    const local=node=>{const r=node.getBoundingClientRect();return{x:r.left-frame.left+r.width/2,y:r.top-frame.top+r.height/2,w:r.width,h:r.height}};
+    const avoid=[];
+    if(ui.art){
+      const moon=local($('#moon'));avoid.push({...moon,r:moon.w*.68+(mobile?11:19)});
+    }
+    for(const b of $$('#sky-tools button')){
+      const t=local(b);if(t.w)avoid.push({...t,r:t.w*.5+13});
+    }
+    const label=$('#map-summary').getBoundingClientRect(),mode=$('#sky-mode').getBoundingClientRect();
+    const limit=mobile?Math.max(label.bottom,mode.bottom):label.bottom;
+    const top=Math.min(s.y*.42,Math.max(s.y*.165,limit-frame.top+(mobile?14:25)));
+    const bottom=s.y-(ui.art?Math.max(mobile?55:88,parseFloat(getComputedStyle($('#shore')).height)*.89):mobile?30:95);
+    const edge=Math.min(s.x*.155,mobile?28:Math.max(55,Math.min(110,s.x*.103)));
+    const rect={left:edge,right:s.x-edge-(mobile?6:0),top,bottom:Math.max(bottom,top+20)};
+    const current=ui.labels&&points.length>18&&place(active);
+    const caption=current?{id:active,width:textWidth(shortName(current.name),true),pad:mobile?8:11,split:nameSplit()}:null;
+    let layout;
+    if(sequence){
+      const gap=s.x/points.length;
+      const side=Math.max(34,Math.min(s.x*.24,gap*.61));
+      const room=mobile?Math.min(22,s.x*.06):Math.min(36,s.x*.05);
+      const last=mobile?Math.min(s.x-side-room,s.x-75):s.x-side-room;
+      layout=stationLayout(points,{...rect,left:side,right:last,bottom:Math.max(top+24,bottom-(mobile?13:0))});
+    }else layout=starPositions(points,rect,mobile?(s.y<320?20:25):s.x<700?32:43,avoid,caption);
+    for(const a of layout)placed.set(a.p.id,map.containerPointToLatLng([a.x,a.y]));
+  }
   function paintStars(){
     const cv=$('#stars'),w=sky.clientWidth,h=sky.clientHeight;
     if(!w||!h)return;
@@ -42,14 +86,14 @@ const StarMap=(()=>{
   }
   function fit(which=points){
     if(!map||ui.picking)return;
-    map.invalidateSize({pan:false,animate:false});
+    framing=true;map.invalidateSize({pan:false,animate:false});
     const ps=which.filter(Boolean);
     if(ps.length){
       const bounds=L.latLngBounds(ps.map(pos));
       map.fitBounds(bounds,{...padding(),maxZoom:ps.length>1?10:7});
     }else map.setView([34,105],3.6,{animate:false});
-    fitLevel=map.getZoom();
-    refresh();
+    fitLevel=map.getZoom();restingCenter=map.getCenter();
+    frameStars();framing=false;refresh();
   }
   const pinSvg='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 0 Q16.4 13.2 30 15 Q16.4 16.6 15 30 Q13.6 16.6 0 15 Q13.6 13.2 15 0Z"/></svg>';
   const ranks=new WeakMap();
@@ -58,9 +102,11 @@ const StarMap=(()=>{
     return ranks.get(p);
   }
   function refresh(){
-    if(!map||!map._loaded)return;
+    if(!map||!map._loaded||framing)return;
     lines.clearLayers();marks.clearLayers();
-    const z=map.getZoom(),size=map.getSize(),mob=isMobile();
+    const z=map.getZoom(),size=map.getSize(),mob=isMobile(),starry=isStarry();
+    const sequence=stations();
+    sky.classList.toggle('starry',starry);sky.classList.toggle('crowded',points.length>18);sky.classList.toggle('stations',sequence);
     const close=ui.picking||z>fitLevel+1.2;
     sky.classList.toggle('depth',close);
     sky.classList.toggle('flat',!ui.art);
@@ -70,7 +116,7 @@ const StarMap=(()=>{
     const groups=[];
     const route=pathIds.map(place).filter(Boolean);
     if(route.length>1){
-      const coords=route.map(pos);
+      const coords=route.map(pin);
       L.polyline(coords,{color:ui.theme==='dawn'?'#975820':'#ffdc94',weight:2,dashArray:'4 7',opacity:.95,interactive:false,className:'travel-link'}).addTo(lines);
     }
     const repeated=new Map(),wanted=new Set(pendingWishes().map(w=>w.place));
@@ -79,17 +125,48 @@ const StarMap=(()=>{
     const reviewing=ui.tab==='trips'&&ui.tripId&&points.length<=12;
     const r=reviewing?24:mob?33:29;
     for(const p of ordered){
-      const pt=map.latLngToContainerPoint(pos(p));
+      const pt=map.latLngToContainerPoint(pin(p));
       if(pt.x< -36||pt.x>size.x+36||pt.y< -36||pt.y>size.y+36)continue;
-      const nearby=groups.find(g=>reviewing?pt.distanceTo(g.pt)<r:Math.abs(pt.x-g.pt.x)<r&&Math.abs(pt.y-g.pt.y)<r);
+      const nearby=!starry&&groups.find(g=>reviewing?pt.distanceTo(g.pt)<r:Math.abs(pt.x-g.pt.x)<r&&Math.abs(pt.y-g.pt.y)<r);
       if(nearby)nearby.members.push(p);
       else groups.push({pt,p,members:[p]});
     }
-    const pad=mob?13:14;
+    const pad=starry&&points.length>18?(mob?8:11):mob?12:14;
+    for(const el of [$('#sky-mode'),$('#sky-tools')]){
+      const r=el.getBoundingClientRect();if(r.width)occupied.push([r.left-3,r.top-3,r.right+3,r.bottom+3]);
+    }
     const summaryRect=$('#map-summary').getBoundingClientRect();
     occupied.push([0,0,summaryRect.right+8,summaryRect.bottom+4]);
     const moon=$('#moon').getBoundingClientRect();
     if(ui.art&&!close)occupied.push([moon.left-8,moon.top-8,moon.right+8,moon.bottom+8]);
+    // The badge is a separate target. Choose a free side so it never sits
+    // over the next city's star or directly under the sky/map switch.
+    if(!ui.picking){
+      const directions=[[17,-17],[-17,-17],[17,17],[-17,17],[24,0],[-24,0],[0,-24],[0,24],[14,14],[-14,14],[14,-14],[-14,-14]];
+      for(const group of groups){
+        if(group.members.length<2)continue;
+        const {pt}=group;
+        let best=Infinity;
+        for(const [i,[dx,dy]] of directions.entries()){
+          const x=pt.x+dx,y=pt.y+dy;
+          let cost=i*.72+(i>=8?36:0);
+          if(x<15||x>size.x-15||y<(mob?60:84)||y>horizon)cost+=20000;
+          for(const q of groups){
+            if(q===group)continue;
+            const distance=Math.hypot(x-q.pt.x,y-q.pt.y);
+            if(distance<16)cost+=100000;
+            cost+=Math.max(0,28-distance)**2*4;
+          }
+          for(const [l,t,r,b] of occupied){
+            const distance=Math.hypot(Math.max(0,l-x,x-r),Math.max(0,t-y,y-b));
+            cost+=Math.max(0,16-distance)**2*5;
+          }
+          if(cost<best){best=cost;group.badge={x,y,dx,dy}}
+        }
+        const {x,y}=group.badge;
+        occupied.push([x-14,y-14,x+14,y+14]);
+      }
+    }
     for(const {pt} of groups)occupied.push([pt.x-pad,pt.y-pad,pt.x+pad,pt.y+pad]);
     function free(box){
       return box[0]>6&&box[2]<size.x-6&&box[1]>(mob?42:60)&&box[3]<horizon&&
@@ -111,50 +188,52 @@ const StarMap=(()=>{
       const routeNo=pathIds.indexOf(p.id);
       const classes=['starmark',selected?'selected':'',hollow?'wish':'',visited?'repeated':'',isCluster?'cluster':'',routeNo>=0?'route':''].join(' ');
       let markerText='';
-      if(ui.labels&&(selected||labelCount<(mob?7:13)||groups.length<=(mob?8:15)||close)){
-        const width=Math.max(34,Math.min(115,Array.from(label).length*(selected?16:13)+10));
-        const split=isCluster?27:selected||visited?23:16;
+      if(ui.labels&&(selected||labelCount<(starry?(mob?6:13):(mob?7:13))||groups.length<=(mob?8:15)||close)){
+        const width=Math.min(textWidth(label,selected),sequence?Math.max(34,size.x/points.length-10):115);
+        const split=sequence?(mob?21:25):isCluster?32:selected||visited?starry?nameSplit():23:starry&&points.length>18?12:16;
         const left=[pt.x-width-split,pt.y-12,pt.x-split,pt.y+12],right=[pt.x+split,pt.y-12,pt.x+width+split,pt.y+12];
         const below=[pt.x-width/2,pt.y+split,pt.x+width/2,pt.y+split+23];
         const above=[pt.x-width/2,pt.y-split-23,pt.x+width/2,pt.y-split];
-        const order=pt.x<size.x*.5?[left,right,below,above]:[right,left,below,above];
-        const rect=order.find(free);
+        const order=sequence?[below,above,left,right]:pt.x<size.x*.5?[left,right,below,above]:[right,left,below,above];
+        let rect=order.find(free);
+        if(!rect&&selected){
+          for(const shift of starry?[-19,19,-34,34]:[-12,12,-22,22]){
+            const options=[left,right].map(a=>[a[0],a[1]+shift,a[2],a[3]+shift]);
+            rect=options.find(free);if(rect)break;
+          }
+        }
         if(rect){
           labelCount++;occupied.push(rect);
           markerText=`<span class="map-name" style="left:${rect[0]-pt.x+17}px;top:${rect[1]-pt.y+17}px;width:${width}px">${h(label)}</span>`;
         }
       }
-      const badge=isCluster?`<b>${members.length}</b>`:'';
-      const star=L.divIcon({className:classes,html:`<i>${pinSvg}</i>${badge}${markerText}`,iconSize:[34,34],iconAnchor:[17,17]});
-      const description=isCluster?members.map(v=>shortName(v.name)).join('、')+' · 共 '+members.length+' 城':label+(hollow?' · 想去':'');
-      const marker=L.marker(pos(p),{icon:star,title:description,interactive:!ui.picking,keyboard:!ui.picking,
-        alt:description,autoPanOnFocus:false,riseOnHover:true,zIndexOffset:selected?1800:0}).addTo(marks);
+      const star=L.divIcon({className:classes,html:`<i>${pinSvg}</i>${markerText}`,iconSize:[34,34],iconAnchor:[17,17]});
+      const description=label+(hollow?' · 想去':'');
+      const marker=L.marker(pin(p),{icon:star,title:description,interactive:!ui.picking,keyboard:!ui.picking,
+        alt:description,autoPanOnFocus:false,riseOnHover:false,zIndexOffset:selected?1800:0}).addTo(marks);
       const node=marker.getElement();
-      if(node){node.dataset.point=p.id;node.setAttribute('aria-label',description)}
-      marker.on('click',()=>{
-        if(ui.picking)return;
-        if(isCluster){
-          if(map.getZoom()>11||members.every(m=>distance(m,p)<.3)){
-            dialog('选择地点',members.map(item=>menuRow('city',item.name,regionName(item.country,item.province),'pin',item.id)).join(''));
-          }else{
-            map.fitBounds(L.latLngBounds(members.map(pos)),{...padding(),maxZoom:Math.min(13,z+3)});
+      if(node){
+        node.dataset.point=p.id;node.setAttribute('aria-label',description);
+        const variance=starry&&points.length>18?.94+.125*Math.sin(p.lat*37+p.lng*59):1;
+        node.style.setProperty('--shine',sparkleScale(p)*variance);
+        node.style.setProperty('--phase',-(Math.abs(p.lat*19+p.lng*7)%5).toFixed(2)+'s');
+      }
+      marker.on('click',()=>selectPoint(p));
+      if(isCluster&&!ui.picking){
+        const text='展开 '+label+' 附近的 '+members.length+' 座城市';
+        const countIcon=L.divIcon({className:'count-pin',html:`<b>${members.length}</b>`,iconSize:[28,28],iconAnchor:[14-g.badge.dx,14-g.badge.dy]});
+        const badge=L.marker(pos(p),{icon:countIcon,title:text,alt:text,interactive:true,keyboard:true,autoPanOnFocus:false,zIndexOffset:2600}).addTo(marks);
+        badge.getElement().setAttribute('aria-label',text);badge.getElement().dataset.group=p.id;
+        badge.on('click',()=>{
+          const rows=members.map(item=>menuRow('inGroup',item.name,regionName(item.country,item.province),wanted.has(item.id)?'heart':'star',item.id)).join('');
+          const canZoom=z<13&&!members.every(m=>distance(m,p)<.3);
+          dialog(label+'附近 · '+members.length+' 座城市',rows,canZoom?mainButton('zoomGroup','放大这一带','aim'):'','cluster-list');
+          actions.zoomGroup=()=>{
+            dismiss(false);map.fitBounds(L.latLngBounds(members.map(pos)),{...padding(),maxZoom:Math.min(13,z+3)});
             if(map.getZoom()<=z)map.setView(pos(p),Math.min(14,z+2),{animate:false});
-          }
-        }else{
-          if(ui.tab==='trips'&&ui.tripId){
-            const t=findTrip(ui.tripId);
-            const ids=t?.stops.filter(id=>visit(id)?.place===p.id);
-            if(ids?.length){
-              const i=ids.indexOf(ui.tripStop);
-              showStop(ids[(i+1)%ids.length]);return;
-            }
-          }
-          const keep=ui.tab==='map'&&(ui.tag||ui.mapYear||ui.filter==='all');
-          if(keep){
-            ui.pid=p.id;ui.page='city';ui.query='';sheet(false);fullscreen(false);render({scroll:true});
-          }else openCity(p.id);
-        }
-      });
+          };
+        });
+      }
     }
     if(ui.mode==='atlas'&&ui.labels&&(z>5.8||!groups.length)&&ui.tab!=='trips'){
       const bounds=map.getBounds();
@@ -176,6 +255,21 @@ const StarMap=(()=>{
     }
     if(ui.picking&&selected)drawPickMarker();
   }
+  function selectPoint(p){
+    if(ui.picking||!p)return;
+    if(ui.tab==='trips'&&ui.tripId){
+      const t=findTrip(ui.tripId);
+      const ids=t?.stops.filter(id=>visit(id)?.place===p.id);
+      if(ids?.length){showStop(ids[(ids.indexOf(ui.tripStop)+1)%ids.length]);return}
+    }
+    const keep=ui.tab==='map'&&(ui.tag||ui.mapYear||ui.filter==='all');
+    if(keep){
+      ui.pid=p.id;ui.page='city';ui.query='';ui.backTrip=null;
+      ui.focusVisit=visitsAt(p.id).find(v=>(!ui.tag||visitTags(v).includes(ui.tag))&&v.date.startsWith(ui.mapYear))?.id||'';
+      sheet(false);fullscreen(false);render({scroll:true});
+    }else openCity(p.id);
+  }
+  actions.inGroup=id=>{dismiss(false);selectPoint(place(id))};
   function drawPickMarker(){
     if(tapMarker)tapMarker.remove();
     tapMarker=L.marker(pos(selected),{interactive:false,keyboard:false,zIndexOffset:6000,icon:L.divIcon({className:'drop-point',html:icon('pin',33),iconSize:[36,42],iconAnchor:[18,37]})}).addTo(map);
@@ -220,6 +314,7 @@ const StarMap=(()=>{
     });
     map.on('contextmenu',e=>{
       if(ui.picking||modal.open)return;
+      if(isStarry()){toast('要按坐标选点，请切换到地图。');return}
       const {lat,lng}=e.latlng.wrap();
       actions.atPosition('',null,nearestCity(Number(lat.toFixed(5)),Number(lng.toFixed(5)),data.places));
     });
@@ -231,19 +326,27 @@ const StarMap=(()=>{
     ro.observe(sky);paintStars();
   }
   function set(ps,sel='',route=[],doFit=false){
+    const different=active!==sel;
     points=ps;active=sel;pathIds=route;
-    const key=ps.map(p=>p.id).join('|')+route.join('|');
+    const key=ui.mode+(stations()?'sequence':'sky')+ps.map(p=>p.id).join('|')+route.join('|');
     if(ui.mode==='atlas'&&!map.hasLayer(layers))layers.addTo(map);
     if(ui.mode!=='atlas'&&map.hasLayer(layers))map.removeLayer(layers);
     if(doFit||pointsKey!==key)fit();
-    else refresh();
+    else{
+      if(different&&ui.labels&&isStarry()&&ps.length>18&&map.getZoom()===fitLevel&&restingCenter?.equals(map.getCenter()))frameStars();
+      refresh();
+    }
     pointsKey=key;
   }
   function reveal(id,inTrip=false){
     const p=place(id);if(!p)return;
     requestAnimationFrame(()=>{
       map.invalidateSize({animate:false});
-      const pt=map.latLngToContainerPoint(pos(p)),s=map.getSize();
+      const pt=map.latLngToContainerPoint(pin(p)),s=map.getSize();
+      if(isStarry()){
+        if(pt.x<12||pt.x>s.x-12||pt.y<48||pt.y>s.y*.86)fit();
+        return;
+      }
       if(inTrip&&(pt.x<29||pt.x>s.x-29||pt.y<68||pt.y>s.y*.81||map.getZoom()!==fitLevel)){
         fit();return;
       }
@@ -256,6 +359,6 @@ const StarMap=(()=>{
       refresh();
     });
   }
-  return {init,set,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
+  return {init,set,stations,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
     pulse:id=>requestAnimationFrame(()=>{$('[data-point="'+id+'"]')?.classList.add('bloom')})};
 })();

@@ -169,23 +169,7 @@ function summary(vs=data.visits){
   return {places:ps,city:ps.length,country:keys(ps.map(p=>p.country)).length,province:keys(ps.filter(p=>p.country===CN&&PROVINCES.includes(p.province)).map(p=>p.province)).length,
     visit:vs.length,photo:photosFor(vs).length,days:keys(vs.map(v=>v.date).filter(isDay)).length};
 }
-function matchesDate(v,q){
-  const y=v.date.slice(0,4),season=seasonOf(v.date);
-  const aliases=[v.date,dateLabel(v.date),dateLabel(v.date,'number'),dateLabel(v.date).replaceAll(' ','')];
-  if(season)aliases.push(y+'年'+season+'天',y+season+'季',y+'年'+season+'季');
-  return aliases.some(k=>compact(k).includes(q));
-}
-function matchMemory(v,raw){
-  const q=compact(raw);
-  return matchesDate(v,q)||compact([v.spot,v.text,...visitTags(v)].filter(Boolean).join(' ')).includes(q);
-}
-function matchPlace(p,raw,rows=visitsAt(p.id)){
-  const q=compact(raw);
-  if(!q)return true;
-  if(wordForms(p).some(t=>t.includes(q)))return true;
-  if(compact(wished(p.id)?.text).includes(q)||p.echoes.some(e=>compact(e.text).includes(q)))return true;
-  return rows.some(v=>matchMemory(v,q));
-}
+
 const orderVisits=ids=>ids.map(visit).filter(Boolean);
 function suggestTrips(){
   const used=new Set(data.trips.flatMap(t=>t.stops));

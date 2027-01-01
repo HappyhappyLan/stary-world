@@ -21,12 +21,12 @@ async function imagePayload(file,edge=1600,quality=.88){
   }finally{picture?.close?.();if(url)URL.revokeObjectURL(url)}
 }
 let batch=null,profileDraft=null;
-async function readShot(file){
+async function shotMetadata(file){
   let ex={};
   try{
     ex=await exifr.parse(file,{tiff:true,ifd0:true,exif:true,gps:true,reviveValues:false})||{};
   }catch{/* Metadata is optional. The photograph still works without EXIF. */}
-  const raw=ex.DateTimeOriginal||ex.CreateDate||ex.ModifyDate;
+  const raw=ex.DateTimeOriginal||ex.CreateDate;
   const day=raw instanceof Date?dateString(raw):String(raw||'').slice(0,10).replace(/:/g,'-');
   let suggestion=null,location=null;
   if(coordsOK(ex.latitude,ex.longitude)){
@@ -34,8 +34,12 @@ async function readShot(file){
     const nearby=nearestCity(location.lat,location.lng,data.places);
     if(nearby.near)suggestion=nearby.near;
   }
+  return {date:isDay(day)&&validateDate(day)?day:'',p:suggestion,location};
+}
+async function readShot(file){
+  const {date,p,location}=await shotMetadata(file);
   const {id,src}=await imagePayload(file);
-  return {id,src,name:file.name,date:validateDate(day)?day:'',p:suggestion,location};
+  return {id,src,name:file.name,date,p,location};
 }
 function batchPlan(items){
   const groups=[];

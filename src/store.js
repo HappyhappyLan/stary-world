@@ -1,7 +1,7 @@
 'use strict';
-// One database for this version. Never opens the v0.2 "stary-world" store.
+// A separate book and photo store. Other versions are only imported from explicit backups.
 const Vault=(()=>{
-  const name='stary-world-v1-journal';
+  const name='stary-world-v1-1-journal';
   let db=null,rev='',previous=null,writing=false,warning='',blocked=false;
   const assert=(test,message)=>{if(!test)throw new Error(message)};
   const str=s=>typeof s==='string'?s:'';
@@ -116,7 +116,7 @@ const Vault=(()=>{
     }else bundle=fromLegacy(src);
     validate(bundle.d,bundle.imgs);
     for(const id of refs(bundle.d))await decode(bundle.imgs.get(id));
-    return {...bundle,sourceRevision:str(src.revision),time:str(src.exportDate),legacy:!!src.countries};
+    return {...bundle,release:str(src.release),sourceRevision:str(src.revision),time:str(src.exportDate),legacy:!!src.countries};
   }
   // Keep the local profile and local edits. Entries with different content survive side by side.
   function merge(incoming){
@@ -267,7 +267,7 @@ const Vault=(()=>{
   function serialize(){
     const photos={};
     for(const id of refs(data))photos[id]=images.get(id);
-    return JSON.stringify({app:'stary-world',version:3,release:'1.0',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos});
+    return JSON.stringify({app:'stary-world',version:3,release:'1.1',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos});
   }
   return {init,commit,fromLegacy,parse,merge,validate,serialize,decode,get,pref:key=>get(key,'prefs'),setting,blank,
     get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},

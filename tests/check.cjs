@@ -13,7 +13,7 @@ if(fs.existsSync(original))console.log(digest(original)===expected?'旧版足迹
 const backup=JSON.parse(read('备份/原始足迹-55城.json'));
 assert.equal(backup.app,'stary-world');assert.equal(backup.version,3);
 const ctx=vm.createContext({assert,structuredClone,console,backup,crypto:webcrypto});
-for(const file of ['assets/avatar.js','data/china-cities.js','data/cities.js','data/atlas.js','data/legacy.js','src/core.js','src/store.js']){
+for(const file of ['assets/avatar.js','data/china-cities.js','data/cities.js','data/atlas.js','data/legacy.js','src/core.js','src/search.js','src/store.js']){
   new vm.Script(read(file),{filename:file}).runInContext(ctx);
 }
 vm.runInContext(`(()=>{
@@ -53,7 +53,7 @@ vm.runInContext(`(()=>{
 })();`,ctx);
 const page=read('index.html');
 const parts=Array.from(page.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]);
-assert.equal(parts.length,19);
+assert.equal(parts.length,22);
 parts.forEach((s,i)=>new vm.Script(s,{filename:'inline-'+i}));
 const legacy=JSON.parse(parts.find(s=>s.trim().startsWith('const travelData = ')).trim().replace(/^const travelData = /,'').replace(/;$/,''));
 assert.ok(JSON.stringify(legacy)===vm.runInContext('JSON.stringify(travelData)',ctx),'发行版数据与副本不符');

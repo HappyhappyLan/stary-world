@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a182b">
   <meta name="referrer" content="no-referrer">
-  <title>Stary World · 旅行星图</title>
+  <title>Stary World 1.1 · 旅行星图</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet.css">
   <link rel="stylesheet" href="src/style.css">
   <link rel="stylesheet" href="src/components.css">
+  <link rel="stylesheet" href="src/journal.css">
 </head>
 <body>
   <main id="world">
@@ -29,6 +30,7 @@
         <div class="mast-tools" id="mast-tools"></div>
       </header>
       <div id="map-summary"></div>
+      <div id="sky-mode"></div>
       <div id="sky-tools"></div>
       <div id="sky-actions"></div>
       <div id="map-credits"><button type="button" data-act="about">Natural Earth</button></div>
@@ -57,11 +59,14 @@
   <script src="data/cities.js"></script>
   <script src="data/atlas.js"></script>
   <script src="src/core.js"></script>
+  <script src="src/search.js"></script>
   <script src="src/store.js"></script>
   <script src="src/ui.js"></script>
+  <script src="src/sky.js"></script>
   <script src="src/map.js"></script>
   <script src="src/records.js"></script>
   <script src="src/media.js"></script>
+  <script src="src/memory.js"></script>
   <script src="src/trips.js"></script>
   <script src="src/poster.js"></script>
   <script src="src/cards.js"></script>

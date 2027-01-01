@@ -3,10 +3,11 @@ let finder,entry,locationForm;
 function openFinder(mode='search',query='',callback=null,back=null){
   finder={mode,callback,back,query,scope:{},hits:[],saved:[],regions:false};
   const search=mode==='search',choose=mode==='choose',wish=mode==='wish';
-  const title=search?'寻找记忆':choose?'选择城市':wish?'收藏想去的城市':'点亮城市';
+  const title=search?'搜索足迹与旅程':choose?'选择城市':wish?'收藏想去的城市':'点亮城市';
   dialog(title,`<div class="stack">
     ${!choose&&!search?grouped(chip('findMode','去过','add',!wish,'star'),chip('findMode','想去','wish',wish,'heart')):''}
-    <label class="search-field">${icon('find',18)}<input type="search" id="city-query" value="${h(query)}" placeholder="${search?'城市、国家、年份或 #关键词':'输入城市名、中文或英文'}" aria-label="搜索城市或记忆" autocomplete="off"></label>
+    <label class="search-field">${icon('find',18)}<input type="search" id="city-query" value="${h(query)}" placeholder="${search?'试试 2024 杭州、苏州 园林、江南四日':'输入城市名、中文或英文'}" aria-label="搜索城市或记忆" autocomplete="off"></label>
+    ${search?`<div id="quick-searches" class="quick-searches">${['待补记','有照片','重游','想去'].map(q=>chip('suggestQuery',q,q)).join('')}</div>`:''}
     <div id="region-fields" hidden></div>
     <div id="quick-entries" class="three">
       ${btn('findRegion',icon('world',20)+'按地区选','picker-tool')}
@@ -23,18 +24,29 @@ function openFinder(mode='search',query='',callback=null,back=null){
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#city-matches button')?.click()}
   };
   refreshMatches();
-  if(!isMobile()){input.focus();input.select()}
+  if(!isMobile()||search){input.focus({preventScroll:true});if(input.value)input.select()}
 }
 function filteredSaved(){
   const {mode,query:q,scope}=finder;
+  finder.matches=null;
+  if(mode==='search'&&q.trim()){
+    finder.matches=lookupJournal(q,scope);return finder.matches.saved;
+  }
   const list=placesFor(data.visits.slice().sort(recentFirst)).concat(pendingWishes().map(w=>place(w.place)));
-  const saved=list.filter(p=>!(scope.country&&scope.country!==p.country||scope.province&&scope.province!==p.province)&&
-    (mode==='search'?matchPlace(p,q):wordForms(p).some(t=>t.includes(compact(q)))));
+  const saved=list.filter(p=>!(scope.country&&scope.country!==p.country||scope.province&&scope.province!==p.province)&&wordForms(p).some(t=>t.includes(compact(q))));
   if(q){
     const priority=p=>wordForms(p).slice(0,3).includes(compact(q))?0:1;
     saved.sort((a,b)=>priority(a)-priority(b));
   }
   return saved;
+}
+function addResult(body,p,id,isSaved,fast){
+  const row=btn(isSaved?'chooseSaved':'chooseCity',body+icon('next',15),'city-row',id);
+  if(!fast)return row;
+  const todayDone=isSaved&&visitsAt(p.id).some(v=>v.date===today());
+  const label=todayDone?'今天已记':isSaved&&visitsAt(p.id).length?'今天重游':'今天点亮';
+  const quick=btn(isSaved?'todaySaved':'todayCity',icon(todayDone?'check':'star',15)+label,'quick-light'+(todayDone?' done':''),id,`aria-label="${h(label+' · '+shortName(p.name))}"`);
+  return `<div class="result-actions">${row}${quick}</div>`;
 }
 function refreshMatches(){
   const {mode,query,scope,regions}=finder;
@@ -42,30 +54,33 @@ function refreshMatches(){
   $('#quick-entries').hidden=!!q&&!regions;
   const importKey=$('#modal [data-act=importPhotos]');
   if(importKey)importKey.hidden=!!q;
+  if($('#quick-searches'))$('#quick-searches').hidden=!!q||regions;
   const local=filteredSaved();
   finder.saved=q||regions?local:local.slice(0,4);
-  let html='';
+  const trips=finder.matches?.trips||[];
+  let html=trips.length?sectionHead('旅程 · '+trips.length)+trips.map(tripRow).join(''):'';
   if(finder.saved.length){
     html+=sectionHead(q||regions?'我的地点 · '+finder.saved.length:search?'最近到访':'已有地点',!q&&!regions&&search?btn('list','全部足迹','text-button'):'');
     html+=finder.saved.map(p=>{
-      const rows=visitsAt(p.id);
-      const matched=q?rows.find(r=>matchMemory(r,q)):rows[0];
-      const r=matched||rows[0],w=wished(p.id);
-      const echo=q?p.echoes.find(e=>compact(e.text).includes(compact(q))):null;
+      const rows=visitsAt(p.id),matched=finder.matches?.hits.get(p.id);
+      const r=matched?.visit||rows[0],w=wished(p.id);
       const content=[r?.spot,r?.text,...(r?.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
-      const subtitle=search?(echo&&!matched?'回声 · '+echo.text:content||w?.text||regionName(p.country,p.province)):(regionName(p.country,p.province)+' · '+(rows.length?rows.length+' 次到访':'想去'));
-      const label=choose?'选这里':search?'查看':rows.length?(wish?'已去过':'重游'):(wish?'已收藏':'点亮');
-      return btn('chooseSaved',`${thumb(p,r?.photos?.[0])}<span class="flex1"><strong>${h(shortName(p.name))}</strong><small>${h(subtitle)}</small></span><small>${label}</small>${icon('next',14)}`,'city-row',p.id);
+      const caption=matched?.echo?'回声 · '+matched.echo.text:content||w?.text||regionName(p.country,p.province);
+      const subtitle=search?memoryExcerpt(caption,q):(regionName(p.country,p.province)+' · '+(rows.length?rows.length+' 次到访':'想去'));
+      const label=choose?'选这里':search?(r?.date?dateLabel(r.date,'number'):'查看'):wish?(rows.length?'已去过':'已收藏'):'';
+      const body=`${thumb(p,r?.photos?.[0])}<span class="flex1"><strong>${h(shortName(p.name))}</strong><small>${h(subtitle)}</small></span>${label?`<small>${h(label)}</small>`:''}`;
+      return addResult(body,p,p.id,true,mode==='add');
     }).join('');
   }
   const dbResults=(q||regions?lookUp(q,regions?500:25,scope):['大理','厦门','京都','首尔','巴黎','新加坡'].map(k=>lookUp(k,1)[0]).filter(Boolean)).filter(({p})=>!local.some(c=>placeMatch(c,p)));
   finder.hits=dbResults.slice(0,regions?500:15);
   if(finder.hits.length&&(!search||q||regions)){
     html+=sectionHead(!q&&!regions?'下一颗星':'城市库');
-    html+=finder.hits.map(({p},i)=>btn('chooseCity',`<span class="menu-icon">${icon('pin',17)}</span><span class="flex1"><strong>${h(shortName(p.name))}</strong><small>${h([regionName(p.country,p.province),p.en].filter(Boolean).join(' · '))}</small></span>${icon('plus',16)}`,'city-row',i)).join('');
+    html+=finder.hits.map(({p},i)=>addResult(`<span class="menu-icon">${icon('pin',17)}</span><span class="flex1"><strong>${h(shortName(p.name))}</strong><small>${h([regionName(p.country,p.province),p.en].filter(Boolean).join(' · '))}</small></span>`,p,i,false,mode==='add'||search)).join('');
   }
-  if(!html)html=muted('没有匹配的地点。可以换个关键词，或在地图上选点。')+grouped(secondary('mapPick','地图选点','pin'));
+  if(!html)html=muted(search?'没有匹配的记录。可以换一个关键词，或用空格组合年份、城市和记忆。':'没有匹配的地点。可以换个城市名，或在地图上选点。')+grouped(secondary('mapPick','地图选点','pin'));
   $('#city-matches').innerHTML=html;
+  $('.dialog-scroll',modal).scrollTop=0;
 }
 function drawRegions(){
   const f=finder;
@@ -88,7 +103,9 @@ function chooseTarget(p){
   const current=existing||placeFields(p);
   if(finder.mode==='choose')return finder.callback(current);
   if(existing&&finder.mode==='search'){
-    const target=finder.query?visitsAt(existing.id).find(r=>matchMemory(r,finder.query)):null;
+    const match=finder.matches?.hits.get(existing.id);
+    const target=match?.visit;
+    if(match?.echo){openCity(existing.id);$('.echoes')?.scrollIntoView({block:'nearest'});return}
     if(target)return actions.selectVisit(target.id);
     return openCity(existing.id);
   }
@@ -159,12 +176,47 @@ function readDate(){
   if($('#date-exact'))return $('#date-exact').value;
   return $('#date-year').value+($('#date-season')?'-'+$('#date-season').value:'');
 }
+// The star beside a result records today's visit in one tap. The row opens the editable form.
+async function lightToday(p){
+  if(!p)return;
+  const existing=data.places.find(x=>x.id===p.id||placeMatch(p,x));
+  const day=today();
+  const same=existing&&visitsAt(existing.id).find(v=>v.date===day);
+  if(same){
+    actions.selectVisit(same.id);
+    toast('今天已经点亮过这里，直接补一句就好。');
+    return;
+  }
+  const returning=existing&&visitsAt(existing.id).length>0;
+  let pid;
+  const vid=uid('v');
+  await change(d=>{
+    pid=ensurePlace(d,p).id;
+    d.visits.unshift({id:vid,place:pid,date:day,text:'',spot:'',tags:[],photos:[],created:new Date().toISOString()});
+  },shortName(p.name)+(returning?' · 已记录今天的重游':' · 今天已点亮'),new Map(),()=>{setCity(pid);ui.focusVisit=vid;$('#panel').scrollTop=0});
+  StarMap.reveal(pid);StarMap.pulse(pid);
+}
+function suggestPhotoDate(){
+  const host=$('#photo-days');
+  if(!host)return;
+  const days=keys(entry.photos.map(id=>entry.photoDates.get(id))).sort();
+  const candidates=days.filter(d=>d!==readDate());
+  host.hidden=!candidates.length;
+  if(!candidates.length){host.replaceChildren();return}
+  const options=candidates.length===1&&days.length===1?
+    btn('adoptDay','使用 '+dateLabel(candidates[0],'number'),'text-button',candidates[0]):
+    `<select aria-label="选用照片日期" id="photo-day-list">${option('','按拍摄日选择','')}${candidates.map(d=>option(d,dateLabel(d,'number'),null)).join('')}</select>`;
+  host.innerHTML=`<span>${icon('calendar',16)} 照片拍摄于${days.length===1?'另一天':'多个日期'}</span>${options}${ib('keepDay','close','保留当前日期')}`;
+  if($('#photo-day-list'))$('#photo-day-list').onchange=e=>{if(e.target.value)actions.adoptDay(e.target.value)};
+}
 function openEntry(p,kind='visit',id='',back=null,carry=null){
   const isWish=kind==='wish',item=id?(isWish?wished(p.id):visit(id)):null;
   const date=item?item.date:today(),num=p.id?visitsAt(p.id).length:0;
-  const f={p,kind,item,back,date,dateType:dateType(date),photos:[...(item?.photos||[])],pending:new Map(),tags:[...(item?.tags||[])],working:false};
+  const f={p,kind,item,back,date,dateType:dateType(date),photos:[...(item?.photos||[])],pending:new Map(),photoDates:new Map(),tags:[...(item?.tags||[])],working:false};
   if(carry)Object.assign(f,carry);
   entry=f;
+  const draft=item&&!isWish?noteDrafts.get(item.id):'';
+  const memory=carry?.text??[item?.text,draft?.trim()].filter(Boolean).join(String.fromCharCode(10));
   const title=isWish?(item?'编辑心愿':'收进想去清单'):item?'编辑到访':num?'又到'+shortName(p.name):'点亮'+shortName(p.name);
   const sub=isWish?'留给未来的自己':item?'修改这一次的记忆':num?'第 '+(num+1)+' 次到访，城市总数不变':p.id&&wished(p.id)?'实现一个旅行心愿':'首次点亮';
   const action=isWish?(item?'保存修改':'收藏心愿'):item?'保存修改':num?'记录重游':'确认点亮';
@@ -175,18 +227,25 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
       ${!item?btn('changeCity','更换','text-button'):''}
     </div>
     ${previous?`<div class="spread last-visit"><small>上次记录　${h(dateLabel(previous.date,'number'))}</small>${btn('editPrevious','补记上次'+icon('next',13),'text-button',previous.id)}</div>`:''}
-    ${isWish?'':'<div id="date-picker"></div>'}
-    ${isWish?'':field('这次去了哪里',`<input id="visit-spot" value="${h(carry?.spot||item?.spot||'')}" maxlength="120" placeholder="景点、街道，或一家喜欢的小店">`,'选填')}
-    ${field(isWish?'为什么想去？':'一句记忆',`<textarea id="memory" placeholder="${isWish?'留下一件到这里想做的事':'当时的心情，或几个 #关键词'}" rows="3">${h(carry?.text??item?.text??'')}</textarea>`,'选填')}
-    ${isWish?'':`<div id="quick-tags"></div>
-    <div id="edit-photos" class="preview-grid"></div>
-    <label class="upload-btn">${icon('photo')} <span id="photo-progress">添加照片，可多选</span><input type="file" id="photo-input" accept="image/*" multiple hidden></label>`}
+    ${isWish?'':`<div id="date-picker"></div><div id="photo-days" class="photo-days" hidden></div>`}
+    ${field(isWish?'为什么想去？':'一句记忆',`<textarea id="memory" placeholder="${isWish?'留下一件到这里想做的事':'当时的心情，或几个 #关键词'}" rows="${item?3:2}">${h(memory)}</textarea>`,'选填')}
+    ${isWish?'':`<div id="edit-photos" class="preview-grid"></div>
+    <div class="entry-extras">
+      <button type="button" data-act="pickPhotos" class="upload-btn">${icon('photo')} <span id="photo-progress">添加照片</span></button>
+      <input type="file" id="photo-input" accept="image/*" multiple hidden>
+      ${btn('expandEntry',icon('book',17)+'地点与标签'+icon('down',14),'text-button','','aria-expanded="'+!!(item||carry?.spot||carry?.tags?.length)+'" aria-controls="extra-entry"')}
+    </div>
+    <div class="stack" id="extra-entry" ${item||carry?.spot||carry?.tags?.length?'':'hidden'}>
+      ${field('这次去了哪里',`<input id="visit-spot" value="${h(carry?.spot||item?.spot||'')}" maxlength="120" placeholder="景点、街道，或一家喜欢的小店">`,'选填')}
+      <div id="quick-tags"></div>
+    </div>`}
   </div>`,(item?btn('removeEntry',isWish?'删除心愿':'删除本次到访','text-button danger'):secondary('close','取消'))+mainButton('saveEntry',action,isWish?'heart':'stars'),'entry-form',back);
   hasDraft=()=>f.working||$('#memory').value!==(item?.text||'')||(!isWish&&(
     $('#visit-spot').value!==(item?.spot||'')||readDate()!==date||f.dateType!==dateType(date)||
     JSON.stringify(f.photos)!==JSON.stringify(item?.photos||[])||JSON.stringify(f.tags)!==JSON.stringify(item?.tags||[])));
   if(!isWish){
-    entryDateUI();drawPhotos();drawTags();
+    entryDateUI();drawPhotos();drawTags();suggestPhotoDate();
+    $('#date-picker').addEventListener('change',suggestPhotoDate);
     $('#photo-input').onchange=guard(async e=>{
       const files=Array.from(e.target.files);e.target.value='';
       if(!files.length)return;
@@ -196,25 +255,27 @@ function openEntry(p,kind='visit',id='',back=null,carry=null){
         if(f!==entry||!$('#photo-progress'))break;
         $('#photo-progress').textContent='正在处理 '+(i+1)+' / '+files.length;
         try{
-          const img=await imagePayload(file);
+          const img=await readShot(file);
+          if(img.date)f.photoDates.set(img.id,img.date);
           f.pending.set(img.id,img.src);f.photos.push(img.id);
         }catch{errors++}
       }
       f.working=false;
       if(f!==entry||!$('#photo-progress'))return;
-      setEntryBusy(false);drawPhotos();
+      setEntryBusy(false);drawPhotos();suggestPhotoDate();
+      if(!$('#photo-days').hidden)$('#photo-days').scrollIntoView({block:'nearest'});
       if(errors)toast(errors+' 张图片无法读取，其他图片已保留。请尝试 JPG 或 PNG。');
     });
   }
 }
 function setEntryBusy(b){
-  for(const s of ['#photo-input','[data-act=saveEntry]','[data-act=changeCity]']){const n=$(s,modal);if(n)n.disabled=b}
+  for(const s of ['#photo-input','[data-act=pickPhotos]','[data-act=saveEntry]','[data-act=changeCity]']){const n=$(s,modal);if(n)n.disabled=b}
 }
 function drawPhotos(){
   $('#edit-photos').innerHTML=entry.photos.map((id,i)=>`<figure><img src="${entry.pending.get(id)||photoSrc(id)}" alt="第 ${i+1} 张照片">
     ${btn('removePhoto',icon('close',16),'remove',id,'aria-label="移除照片"')}
     ${i?btn('firstPhoto',icon('star',16),'move-photo',id,'title="移到第一张" aria-label="移到第一张"'):''}</figure>`).join('');
-  $('#photo-progress').textContent=entry.photos.length?'再添加照片 · 已选 '+entry.photos.length+' 张':'添加照片，可多选';
+  $('#photo-progress').textContent=entry.photos.length?'再添加 · '+entry.photos.length+' 张':'添加照片';
 }
 function drawTags(){
   const picks=keys([...entry.tags,'美食','山海','人文','独行','和朋友','出差']);
@@ -225,6 +286,7 @@ async function saveEntry(){
   const isWish=a.kind==='wish',date=isWish?a.date:readDate();
   if(!isWish&&((!date&&a.dateType!=='unknown')||!validateDate(date)))throw new Error('请选择有效时间，也可以选择待补');
   const text=$('#memory').value.trim(),spot=$('#visit-spot')?.value.trim()||'';let pid;
+  const vid=isWish?'':a.item?.id||uid('v');
   const retainStop=ui.tab==='trips'&&ui.tripStop&&ui.tripStop===a.item?.id;
   const msg=a.item?'修改已保存':isWish?'已加入想去清单':visitsAt(a.p.id).length?'重游已记录，城市数不变':shortName(a.p.name)+' 已点亮';
   await change(d=>{
@@ -234,12 +296,20 @@ async function saveEntry(){
       if(w)w.text=text;
       else d.wishes.unshift({id:uid('w'),place:pid,text,date});
     }else{
-      const v={id:a.item?.id||uid('v'),place:pid,date,text,spot,photos:a.photos.slice(),tags:a.tags.filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
+      const v={id:vid,place:pid,date,text,spot,photos:a.photos.slice(),tags:a.tags.filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
       if(a.item)d.visits[d.visits.findIndex(r=>r.id===v.id)]=v;
       else d.visits.unshift(v);
       cleanJournal(d);
     }
-  },msg,a.pending,()=>{if(!retainStop||!findTrip(ui.tripId)?.stops.includes(ui.tripStop))setCity(pid);$('#panel').scrollTop=0});
+  },msg,a.pending,()=>{
+    if(a.item&&!isWish)noteDrafts.delete(a.item.id);
+    if(!retainStop||!findTrip(ui.tripId)?.stops.includes(ui.tripStop)){
+      const context=ui.backTrip;
+      setCity(pid);ui.focusVisit=vid;
+      if(a.item)ui.backTrip=context;
+    }
+    $('#panel').scrollTop=0;
+  });
   StarMap.reveal(pid,ui.tab==='trips');StarMap.pulse(pid);
 }
 async function removeEntry(){
@@ -263,6 +333,7 @@ function locate(){
 }
 Object.assign(actions,{
   search:()=>openFinder(),add:()=>openFinder('add'),wish:()=>openFinder('wish'),locate,
+  suggestQuery:q=>{finder.query=q;$('#city-query').value=q;refreshMatches()},
   findMode:id=>openFinder(id,finder.query),
   findRegion:()=>{
     const f=finder;f.regions=!f.regions;
@@ -303,7 +374,7 @@ Object.assign(actions,{
   },
   changeCity:()=>{
     const f=entry;
-    const keep={text:$('#memory').value,spot:$('#visit-spot')?.value||'',date:f.kind==='wish'?f.date:readDate(),dateType:f.dateType,photos:f.photos,tags:f.tags,pending:f.pending};
+    const keep={text:$('#memory').value,spot:$('#visit-spot')?.value||'',date:f.kind==='wish'?f.date:readDate(),dateType:f.dateType,photos:f.photos,tags:f.tags,pending:f.pending,photoDates:f.photoDates};
     const prior=finder;
     const choose=p=>{
       if(p!==f.p&&f.kind==='wish'&&p.id&&(wished(p.id)||visitsAt(p.id).length))return toast('这里已有足迹或心愿，请选择其他城市。');
@@ -319,10 +390,16 @@ Object.assign(actions,{
   editVisit:id=>openEntry(place(visit(id).place),'visit',id),
   revisit:id=>openEntry(place(id)),
   editWish:id=>openEntry(place(id),'wish',wished(id).id),
-  dateType:id=>{const val=readDate();entry.date=validateDate(val)&&val?val:entry.date;entry.dateType=id;entryDateUI()},
-  dateToday:()=>{entry.date=today();entryDateUI()},
+  pickPhotos:()=>$('#photo-input').click(),
+  expandEntry:(id,b)=>{const extra=$('#extra-entry');extra.hidden=!extra.hidden;b.setAttribute('aria-expanded',String(!extra.hidden));if(!extra.hidden)extra.scrollIntoView({block:'nearest'})},
+  todayCity:id=>lightToday(finder.hits[Number(id)]?.p),
+  todaySaved:id=>lightToday(place(id)),
+  adoptDay:day=>{if(isDay(day)&&validateDate(day)){entry.date=day;entry.dateType='day';entryDateUI();suggestPhotoDate()}},
+  keepDay:()=>{$('#photo-days').hidden=true},
+  dateType:id=>{const val=readDate();entry.date=validateDate(val)&&val?val:entry.date;entry.dateType=id;entryDateUI();suggestPhotoDate()},
+  dateToday:()=>{entry.date=today();entryDateUI();suggestPhotoDate()},
   entryTag:t=>{entry.tags=entry.tags.includes(t)?entry.tags.filter(v=>v!==t):[...entry.tags,t];drawTags()},
-  removePhoto:id=>{entry.photos=entry.photos.filter(x=>x!==id);entry.pending.delete(id);drawPhotos()},
+  removePhoto:id=>{entry.photos=entry.photos.filter(x=>x!==id);entry.pending.delete(id);entry.photoDates.delete(id);drawPhotos();suggestPhotoDate()},
   firstPhoto:id=>{entry.photos=[id,...entry.photos.filter(x=>x!==id)];drawPhotos()},
   saveEntry,removeEntry,
   echo:id=>{
