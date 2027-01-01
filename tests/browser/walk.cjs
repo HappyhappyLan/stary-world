@@ -1,0 +1,41 @@
+module.exports=async({page,shot,doAct,assert,base,folder,path,fs})=>{
+ const p=await page(390,844);
+ const act=(a,id=null,scope='')=>doAct(p,a,id,scope);
+ const value=s=>p.evaluate(s);
+ const query=async q=>{await p.fill('#city-query',q);await p.waitForTimeout(80)};
+ try{
+ await act('search');await query('园林');await act('chooseSaved');
+ assert.equal(await p.locator('.name-line h1').textContent(),'苏州');
+ await act('revisit');await act('dateType','season');await p.fill('#date-year','2026');await p.fill('#memory','又来园林了 #惬意');
+ await shot(p,'revisit');await act('saveEntry');
+ assert.equal(await value('data.visits.length'),56);assert.equal(await value('summary().city'),55);
+ await p.reload();await p.locator('#splash').waitFor({state:'hidden'});
+ assert.equal(await value('data.visits[0].date'),'2026-S2');
+ await act('search');await query('惬意');await act('chooseSaved');
+ await act('echo');await p.fill('#echo-note','真好');await act('saveEcho');
+ await act('add',null,'#dock');await query('首尔');await shot(p,'searchSeoul');await act('chooseCity');await act('dateType','unknown');await act('saveEntry');
+ assert.equal(await value('summary().city'),56);assert.equal(await value('data.places[0].country'),'韩国');
+ await act('add',null,'#dock');await act('findMode','wish');await query('京都');await act('chooseCity');
+ await p.fill('#memory','春天去赏樱');await act('saveEntry');assert.equal(await value('pendingWishes().length'),1);await shot(p,'wish');
+ await act('revisit');await act('dateType','year');await p.fill('#date-year','2026');await act('saveEntry');assert.equal(await value('pendingWishes().length'),0);
+ await act('undo');assert.equal(await value('pendingWishes().length'),1);
+ await act('nav','trips');await act('trip');await act('tripEdit');
+ const before=await value('tripEdit.stops.join()');const id=await value('tripEdit.stops[2]');await act('stopDown',id);
+ assert.notEqual(before,await value('tripEdit.stops.join()'));
+ await act('saveTrip');assert.equal(await value('data.trips.length'),1);await shot(p,'tripSaved');
+ await act('nav','profile');await act('files');await shot(p,'files');
+ const wait=p.waitForEvent('download');await act('exportJSON');const download=await wait;
+ const j=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+ console.log('exported',j.journal.visits.length,j.journal.places.length,Object.keys(j.images).length);
+ const q=await page(1366,768);const qa=(a,id=null,scope='')=>doAct(q,a,id,scope);
+ await qa('files');await q.locator('#backup-file').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(j))});
+ await q.waitForSelector('.import-grid');await shot(q,'import');await qa('replaceData');await q.locator('dialog.ask button[value=yes]').click();
+ await q.waitForFunction(()=>data.visits.length===57);await q.reload();await q.locator('#splash').waitFor({state:'hidden'});
+ assert.equal(await q.evaluate('data.trips.length'),1);
+ assert.equal(await q.evaluate('summary().photo'),2);
+ assert.equal(await q.evaluate('data.visits.length'),57);
+ const okay=await q.evaluate(async()=>{for(const id of photosFor(data.visits)){const img=await Vault.decode(images.get(id));if(!img.naturalWidth)return false}return true});assert.ok(okay);
+ console.log('revisit, wish, trip, export, clean import and refresh all passed');
+ await q.context().close();
+ }catch(e){await shot(p,'failure');throw e}finally{await p.context().close()}
+};
