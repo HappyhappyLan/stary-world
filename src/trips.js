@@ -63,7 +63,7 @@ function renderTrips(){
     ${btn('storyStop',`<span class="flex1"><strong>${h(shortName(p.name))}</strong><small>${h(dateLabel(v.date,'number'))}</small></span>${v.photos.length?thumb(p,v.photos[0]):''}${icon('next',15)}`,'city-row',v.id)}</div>`;
   }).join('');
   return head+`<div class="trip-head"><h2>${h(t.name)}</h2><p class="kicker">${h(meta)}</p>${t.cover?imageById(t.cover):''}${textBody(t.text)}</div>`+
-    (t.draft?`<div class="notice">${t.byDistance?'同一天的两站按与前后站的距离建议排序。请按实际行程调整，确认后才会连线。':'根据相邻日期整理的草稿。请确认站点与先后顺序，尤其是同一天的记录。'}</div>`+mainButton('tripEdit','整理站点与顺序','route',t.id):mainButton('tripCard','生成旅行星座卡','card',t.id))+
+    (t.draft?`<div class="notice">${t.byDistance?'同一天的两站按与前后站的距离建议排序。请按实际行程调整，确认后才会连线。':'根据相邻日期整理的草稿。请确认站点与先后顺序，尤其是同一天的记录。'}</div>`+mainButton('tripEdit','整理站点与顺序','route',t.id):`<div class="story-choices">${mainButton('tripPlayback','回放旅程','play',t.id)}${secondary('tripCard','旅行星座卡','card',t.id)}</div>`)+
     `<section class="block-section">${sectionHead('沿途记忆',btn('storyStop','逐站回看'+icon('next',14),'more-link',vs[0].id))}${stops}</section>
      <div class="spread">${btn(t.draft?'ignoreDraft':'deleteTrip',t.draft?'忽略此草稿':'解散旅程','text-button danger',t.id)}${btn('tripEdit',icon('edit',15)+'编辑旅程','text-button',t.id)}</div>`;
 }
@@ -128,7 +128,7 @@ function renderYear(){
   return pageHeading(y+' 年的旅行',ib('yearCard','share','生成年度卡片',y),'我的年度星图')+
     `<div class="year-switch">${years.map(v=>chip('year',v,v,y===v)).join('')}</div>
       <div class="profile-stats">${[[f.newCity,'初遇城市'],[f.revisits,'重游次数'],[f.country,'个国家']].map(([n,k])=>`<span><b>${n}</b><small>${k}</small></span>`).join('')}</div>
-      ${mainButton('yearCard','生成年度足迹卡','card',y)}
+      <div class="story-choices">${mainButton('yearCard','年度足迹卡','card',y)}${f.rows.some(v=>isDay(v.date))?secondary('dayYear','按日翻阅','film',y):''}</div>
       ${high.length?`<section class="block-section">${sectionHead('出发的月份')}<div class="months">${f.months.map((n,i)=>`<div><b>${n||''}</b><i style="height:${Math.max(2,n/months*63)}px" class="${n===months?'peak':''}"></i><small>${i+1}</small></div>`).join('')}</div>${muted(high.join('、')+' 月最常出发，单月记录了 '+months+' 次到访。仅统计月份明确的记录。')}</section>`:''}
       ${f.pair.length?`<section class="block-section">${sectionHead('相距最远的两站')}<p>${h(f.pair.map(p=>shortName(p.name)).join(' 与 '))}</p><small>两地直线距离约 ${f.km.toLocaleString()} 公里</small></section>`:''}
       ${f.tags.length?`<section class="block-section">${sectionHead('这一年的关键词')}${tagButtons(f.tags.slice(0,12).map(([t])=>t))}</section>`:''}

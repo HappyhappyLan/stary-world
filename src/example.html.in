@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0d1f33">
+<title>江南一日 · Stary World v1.3 体验手账</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/folio.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:36px 16px;display:grid;place-items:center;min-height:100dvh;position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 49% at 36% 89%,#47788883,#1f465529 69%,transparent),linear-gradient(145deg,#081223 2%,#122a46 54%,#1f3d4e);color:#fff2d2;font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{width:min(780px,100%);min-width:0}
+#practice{overflow:hidden;box-shadow:0 28px 90px #0107105c,0 0 0 1px #fff2;position:relative;border-radius:22px}
+#dust-sky{pointer-events:none;position:absolute;inset:0;z-index:-1;overflow:hidden}
+#dust-sky i{position:absolute;border-radius:50%;background:#ffe2ac;opacity:.66;box-shadow:0 0 9px #ffdeaa}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{margin-bottom:14px}header b{font:400 22px/1.6 Georgia,"Songti SC","SimSun",serif;letter-spacing:.16em}
+header span{display:inline-flex;align-items:center;gap:7px;font:14px Georgia,serif;letter-spacing:.045em;color:#ffeac8}
+#save-demo{display:inline-flex;align-items:center;gap:7px;font:inherit;white-space:nowrap;cursor:pointer;background:#ffffff08;border:1px solid #fff3;color:#ffedc9;border-radius:23px;min-height:38px;padding:7px 14px}
+#save-demo:hover{background:#ffffff16}
+#save-demo:focus-visible{outline:2px solid #ffeecc;outline-offset:3px}
+footer{color:#cfdae1;font-size:12px;margin-top:17px;line-height:1.7}
+@media(max-width:550px){body{padding:20px 10px}header b{font-size:19px}footer{margin-top:12px;font-size:11px;flex-wrap:wrap}#practice{border-radius:17px}}
+@media(prefers-reduced-motion:no-preference){#dust-sky i{animation:lit 5s ease-in-out infinite alternate}@keyframes lit{from{opacity:.19}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div id="dust-sky" aria-hidden="true"></div>
+<main>
+<header><b>江南一日</b><span>✦　Stary World　/　1.3</span></header>
+<div id="practice" aria-label="江南一日体验手账"></div>
+<footer><span id="download-info" role="status">仅供体验，刷新后复原。长图包含当前示例和已记下的文字。</span>
+<button type="button" id="save-demo"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M5 16v4h14v-4M12 3v12m-5-5 5 5 5-5"/></svg>保存示例长图</button></footer>
+</main>
+<script src="src/folio-art.js"></script>
+<script src="src/folio.js"></script>
+<script src="src/leaf.js"></script>
+<script>
+'use strict';
+const backdrop=document.getElementById('dust-sky');
+let seed=73;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+for(let n=0;n<128;n++){
+  const dot=document.createElement('i'),s=rnd()**4*2.8+.68;
+  dot.style.cssText='width:'+s+'px;height:'+s+'px;left:'+rnd()*100+'%;top:'+rnd()*100+'%;animation-delay:-'+rnd()*10+'s';
+  backdrop.appendChild(dot);
+}
+const album=DayFolio.example(document.getElementById('practice'),{},()=>{},document);
+const save=document.getElementById('save-demo'),info=document.getElementById('download-info');
+save.addEventListener('click',async()=>{
+  if(document.querySelector('.sf-note-edit')){info.textContent='请先记下或取消你正在改写的句子。';return}
+  album.pause();save.disabled=true;
+  try{
+    const model=DayPage.layout(album.pages,{title:'江南一日',date:'2024.06.25',time:true,words:true});
+    const c=await DayPage.draw(model);
+    const blob=await new Promise(done=>c.toBlob(done,'image/png'));
+    if(!blob)throw Error();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='Stary-World-江南一日-示例.png';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    info.textContent='示例长图已生成，含 '+model.items.length+' 个片段和已记下的文字。刷新后复原。';
+  }catch{info.textContent='长图未生成，请重新尝试。'}
+  finally{save.disabled=false}
+});
+</script>
+</body>
+</html>

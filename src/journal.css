@@ -12,9 +12,7 @@ body[data-mode=stars] #map-credits{display:none}
 #sky.starry:not(.flat){background:radial-gradient(ellipse 99% 36% at 25% 87%,#eecca641,transparent 74%),var(--ocean)}
 #sky.starry:not(.depth) #map{mask-image:linear-gradient(transparent 0,#0004 calc(var(--head)*.6),black calc(var(--head) + 23px),black 84%,transparent)}
 #sky.starry #stars{opacity:1}
-#sky:not(.flat) #moon{transition:opacity .35s}
 [data-theme=dawn] #sky.starry #stars{opacity:.53}
-#sky.starry #moon:after{box-shadow:10px 5px 6px #f5f8ef4f}
 #sky.starry .starmark:not(.selected) svg{width:calc(18px * var(--shine));height:calc(18px * var(--shine))}
 #sky.starry .starmark:not(.selected):not(.bloom) i:before{
   opacity:.76;animation:softLight 5.8s ease-in-out var(--phase) infinite alternate
@@ -23,7 +21,6 @@ body[data-mode=stars] #map-credits{display:none}
 #sky.starry .starmark.selected .map-name{font-size:16px}
 #sky.starry.crowded .starmark:not(.selected) svg{filter:drop-shadow(0 0 4px #ffda908f)}
 #sky.starry.crowded .starmark:not(.selected) i:before{height:37px;width:37px}
-#sky.starry.stations #moon{left:70%;top:24%}
 #sky.starry.stations .starmark:not(.selected) svg{width:21px;height:21px}
 #sky.starry.stations .starmark.selected svg{color:var(--gold)}
 #sky.starry.stations .map-name{font-size:15px;letter-spacing:.065em}
@@ -142,7 +139,6 @@ body[data-mode=stars] #map-credits{display:none}
   #sky-mode{top:var(--head);right:14px;padding:2px}
   #sky-mode button{font-size:12px;min-height:27px;gap:3px;padding:0 9px}
   #sky-mode svg{width:13px;height:13px}
-  #sky.starry.stations #moon{left:67%;top:30%;height:22px}
   #sky.starry.stations .starmark:not(.selected) svg{width:17px;height:17px}
   #sky.starry.stations .map-name{font-size:13px}
   #sky.starry.stations .selected .map-name{font-size:14px}

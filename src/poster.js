@@ -44,7 +44,7 @@ async function drawPoster(model){
     ctx.quadraticCurveTo(.1,.12,0,1);ctx.quadraticCurveTo(-.1,.12,-1,0);
     ctx.quadraticCurveTo(-.1,-.12,0,-1);ctx.fill();ctx.restore();
   }
-  function nightSky(x,y,w,height,withMoon){
+  function nightSky(x,y,w,height){
     ctx.save();ctx.beginPath();ctx.rect(x,y,w,height);ctx.clip();
     const grad=ctx.createLinearGradient(0,y,0,y+height);
     ['#09162b','#102a43','#20445d','#72909d','#1a3c52'].forEach((s,i)=>grad.addColorStop([0,.37,.69,.87,1][i],s));
@@ -54,13 +54,6 @@ async function drawPoster(model){
     for(let i=0;i<450;i++){
       const ax=x+rand()*w,ay=y+rand()*height;
       circle(ax,ay,.42+Math.pow(rand(),3)*1.65,'rgba(255,249,226,'+(.17+rand()*.62)+')');
-    }
-    if(withMoon){
-      const mx=x+w*.165,my=y+height*(height>1000?.318:.26);
-      radial(mx,my,145,'#f2d8a458');circle(mx,my,35,'#ffebbd');circle(mx,my,50,'#fbe2a92f',1.5);
-      const glow=ctx.createLinearGradient(mx-98,0,mx+98,0);
-      glow.addColorStop(0,'transparent');glow.addColorStop(.48,'#8092a3dc');glow.addColorStop(1,'transparent');
-      rect(mx-98,my+20,196,5,glow);
     }
     ctx.restore();
   }
@@ -153,7 +146,7 @@ async function drawPoster(model){
     ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,x,y,w,ht);
   }
   if(night){
-    nightSky(0,0,W,H,true);
+    nightSky(0,0,W,H);
     brand(white,gold);
     rule(75,159,930,'#c7d3dc48');
     write(title,540,252,76,white,'center',serif,600);
@@ -182,7 +175,7 @@ async function drawPoster(model){
     const photosToShow=photos.slice(0,6);
     const count=photosToShow.length;
     if(!count){
-      nightSky(75,y,w,ht,true);
+      nightSky(75,y,w,ht);
       constellation(115,y+15,w-80,ht*.80);
       ctx.drawImage(shore,75,y+ht*.7,w,ht*.3);
     }else{

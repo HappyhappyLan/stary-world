@@ -5,7 +5,7 @@ function pageHeading(title,action='',kicker=''){
 }
 function cityRow(p,v=null,caption='',act='city',id=p.id){
   const pic=v?.photos?.[0]||visitsAt(p.id).flatMap(r=>r.photos)[0];
-  const text=caption||[v?.spot,v?.text].filter(Boolean).join(' · ')||regionName(p.country,p.province);
+  const text=caption||[v?.spot,v?.text,momentCaption(bestMoment(v))].filter(Boolean).join(' · ')||regionName(p.country,p.province);
   return btn(act,`${thumb(p,pic)}<span class="flex1"><strong>${h(shortName(p.name))}</strong><small>${h(text)}</small></span>${v?`<time>${h(dateLabel(v.date,'number'))}</time>`:''}${icon('next',15)}`,'city-row',id);
 }
 function tripRow(t){
@@ -73,14 +73,17 @@ function renderProfile(){
   </div>
   ${btn('provinces',`<span>中国省级行政区</span><span>${s.province} / ${PROVINCES.length} ${icon('next',14)}</span>`,'spread grow')}
   <div class="meter"><span style="width:${s.province/PROVINCES.length*100}%"></span></div>
+  ${inboxOf(data).length?menuRow('photoInbox','待整理照片',inboxOf(data).length+' 张 · 选择城市后再写入手账','tray'):''}
+  ${menuRow('dayLibrary','这一天','按日翻阅 · '+momentCount(data.visits)+' 个瞬间','film')}
   ${menuRow('calendar','记忆日历','那年今日 · 沿着月日翻开过去','clock')}
   ${menuRow('lens','人生阶段',chapters().length?'回看 '+chapters().length+' 段时光':'按自己的时间划分旅程','book','stage')}
   ${menuRow('lens','旅行伙伴','独行和结伴旅行的专属星图','people','companion')}
   ${menuRow('cards','卡片工坊','足迹、单城、旅程、年度、阶段和同行卡片','card')} 
-  ${menuRow('importPhotos','照片批量点亮','从拍摄日期和位置整理足迹','photo')}
+  ${menuRow('importPhotos','照片批量点亮','按拍摄日期和地点归档，也能暂存','photo')}
+  ${menuRow('previewDay','体验新版 · 江南一日','一张未定位照片的整理与回放示例','stars')}
   ${menuRow('files','数据与备份',Vault.warning?'临时保存模式':'本地保存 · 导入、导出与同步文件','sync')}
   ${menuRow('layers','地图外观','星空手账、夜色与晨光','layers')}
-  ${menuRow('about','关于 Stary World','版本 1.2 · 地图与使用说明','stars')}`;
+  ${menuRow('about','关于 Stary World','版本 1.3 · 地图与使用说明','stars')}`;
 }
 function topChrome(){
   const top=$('#top-nav'),bottom=$('#dock');
@@ -107,7 +110,7 @@ function render({fit=false,scroll=false}={}){
   document.body.dataset.tab=ui.tab;
   document.body.classList.toggle('time-view',ui.tab==='year');
   document.body.classList.toggle('reading-stop',!!(ui.tab==='trips'&&ui.tripId&&ui.tripStop));
-  document.title=data.profile.name+' · Stary World 1.2';
+  document.title=data.profile.name+' · Stary World 1.3';
   topChrome();
   if(ui.tab==='trips'&&ui.tripId&&!findTrip(ui.tripId))ui.tripId='';
   const panel=$('#panel'),last=panel.scrollTop;
@@ -154,11 +157,11 @@ function preferences(){
 }
 function layerPanel(){
   dialog('地图外观',`<div class="stack">
-    ${sectionHead('主题')}<div class="three">${[['paper','星空手账'],['night','夜色'],['dawn','晨光']].map(([id,l])=>btn('theme',`<i class="theme-dot ${id}"></i>${l}`,'theme-choice '+(ui.theme===id?'chosen':''),id)).join('')}</div>
+    ${sectionHead('主题')}<div class="three">${[['paper','星空手账'],['night','夜色'],['dawn','晨光']].map(([id,l])=>btn('theme',`<i class="theme-dot ${id}">${icon('stars',19)}</i>${l}`,'theme-choice '+(ui.theme===id?'chosen':''),id)).join('')}</div>
     <div class="small-divider"></div>
     ${grouped(chip('mapMode','地理底图','atlas',ui.mode==='atlas','map'),chip('mapMode','旅行星图','stars',ui.mode==='stars','stars'))}
     ${switchLabel('motion','星光闪烁',ui.motion,reduceMotion()?'系统已设置减少动态效果，当前静止显示':'也控制随机降落与手账切换动画')}
-    ${switchLabel('show-art','城市风景',ui.art,'星空、月亮和夜景插画')}
+    ${switchLabel('show-art','城市风景',ui.art,'星空与城市夜景插画')}
     ${Scenery.panel()}
     ${switchLabel('show-labels','城市名称',ui.labels,'密集区域会自动避让')}
     ${muted('星图会稍微分开靠近的城市。地图按实际坐标显示，点地名读手账，点数字查看附近城市。空心星表示想去。')}
@@ -166,7 +169,7 @@ function layerPanel(){
   for(const [key,field] of [['art','#show-art'],['labels','#show-labels'],['motion','#motion']])$(field).onchange=e=>{ui[key]=e.target.checked;applyLook()};
 }
 function applyLook(){
-  document.documentElement.dataset.theme=ui.theme;StarMap.recolor();render({fit:true});
+  document.documentElement.dataset.theme=ui.theme;StarMap.recolor();StarMap.redrawSky();render({fit:true});
   Vault.setting('appearance',preferences()).catch(()=>{});
   Vault.setting('starlight',{motion:ui.motion,scene:ui.scene}).catch(()=>{});
 }
@@ -206,8 +209,9 @@ Object.assign(actions,{
     dialog('旅行相册',ids.length?`<div class="gallery">${ids.map((id,i)=>btn('albumOpen',imageById(id,'照片 '+(i+1)),'',String(i))).join('')}</div>`:emptyState('还没有照片','随一条足迹放进一张照片，或从相册批量点亮。','importPhotos','选择照片'));
   },
   albumOpen:i=>showPhoto(photosFor([...data.visits].sort(recentFirst)),+i),
-  about:()=>dialog('Stary World · 1.2',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
+  about:()=>dialog('Stary World · 1.3',`<div class="stack"><h3>每一颗星，都藏着一段故事。</h3>
     <p>点星星读记忆，点地图上的数字展开附近地点。通过「＋」一键点亮今天，或打开城市填写详细记录。键盘按 / 搜索，地理地图可右键选点。</p><p>星图会为相邻城市留出一点间距，位置以地图模式为准。搜索可以组合日期、地名和记忆，如「2024 杭州」或「苏州 园林」。</p>
+    <p>「记瞬间」会把地点、时刻、照片或心情收进同一次到访。点「回放这一天」翻看当天的记录。照片批量点亮时，未选城市的照片可先存入「我的 → 待整理照片」。</p>
     <p>「随机降落」会带你回到某次过去的旅行。点城市名旁的星标收藏这座城市。进入「时光」可以按人生阶段或旅行伙伴生成星图。</p>
     <p>外观里可切换六种风景。自动模式按城市名称选择插画，仅作装饰。同行人的星座按到访时间串联，不代表实际路线。</p>
     <p>旅程草稿按相邻日期归组。确认站点与顺序后才会连线，连线只表示到访先后。</p>
@@ -245,6 +249,7 @@ $('#handle').addEventListener('pointerup',e=>{
 });
 async function boot(){
   await Vault.init();
+  await restoreDrafts();
   const look=await Vault.pref('starlight').catch(()=>null);
   if(look){ui.motion=look.motion!==false;if(Object.hasOwn(Scenery.names,look.scene))ui.scene=look.scene}
   const rest=await Vault.pref('tripPause').catch(()=>null);

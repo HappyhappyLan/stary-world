@@ -18,8 +18,8 @@ module.exports=async({browser,page,doAct,assert,base,fs,path,folder})=>{
   try{
     assert.deepEqual(await count(),[55,55,2]);
     assert.equal(await name(),'杭州');
-    assert.equal(await p.evaluate("JSON.parse(Vault.serialize()).release"),'1.2');
-    assert.deepEqual(await p.evaluate("indexedDB.databases().then(a=>a.map(d=>d.name))"),['stary-world-v1-2-journal']);
+    assert.equal(await p.evaluate("JSON.parse(Vault.serialize()).release"),'1.3');
+    assert.deepEqual(await p.evaluate("indexedDB.databases().then(a=>a.map(d=>d.name))"),['stary-world-v1-3-journal']);
     const old=await current();
     await find('2024 杭州');await act('chooseSaved',null,'#modal');
     assert.equal((await current()).date,'2024-06-25');
@@ -103,7 +103,7 @@ module.exports=async({browser,page,doAct,assert,base,fs,path,folder})=>{
     assert.equal(await p.evaluate("noteDrafts.size"),0);
     assert.equal(await p.evaluate('data.trips.length'),0);
     assert.equal(await p.evaluate(id=>visit(id).text,old.id),old.text);
-    console.log('Original v1.0 backup verified via UI, merge with draft, separate v1.2 browser storage OK');
+    console.log('Original v1.0 backup verified via UI, merge with draft, separate v1.3 browser storage OK');
   }finally{await p.context().close()}
 
   const ctx=await browser.newContext({offline:true});

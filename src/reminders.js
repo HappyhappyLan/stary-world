@@ -5,14 +5,12 @@ function sceneArt(id,city=id){
   let seed=173;
   for(const ch of city)seed=(Math.imul(seed,31)+ch.codePointAt(0))>>>0;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const moon=59+Math.floor(rnd()*27);
   const stars=Array.from({length:72},(_,i)=>{
     const x=Math.round(4+rnd()*372),y=Math.round(2+rnd()*93);
-    if(Math.hypot(x-3.8*moon,y-40)<23)return '';
     if(i%19===0)return `<path d="M${x} ${y-3}q0 3 3 3-3 0-3 3 0-3-3-3 3 0 3-3" opacity=".87"/>`;
     return `<circle cx="${x}" cy="${y}" r="${(.4+rnd()*.7).toFixed(1)}" opacity="${(.26+rnd()*.68).toFixed(2)}"/>`;
   }).join('');
-  return `<span class="scene-art" aria-hidden="true"><svg viewBox="0 0 380 140" preserveAspectRatio="xMidYMid slice" fill="#ffeac2">${stars}</svg><i style="left:${moon}%"></i><img src="${Scenery.image(id)}" alt=""></span>`;
+  return `<span class="scene-art" aria-hidden="true"><svg viewBox="0 0 380 140" preserveAspectRatio="xMidYMid slice" fill="#ffeac2">${stars}</svg><img src="${Scenery.image(id)}" alt=""></span>`;
 }
 // A single invitation, with a seven-day pause for that trip. All other drafts
 // are still accessible in the journeys drawer. Nothing is saved as a trip here.
@@ -69,7 +67,7 @@ function recallPicture(v){
   return v.photos.length?imageById(v.photos[0],'旅行照片'):sceneArt(Scenery.forCity(place(v.place)),v.place);
 }
 function recallWords(v){
-  return [v.spot,v.text,...(v.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
+  return [momentCaption(bestMoment(v)),v.spot,v.text,...(v.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
 }
 function recallTeaser(info){
   if(!info)return '';

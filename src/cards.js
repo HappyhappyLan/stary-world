@@ -37,7 +37,7 @@ function cardSource(s){
   const stats=summary(rows);
   const dates=rangeLabel(rows);
   const tags=keys(rows.flatMap(visitTags)).slice(0,4);
-  const words=extra||rows.map(plainText).find(Boolean)||tags.map(t=>'#'+t).join('  ');
+  const words=extra||rows.map(plainText).find(Boolean)||rows.map(v=>momentCaption(bestMoment(v))).find(Boolean)||tags.map(t=>'#'+t).join('  ');
   const provinces=stats.province?[stats.province,'个省级行政区']:null;
   const years=keys(rows.map(r=>r.date.slice(0,4)));
   let band=[[stats.city,'座城市'],[stats.country,'个国家'],provinces||(years.length>1?[years.length,'个旅行年份']:[stats.visit,'次到访'])];

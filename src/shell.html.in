@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a182b">
   <meta name="referrer" content="no-referrer">
-  <title>Stary World 1.2 · 旅行星图</title>
+  <title>Stary World 1.3 · 旅行星图</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet.css">
   <link rel="stylesheet" href="src/style.css">
@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="src/journal.css">
   <link rel="stylesheet" href="src/starlight.css">
   <link rel="stylesheet" href="src/keepsake.css">
+  <link rel="stylesheet" href="src/folio.css">
+  <link rel="stylesheet" href="src/atlas13.css">
 </head>
 <body>
   <main id="world">
@@ -22,7 +24,6 @@
       <div id="dust" aria-hidden="true"></div>
       <div id="map" role="region" aria-label="旅行星图，可拖动、缩放或选择星点"></div>
       <div id="flight" aria-hidden="true"></div>
-      <div id="moon" aria-hidden="true"></div>
       <img id="shore" src="assets/shore.svg" alt="">
       <div class="haze"></div>
       <header id="mast">
@@ -64,6 +65,7 @@
   <script src="data/atlas.js"></script>
   <script src="src/core.js"></script>
   <script src="src/collections.js"></script>
+  <script src="src/days.js"></script>
   <script src="src/search.js"></script>
   <script src="src/store.js"></script>
   <script src="src/ui.js"></script>
@@ -72,6 +74,7 @@
   <script src="src/map.js"></script>
   <script src="src/records.js"></script>
   <script src="src/media.js"></script>
+  <script src="src/moments.js"></script>
   <script src="src/memory.js"></script>
   <script src="src/trips.js"></script>
   <script src="src/poster.js"></script>
@@ -79,6 +82,11 @@
   <script src="src/files.js"></script>
   <script src="src/reminders.js"></script>
   <script src="src/chapters.js"></script>
+  <script src="src/folio-art.js"></script>
+  <script src="src/folio.js"></script>
+  <script src="src/leaf.js"></script>
+  <script src="src/day-print.js"></script>
+  <script src="src/playback.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

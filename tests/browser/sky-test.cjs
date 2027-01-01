@@ -37,6 +37,7 @@ module.exports=async({page,doAct,assert,fs})=>{
       if(x.badStars.length||x.badLabels.length||x.badPins.length||x.overflow)issues.push({w,scene,...x});
     }
     try{
+      assert.equal(await p.locator('#sky #moon').count(),0);
       const initial=await p.evaluate(inspect);
       assert.equal(initial.count,55);assert.equal(initial.pins,0);
       check('all',initial);

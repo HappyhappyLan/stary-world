@@ -7,7 +7,7 @@ function searchTerms(raw){
   const companion=text.match(/^(?:和|跟|与)(.+?)一起(?:去过的地方|去过的城市|的旅行|旅行|出行)?$/u);
   if(companion&&companion[1].trim())return {terms:[],flags,raw:text,person:compact(companion[1])};
   const modes={
-    '待补记':'empty','未补记':'empty','待补充':'empty','没有文字':'noText',
+    '瞬间':'moments','有瞬间':'moments','待补记':'empty','未补记':'empty','待补充':'empty','没有文字':'noText',
     '无照片':'noPhoto','没有照片':'noPhoto','没照片':'noPhoto','未配图':'noPhoto','还没有整理照片的旅行':'noPhoto',
     '有照片':'photo','有图':'photo','照片':'photo','多次到访':'again','重游':'again','去过两次以上的城市':'again',
     '收藏':'favorite','星标':'favorite','已收藏':'favorite','待补日期':'noDate','日期待补':'noDate','想去':'wish','去过':'visited'
@@ -35,14 +35,15 @@ function dateFields(d){
   return fields.filter(Boolean);
 }
 function memoryFields(v){
-  return [v.text,v.spot,...visitTags(v),...visitCollections(v),...dateFields(v.date)].filter(Boolean).map(compact);
+  return [v.text,v.spot,...momentStrings(v),...visitTags(v),...visitCollections(v),...dateFields(v.date)].filter(Boolean).map(compact);
 }
 function visitFits(v,flags,count){
   if(flags.has('favorite')&&!place(v.place)?.favorite)return false;
   if(flags.has('wish')||flags.has('again')&&count<2)return false;
-  if(flags.has('empty')&&(v.text||v.spot||v.photos.length||v.tags.length))return false;
+  if(flags.has('moments')&&!momentsOf(v).length)return false;
+  if(flags.has('empty')&&(v.text||v.spot||v.photos.length||v.tags.length||momentsOf(v).length))return false;
   if(flags.has('photo')&&!v.photos.length||flags.has('noPhoto')&&v.photos.length)return false;
-  if(flags.has('noDate')&&v.date||flags.has('noText')&&v.text)return false;
+  if(flags.has('noDate')&&v.date||flags.has('noText')&&(v.text||momentsOf(v).some(m=>m.text)))return false;
   return true;
 }
 const containsAll=(fields,terms)=>terms.every(t=>fields.some(f=>f.includes(t)));

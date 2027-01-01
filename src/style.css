@@ -65,14 +65,9 @@ body.on-trip #sky:not(.depth,.flat) #stars{opacity:1}
 }
 @media(max-width:800px){#sky:not(.depth,.flat) #map .leaflet-overlay-pane canvas{opacity:.40}}
 body.picking #map{mask-image:none}
-#sky #moon{z-index:2}
-#moon{position:absolute;pointer-events:none;z-index:0;left:11%;top:29%;height:clamp(33px,3.2vw,56px);aspect-ratio:1;border-radius:50%;
- background:radial-gradient(ellipse at 55% 36%,#fffbe2,#f8dfa6 92%);box-shadow:0 0 26px 5px #ffe2a350,0 0 95px 24px #ffe29726}
-#moon:before{content:"";position:absolute;inset:-10px;border:1px solid #ffe3aa20;border-radius:50%}
-#moon:after{content:"";position:absolute;top:83%;left:-38px;width:116px;height:4px;border-radius:100%;background:linear-gradient(90deg,transparent,#939ba6b3,transparent);box-shadow:17px 5px 7px #faf7e730}
 #shore{position:absolute;bottom:-1px;left:0;z-index:2;width:100%;height:var(--shore);object-fit:fill;pointer-events:none;transition:opacity .35s}
 .haze{z-index:2;pointer-events:none;background:linear-gradient(to bottom,#07112470 0%,transparent 21%,transparent 88%,#0a1c3380 100%)}
-#sky.depth #shore,#sky.depth #moon,#sky.flat #shore,#sky.flat #moon,#sky.flat #stars{opacity:0}
+#sky.depth #shore,#sky.flat #shore,#sky.flat #stars{opacity:0}
 [data-theme=dawn] #stars{opacity:.32}
 [data-theme=dawn] #shore{opacity:.72;filter:saturate(.62) brightness(1.32)}
 [data-theme=dawn] .haze{background:linear-gradient(to bottom,#f6f6df50,transparent 20%)}
@@ -128,7 +123,7 @@ body.expanded #world,body.picking #world{display:block}
 body.expanded #sheet,body.picking :is(#sheet,#sky-actions,#map-summary,#dock,#mast){display:none}
 body.expanded #sky,body.picking #sky{height:100%;width:100%}
 #sky.picking #map{cursor:crosshair}
-#sky.picking #shore,#sky.picking #moon{opacity:0}
+#sky.picking #shore{opacity:0}
 #sky.picking #sky-tools{bottom:180px}
 @media (max-width:1100px){
   :root{--rail:354px;--space:22px}
@@ -155,8 +150,6 @@ body.expanded #sky,body.picking #sky{height:100%;width:100%}
   .metrics{gap:10px}.metrics b{font-size:19px}
   .metrics button{gap:4px;font-size:11px}.metrics button+button:before{margin-right:6px}
   .sky-title{font-size:22px}.sky-sub{font-size:12px}
-  #moon{left:9%;top:31%;height:25px}
-  #moon:after{width:69px;left:-23px}
   #sky-tools{right:12px;bottom:calc(var(--shore)*.68)}
   #sky-tools .tools{display:none}
   #sky-actions{display:none}
@@ -170,7 +163,7 @@ body.expanded #sky,body.picking #sky{height:100%;width:100%}
   #dock .active{color:var(--ink);font-weight:600}
   #dock .add-dock{margin:auto;width:48px;height:48px;background:var(--action);color:var(--on-action);border-radius:50%;box-shadow:0 2px 8px #0c223418}
   body.sheet-up #world{grid-template-rows:clamp(80px,11dvh,110px) minmax(0,1fr)}
-  body.sheet-up #sky :is(#map-summary,#sky-tools,#moon,#shore){display:none}
+  body.sheet-up #sky :is(#map-summary,#sky-tools,#shore){display:none}
   body.sheet-up #map{opacity:.06;pointer-events:none}
   body.sheet-up #sky{background:linear-gradient(165deg,#0c1c31,#1f405b)}
   [data-theme=dawn] body.sheet-up #sky{background:var(--ocean)}
@@ -183,7 +176,6 @@ body.expanded #sky,body.picking #sky{height:100%;width:100%}
   body[data-tab=profile] #global-search,body[data-tab=year] #global-search,body[data-tab=trips] #global-search{display:none}
 }
 @media(max-width:800px) and (max-height:690px){
-  body:is([data-tab=trips],[data-tab=year]) #sky:not(.depth) #moon{top:41%;height:21px}
   body.on-trip .starmark:not(.selected) svg{width:14px;height:14px}
   body.on-trip .starmark.selected svg{transform:scale(1.2)}
   body.on-trip .starmark.selected i:after{width:24px;height:24px}

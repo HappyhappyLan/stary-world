@@ -2,10 +2,37 @@
 // Each draft belongs to one visit, even while flipping between stops. No text
 // is attached to a visit until the user explicitly saves it.
 const noteDrafts=new Map();
-const noteBusy=new Set();
+const noteBusy=new Set(),draftWrites=new Map();
+const draftKey=id=>'jot-'+id;
+async function restoreDrafts(){
+  const list=(await Vault.pref('jotIndex').catch(()=>null))||[];
+  if(!Array.isArray(list))return;
+  for(const id of list){
+    const v=visit(id);if(!v)continue;
+    const a=await Vault.pref(draftKey(id)).catch(()=>null);
+    if(a&&a.place===v.place&&a.date===v.date&&typeof a.text==='string'&&a.text.trim())noteDrafts.set(id,a.text);
+  }
+}
+function storeQuickDraft(id){
+  const v=visit(id),text=noteDrafts.get(id);
+  const current=Promise.all([
+    Vault.setting(draftKey(id),text&&v?{text,place:v.place,date:v.date}:undefined),
+    Vault.setting('jotIndex',[...noteDrafts.keys()])
+  ]).then(()=>{
+    if(draftWrites.get(id)===current)draftWrites.delete(id);
+  }).catch(()=>{});
+  draftWrites.set(id,current);
+}
+function clearQuickDraft(id){
+  noteDrafts.delete(id);storeQuickDraft(id);
+}
+function discardQuickDrafts(){
+  for(const id of noteDrafts.keys())clearQuickDraft(id);
+  Vault.setting('jotIndex',[]).catch(()=>{});
+}
 function jot(v,p){
   const value=noteDrafts.get(v.id)||'';
-  const label=v.text||v.spot||v.photos.length||v.tags.length?'再补一句…':'在'+shortName(p.name)+'，最记得什么？';
+  const label=v.text||v.spot||v.photos.length||v.tags.length||momentsOf(v).length?'再补一句…':'在'+shortName(p.name)+'，最记得什么？';
   return `<form class="jot" data-note="${h(v.id)}">
     <div class="jot-box">
       ${ib('attachNote','photo','给这次到访添加照片',v.id)}
@@ -20,6 +47,7 @@ journalPanel.addEventListener('input',e=>{
   if(!form)return;
   const text=e.target.value,id=form.dataset.note;
   if(text)noteDrafts.set(id,text);else noteDrafts.delete(id);
+  storeQuickDraft(id);
   $('.jot-save',form).disabled=!text.trim()||noteBusy.has(id);
 });
 journalPanel.addEventListener('submit',guard(async e=>{
@@ -34,7 +62,7 @@ journalPanel.addEventListener('submit',guard(async e=>{
     target.text=target.text+(target.text&&!target.text.endsWith('\n')?'\n':'')+text;
     target.tags=target.tags.filter(t=>!tagsFrom(target.text).includes(t));
     await Vault.commit(next);
-    noteDrafts.delete(id);
+    clearQuickDraft(id);
     render();
     toast(Vault.warning?'仅本页保存，请导出备份':'已补入 '+shortName(place(row.place).name)+' · '+dateLabel(row.date,'number'),true);
   }finally{
@@ -43,7 +71,7 @@ journalPanel.addEventListener('submit',guard(async e=>{
   }
 }));
 window.addEventListener('beforeunload',e=>{
-  if([...noteDrafts.keys()].some(id=>visit(id)&&noteDrafts.get(id).trim())){e.preventDefault();e.returnValue=''}
+  if([...noteDrafts.keys()].some(id=>visit(id)&&noteDrafts.get(id).trim()&&(draftWrites.has(id)||Vault.warning))){e.preventDefault();e.returnValue=''}
 });
 function memoryWords(v){
   const sentences=[],tags=[];
@@ -55,9 +83,10 @@ function memoryWords(v){
   return intro+textBody(plainText(v))+tagButtons(tags);
 }
 function memoryPhotos(v){
-  if(!v.photos.length)return '';
-  return `<div class="gallery memory-photos ${v.photos.length===1?'one':'film'}" aria-label="本次到访的照片">${v.photos.map((id,i)=>
-    btn('photo',imageById(id,'旅行照片 '+(i+1)),'',v.id,`data-n="${i}"`)).join('')}</div>`;
+  const shown=v.photos.filter(id=>!momentsOf(v).some(m=>m.photo===id));
+  if(!shown.length)return '';
+  return `<div class="gallery memory-photos ${shown.length===1?'one':'film'}" aria-label="本次到访的照片">${shown.map((id,i)=>
+    btn('photo',imageById(id,'旅行照片 '+(i+1)),'',v.id,`data-n="${v.photos.indexOf(id)}"`)).join('')}</div>`;
 }
 function placeTitle(p,tools=''){
   const title=shortName(p.name),en=cityEn(p);
@@ -67,7 +96,7 @@ function placeTitle(p,tools=''){
     </div>${tools?`<div class="title-buttons">${tools}</div>`:''}</div>`;
 }
 function memoryBlock(v,p){
-  return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${jot(v,p)}</div>`;
+  return `<div class="memory-body">${lensMemory(v)}${spotLine(v)} ${memoryPhotos(v)}${memoryWords(v)}${momentStrip(v,p)}${jot(v,p)}</div>`;
 }
 function tripRibbon(t,chosen,question=''){
   const rows=orderVisits(t.stops);
@@ -93,7 +122,7 @@ function visitTimeline(vs,current){
   return `<section class="past-visits">
     ${sectionHead('到访时间轴',`<small>共 ${vs.length} 次</small>`)}
     ${vs.map((v,i)=>{
-      const label=[v.spot,plainText(v),...visitTags(v).map(t=>'#'+t)].filter(Boolean).join(' · ');
+      const label=[v.spot,plainText(v),momentCaption(bestMoment(v)),...visitTags(v).map(t=>'#'+t)].filter(Boolean).join(' · ');
       return btn('seeVisit',`<span class="pin-dot"></span><span class="flex1"><time>${h(dateLabel(v.date,'number'))}</time>
         <small>${h(label|| (v.photos.length?v.photos.length+' 张照片':'留下一句记忆'))}</small></span>
         ${v.photos.length?thumb(place(v.place),v.photos[0]):''}${current===v.id?'<em>正在看</em>':icon('next',14)}`,
@@ -111,10 +140,13 @@ function renderCity(){
   const first=!v?'待记录':vs.length===1?'初次点亮':vs.some(r=>!r.date)?vs.length+' 次到访':'第 '+(vs.length-vs.indexOf(v))+' / '+vs.length+' 次到访';
   const where=regionName(p.country,p.province);
   const tools=favorite+(v?ib('cityCard','share','生成单城卡片',p.id):'')+ib('editPlace','more','地点设置',p.id);
-  const title=`<header class="city-heading">
+  const title=`<header class="city-heading ink-heading">
     <div class="spread journal-meta"><span>${h(where)} · ${wish?'想去':first}</span>
-    ${v?`<time class="when">${h(dateLabel(v.date,'number'))}</time>`:''}</div>
-    ${placeTitle(p,tools)}</header>`;
+      <div class="title-buttons">${tools}</div>
+    </div>
+    <div class="ink-title">${placeTitle(p)}
+      ${v?travelSeal(p,v):''}
+    </div></header>`;
   const heart=w?`<div class="echo"><div class="spread"><span class="kicker">${h(dateLabel(w.date,'number'))} · ${wish?'许下愿望':'心愿已实现'}</span>${btn('editWish','编辑','text-button',p.id)}</div>${textBody(w.text)}</div>`:'';
   const echoes=p.echoes.slice().reverse();
   const comments=echoes.length?`<details open class="echoes"><summary>回声 · ${echoes.length}</summary>${echoes.map(e=>`<div class="echo">${textBody(e.text)}<div class="spread"><small>${h(e.date)}</small>${ib('dropEcho','trash','删除回声',e.id)}</div></div>`).join('')}</details>`:'';

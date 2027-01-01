@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const context=vm.createContext({structuredClone,console,assert,actions:{}});
 for(const filename of ['assets/avatar.js','data/legacy.js','data/china-cities.js','data/cities.js','data/atlas.js',
-    'src/core.js','src/collections.js','src/search.js','src/store.js','src/records.js']){
+    'src/core.js','src/collections.js','src/days.js','src/search.js','src/store.js','src/records.js']){
   vm.runInContext(fs.readFileSync(path.resolve(__dirname,'..',filename),'utf8'),context,{filename});
 }
 vm.runInContext(`(async()=>{

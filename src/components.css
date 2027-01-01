@@ -178,9 +178,10 @@ dialog.ask .row button{flex:1}
 #messages{position:fixed;bottom:calc(var(--dock) + 18px);left:0;width:100%;display:flex;justify-content:center;z-index:100;pointer-events:none;padding:0 14px}
 .theme-choice,.cover-choice{border-radius:12px;padding:6px;border:1px solid var(--line);min-height:63px;flex-direction:column;gap:6px;font-size:12px}
 .theme-choice.chosen,.cover-choice.chosen{border-color:var(--tea);background:var(--mist)}
-.theme-dot{height:44px;width:100%;border-radius:7px;background:radial-gradient(circle at 24% 45%,#ffda9d 0 5px,transparent 6px),linear-gradient(110deg,#122845,#254359 65%,#eeeade 66%)}
-.theme-dot.night{background:radial-gradient(circle at 24% 45%,#ffda9d 0 5px,transparent 6px),linear-gradient(110deg,#122845,#254359 65%,#142338 66%)}
-.theme-dot.dawn{background:radial-gradient(circle at 24% 45%,#fff7ca 0 5px,transparent 6px),linear-gradient(110deg,#aed8e6,#98b7bb 65%,#fff8e9 66%)}
+.theme-dot{display:flex;align-items:center;padding-left:19%;height:44px;width:100%;border-radius:7px;color:#ffda9d;background:linear-gradient(110deg,#122845,#254359 65%,#eeeade 66%)}
+.theme-dot svg{fill:currentColor;stroke-width:1}
+.theme-dot.night{background:linear-gradient(110deg,#122845,#254359 65%,#142338 66%)}
+.theme-dot.dawn{color:#965329;background:linear-gradient(110deg,#aed8e6,#98b7bb 65%,#fff8e9 66%)}
 .year-switch{display:flex;gap:6px;flex-wrap:wrap;margin:17px 0}
 .year-switch .chip{padding:6px 10px;font-size:12px}
 .months{display:flex;gap:5px;height:119px;margin:6px 0 9px;align-items:flex-end}

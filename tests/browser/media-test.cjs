@@ -22,7 +22,16 @@ module.exports=async({page,shot,doAct,assert,path,folder,fs})=>{
  await act('firstPhoto');await p.fill('#memory','西湖新记忆 #荷花');await act('saveEntry');
  await p.waitForSelector('.gallery');await act('photo');await act('boxNext');await act('boxBack');await act('boxEnd');
  console.log('more',await live());await p.reload();await p.waitForSelector('.gallery');
- assert.equal(await p.locator('.gallery img').count(),3);
+ // The classified photo is shown once, in its moment. All three photos
+ // remain available in the full visit album including after a reload.
+ assert.equal(await p.locator('.gallery img').count(),2);
+ assert.equal(await p.locator('.moment-pic img').count(),1);
+ assert.equal(await p.locator('.gallery img, .moment-pic img').count(),3);
+ for(const selector of ['.gallery button:last-child','.moment-pic']){
+   const item=p.locator(selector).first(),src=await item.locator('img').getAttribute('src');
+   await item.click();assert.equal(await p.locator('#lightbox img').getAttribute('src'),src);
+   assert.equal(await p.evaluate(()=>photoSet.length),3);await act('boxEnd');
+ }
  await act('editVisit');await act('removePhoto');await act('saveEntry');await p.waitForFunction(()=>summary().photo===5);
  await act('undo');await p.waitForFunction(()=>summary().photo===6);
  const check=await p.evaluate(async()=>{for(const id of photosFor(data.visits))await Vault.decode(images.get(id));return photosFor(data.visits).length});assert.equal(check,6);

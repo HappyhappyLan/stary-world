@@ -10,7 +10,6 @@
 .scene-art{position:absolute;inset:0;display:block;overflow:hidden;background:linear-gradient(172deg,#0c1c34,#183850 50%,#597382 77%,#143450)}
 .scene-art svg{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .scene-art img{width:100%;height:64%;position:absolute;inset:auto 0 -1px;object-fit:fill}
-.scene-art i{position:absolute;top:22%;border-radius:50%;width:auto;height:13%;aspect-ratio:1;background:#ffecc4;box-shadow:0 0 16px 4px #fada8e66}
 .invite{margin:12px 0 0;padding-top:15px;border-top:1px solid var(--line)}
 .invite-narrow{display:none}
 .invite-lead{display:flex;align-items:baseline;justify-content:space-between;gap:7px;margin-bottom:11px}

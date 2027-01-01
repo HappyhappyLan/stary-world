@@ -1,14 +1,14 @@
 'use strict';
 // A separate book and photo store. Other versions are only imported from explicit backups.
 const Vault=(()=>{
-  const name='stary-world-v1-2-journal';
+  const name='stary-world-v1-3-journal';
   let db=null,rev='',previous=null,writing=false,warning='',blocked=false;
   const assert=(test,message)=>{if(!test)throw new Error(message)};
   const str=s=>typeof s==='string'?s:'';
   const properId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,120}$/.test(x);
   const blank=()=>({profile:{name:'旅行者',slogan:'每一颗星，都藏着一段故事。',avatar:''},places:[],visits:[],wishes:[],trips:[],dismissed:[]});
   function refs(d){
-    return new Set([d.profile.avatar,...d.visits.flatMap(v=>v.photos),...d.trips.map(t=>t.cover)].filter(Boolean));
+    return new Set([d.profile.avatar,...d.visits.flatMap(v=>v.photos),...d.trips.map(t=>t.cover),...inboxOf(d).map(a=>a.photo)].filter(Boolean));
   }
   function normalizedImage(value){
     assert(typeof value==='string'&&/^data:[^,]*;base64,/i.test(value),'备份里有无法识别的图片');
@@ -97,6 +97,25 @@ const Vault=(()=>{
       assert(v.spot===undefined||typeof v.spot==='string','到访地点格式无效');
       assert(pids.has(v.place)&&typeof v.text==='string'&&typeof v.date==='string'&&validateDate(v.date)&&Array.isArray(v.photos)&&Array.isArray(v.tags)&&v.tags.every(t=>typeof t==='string'),'有到访缺少所属地点、日期或照片列表');
     }
+    const assigned=new Set(d.visits.flatMap(v=>v.photos));
+    for(const v of d.visits){
+      if(v.moments===undefined)continue;
+      assert(Array.isArray(v.moments),'到访的瞬间列表格式无效');
+      const seen=new Set();
+      for(const m of v.moments){
+        assert(m&&properId(m.id)&&!seen.has(m.id)&&clockOK(m.time)&&typeof m.text==='string'&&m.text.length<=1500&&typeof m.title==='string'&&m.title.length<=80,'瞬间的时间、名称或编号有误');
+        assert(typeof m.photo==='string'&&(!m.photo||v.photos.includes(m.photo))&&(m.text.trim()||m.title.trim()||m.photo),'瞬间缺少内容或照片');
+        seen.add(m.id);
+      }
+    }
+    if(d.inbox!==undefined){
+      assert(Array.isArray(d.inbox),'待整理照片格式有误');
+      const queued=new Set();
+      for(const a of d.inbox){
+        assert(a&&properId(a.photo)&&!assigned.has(a.photo)&&!queued.has(a.photo)&&clockOK(a.time)&&typeof a.date==='string'&&(!a.date||isDay(a.date)&&validateDate(a.date)),'待整理照片的日期或编号有误');
+        queued.add(a.photo);
+      }
+    }
     const wp=new Set();
     for(const w of d.wishes){
       assert(pids.has(w.place)&&!wp.has(w.place)&&typeof w.text==='string'&&validateDate(w.date)&&typeof w.date==='string','想去清单有重复或不完整的项目');wp.add(w.place);
@@ -114,7 +133,7 @@ const Vault=(()=>{
       src=JSON.parse(body);
     }catch{throw new Error('无法读取文件，请选择 JSON 备份或旧版 data.js')}
     let bundle;
-    if(src?.app==='stary-world'&&[3,4].includes(src.version)){
+    if(src?.app==='stary-world'&&[3,4,5].includes(src.version)){
       const d=src.journal,imgs=new Map();
       assert(src.images&&typeof src.images==='object','这个备份没有照片清单');
       for(const [id,url] of Object.entries(src.images)){
@@ -152,12 +171,51 @@ const Vault=(()=>{
     const matched=new Set();
     for(const source of src.visits){
       const v={...source,place:pmap.get(source.place),photos:source.photos.map(copyPhoto)};
-      const compatible=d.visits.filter(x=>!matched.has(x.id)&&x.place===v.place&&x.text===v.text&&x.date===v.date&&(x.spot||'')===(v.spot||'')&&JSON.stringify(x.tags)===JSON.stringify(v.tags)&&x.photos.length===v.photos.length&&x.photos.every((id,i)=>imgs.get(id)===imgs.get(v.photos[i])));
+      setMoments(v,momentsOf(source).map(m=>({...m,photo:copyPhoto(m.photo)})));
+      const candidates=d.visits.filter(x=>{
+        if(matched.has(x.id)||x.place!==v.place||x.date!==v.date)return false;
+        const stable=x.id===v.id;
+        if((x.spot||'')!==(v.spot||'')&&(!stable||x.spot&&v.spot))return false;
+        if(x.text!==v.text&&(!stable||x.text&&v.text&&!x.text.startsWith(v.text+'\n')&&!v.text.startsWith(x.text+'\n')))return false;
+        return stable||JSON.stringify(x.tags)===JSON.stringify(v.tags);
+      });
+      const exactPhotos=x=>x.photos.length===v.photos.length&&x.photos.every((id,i)=>imgs.get(id)===imgs.get(v.photos[i]));
       const samePeople=x=>namesOf(x).length===namesOf(v).length&&namesOf(v).every(n=>namesOf(x).includes(n));
-      let hit=compatible.find(samePeople)||compatible.find(x=>!namesOf(x).length||!namesOf(v).length);
+      const compatible=x=>samePeople(x)||!namesOf(x).length||!namesOf(v).length;
+      // Adding photos or moments to the same stable visit enriches the local
+      // copy. A different note or conflicting companion list is kept apart.
+      let hit=candidates.find(x=>x.id===v.id&&compatible(x))||
+        candidates.find(x=>exactPhotos(x)&&samePeople(x))||candidates.find(x=>exactPhotos(x)&&compatible(x));
       if(!hit){hit={...v,id:fresh('v',v.id)};d.visits.push(hit)}
-      else if(!namesOf(hit).length&&namesOf(v).length)putPeople(hit,v.people);
+      else{
+        if(!namesOf(hit).length&&namesOf(v).length)putPeople(hit,v.people);
+        if(!hit.spot&&v.spot)hit.spot=v.spot;
+        if(v.text.length>hit.text.length)hit.text=v.text;
+        if(v.tags.length)hit.tags=keys([...hit.tags,...v.tags]);
+        const links=new Map();
+        for(const id of v.photos){
+          const match=hit.photos.find(k=>imgs.get(k)===imgs.get(id));
+          if(!match)hit.photos.push(id);
+          links.set(id,match||id);
+        }
+        const moments=[...momentsOf(hit)],used=new Set();
+        for(const item of momentsOf(v)){
+          const photo=links.get(item.photo)||'';
+          const match=moments.find(m=>!used.has(m.id)&&m.title===item.title&&m.time===item.time&&m.text===item.text&&m.photo===photo);
+          if(match){used.add(match.id);continue}
+          const id=moments.some(m=>m.id===item.id)?uid('m'):item.id;
+          moments.push({...item,id,photo});used.add(id);
+        }
+        setMoments(hit,moments);
+      }
       matched.add(hit.id);vmap.set(v.id,hit.id);
+    }
+    const assigned=new Set(d.visits.flatMap(v=>v.photos));
+    if(d.inbox)d.inbox=d.inbox.filter(item=>!assigned.has(item.photo));
+    for(const item of inboxOf(src)){
+      const photo=copyPhoto(item.photo);
+      if(assigned.has(photo)||inboxOf(d).some(a=>a.photo===photo))continue;
+      (d.inbox??=[]).push({...item,photo});
     }
     for(const s of src.stages||[]){
       const list=d.stages??=[];
@@ -241,7 +299,11 @@ const Vault=(()=>{
       if(remap.size){
         const m=id=>remap.get(id)||id;
         next.profile.avatar=m(next.profile.avatar);
-        next.visits.forEach(v=>v.photos=v.photos.map(m));
+        next.visits.forEach(v=>{
+          v.photos=v.photos.map(m);
+          momentsOf(v).forEach(item=>item.photo=m(item.photo));
+        });
+        inboxOf(next).forEach(item=>item.photo=m(item.photo));
         next.trips.forEach(t=>t.cover=m(t.cover));
       }
       validate(next,imgs);
@@ -285,9 +347,9 @@ const Vault=(()=>{
     }
   }
   function serialize(){
-    const photos={};
+    const photos=Object.create(null);
     for(const id of refs(data))photos[id]=images.get(id);
-    return JSON.stringify({app:'stary-world',version:4,release:'1.2',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos});
+    return JSON.stringify({app:'stary-world',version:5,release:'1.3',revision:rev,exportDate:new Date().toISOString(),journal:data,images:photos});
   }
   return {init,commit,fromLegacy,parse,merge,validate,serialize,decode,get,pref:key=>get(key,'prefs'),setting,blank,
     get revision(){return rev},get canUndo(){return !!previous},get warning(){return warning},get blocked(){return blocked},

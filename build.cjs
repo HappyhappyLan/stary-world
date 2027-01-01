@@ -10,7 +10,7 @@ const uri=file=>{
   return 'data:'+type+';base64,'+fs.readFileSync(path.join(root,file)).toString('base64');
 };
 const declarations=['vendor/leaflet-license.txt','vendor/exifr-license.txt'].map(text).join('\n');
-const licenses='<!-- Stary World v1.2 · Private local edition\nMap and populated place data: Natural Earth, public domain. https://www.naturalearthdata.com/\n'+declarations.replace(/--/g,'—')+'\n-->';
+const licenses='<!-- Stary World v1.3 · Private local edition\nMap and populated place data: Natural Earth, public domain. https://www.naturalearthdata.com/\n'+declarations.replace(/--/g,'—')+'\n-->';
 let html=text('src/shell.html.in');
 html=html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
   const css=text(file).replace(/url\(([^)]+)\)/g,(token,ref)=>{
@@ -38,4 +38,14 @@ const markup=html.replace(/<script>[\s\S]*?<\/script>/gi,'');
 if(/<(?:script|img)\b[^>]* src="(?!data:)|<link[^>]*href="(?!data:)/i.test(markup))throw Error('Unexpected dependency');
 const out=path.join(root,'index.html');
 if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==html)fs.writeFileSync(out,html,'utf8');
-console.log('Stary World v1.2 · index.html · '+Buffer.byteLength(html)+' bytes');
+console.log('Stary World v1.3 · index.html · '+Buffer.byteLength(html)+' bytes');
+// Small independent practice edition. Only original illustrations and the
+// sample reader are bundled. No data store, user metadata or photo payloads.
+const demo=text('src/example.html.in')
+ .replace('href="assets/mark.svg"',()=> 'href="'+uri('assets/mark.svg')+'"')
+ .replace('<link rel="stylesheet" href="src/folio.css">',()=>'<style>'+text('src/folio.css')+'</style>')
+ .replace(/<script src="(src\/(?:folio(?:-art)?|leaf)\.js)"><\/script>/g,(_,f)=>'<script>'+text(f)+'</script>');
+if(/indexedDB|localStorage|travelData|<script src=|data:image\/jpeg/.test(demo))throw Error('Unexpected dependencies in demo');
+const demoPath=path.join(root,'体验江南一日.html');
+if(!fs.existsSync(demoPath)||fs.readFileSync(demoPath,'utf8')!==demo)fs.writeFileSync(demoPath,demo,'utf8');
+console.log('独立体验手账 · '+Buffer.byteLength(demo)+' bytes');

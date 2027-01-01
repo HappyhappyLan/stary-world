@@ -23,9 +23,6 @@ const StarMap=(()=>{
     const frame=sky.getBoundingClientRect();
     const local=node=>{const r=node.getBoundingClientRect();return{x:r.left-frame.left+r.width/2,y:r.top-frame.top+r.height/2,w:r.width,h:r.height}};
     const avoid=[];
-    if(ui.art){
-      const moon=local($('#moon'));avoid.push({...moon,r:moon.w*.68+(mobile?11:19)});
-    }
     for(const b of $$('#sky-tools button')){
       const t=local(b);if(t.w)avoid.push({...t,r:t.w*.5+13});
     }
@@ -141,13 +138,11 @@ const StarMap=(()=>{
       else groups.push({pt,p,members:[p]});
     }
     const pad=starry&&points.length>18?(mob?8:11):mob?12:14;
-    for(const el of [$('#sky-mode'),$('#sky-tools')]){
+    for(const el of [$('#mast'),$('#sky-mode'),$('#sky-tools')]){
       const r=el.getBoundingClientRect();if(r.width)occupied.push([r.left-3,r.top-3,r.right+3,r.bottom+3]);
     }
     const summaryRect=$('#map-summary').getBoundingClientRect();
     occupied.push([0,0,summaryRect.right+8,summaryRect.bottom+4]);
-    const moon=$('#moon').getBoundingClientRect();
-    if(ui.art&&!close)occupied.push([moon.left-8,moon.top-8,moon.right+8,moon.bottom+8]);
     // The badge is a separate target. Choose a free side so it never sits
     // over the next city's star or directly under the sky/map switch.
     if(!ui.picking){
@@ -393,6 +388,6 @@ const StarMap=(()=>{
     if(x||y)map.panBy([x,y],{animate:true,duration:.94,easeLinearity:.28});
     flight.animate([{transform:'translate(0,0)'},{transform:`translate(${-x}px,${-y}px)`}],{duration:940,easing:'cubic-bezier(.17,.63,.35,1)',fill:'both'});
   }
-  return {init,set,stations,drift,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
+  return {init,set,stations,drift,redrawSky:paintStars,fit:()=>fit(),reveal,pick,recolor:()=>{buildLand();refresh()},
     pulse:id=>requestAnimationFrame(()=>{$('[data-point="'+id+'"]')?.classList.add('bloom')})};
 })();

@@ -1,5 +1,11 @@
 'use strict';
 const paths={
+ play:'M7 4l13 8-13 8Z',pause:'M8 4v16M16 4v16',
+ film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4',
+ tray:'M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm0 0h5l2 3h4l2-3h5',
+ moment:'M12 3a9 9 0 1 0 9 9M12 7v5l3 2M19 2v6m-3-3h6',
+ rewind:'M4 4v16m16-2L8 12l12-6v12z',
+ gallery:'M6 3h14v14H6ZM3 7v13h13M6 14l5-5 3 3 3-2 3 3M16 6h.1',
  compass:'M12 2a10 10 0 1 0 .01 0M16.7 7.3l-3 6.4-6.4 3 3-6.4zM11 11l2 2',
  people:'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3.5 3.5 0 0 1 0 7m2 3c2.5 0 4 2.2 4 5v1',
  scene:'M3 19h18L14 7l-4 7-2-4zM5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -34,7 +40,6 @@ const paths={
  filter:'M4 6h16M7 12h10M10 18h4',bell:'M20 17H4l1.5-3V9a6.5 6.5 0 0 1 13 0v5ZM10 21h4',
  world:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM12 2a5 10 0 1 0 0 20 5 10 0 1 0 0-20ZM2 12h20',
  file:'M5 2h9l5 5v15H5zM14 2v6h5m-10 4h6m-6 4h4',card:'M2 4h20v16H2zM9 4v16m4-11h5m-5 5h3',
- moon:'M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z',
  sun:'M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4',
  more:'M4 12a1 1 0 1 0 0 .1ZM12 12a1 1 0 1 0 0 .1ZM20 12a1 1 0 1 0 0 .1Z',
  book:'M12 5C8 2 5 3 2 4v16q5-2.5 10 0 5-2.5 10 0V4q-5-2-10 1Zm0 0v15',
@@ -91,6 +96,7 @@ function dialog(title,body,foot='',cls='',exit=null){
 }
 function dismiss(restore=true){
   if(!modal.open)return;
+  if(typeof stopDayPlayer==='function')stopDayPlayer();
   const cb=onDialogExit;onDialogExit=null;hasDraft=null;modal.close();modal.innerHTML='';
   if(restore&&cb)cb();else if(restore&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
 }

@@ -13,7 +13,7 @@ if(fs.existsSync(original))console.log(digest(original)===expected?'旧版足迹
 const backup=JSON.parse(read('备份/原始足迹-55城.json'));
 assert.equal(backup.app,'stary-world');assert.equal(backup.version,3);
 const ctx=vm.createContext({assert,structuredClone,console,backup,crypto:webcrypto});
-for(const file of ['assets/avatar.js','data/china-cities.js','data/cities.js','data/atlas.js','data/legacy.js','src/core.js','src/collections.js','src/search.js','src/store.js']){
+for(const file of ['assets/avatar.js','data/china-cities.js','data/cities.js','data/atlas.js','data/legacy.js','src/core.js','src/collections.js','src/days.js','src/search.js','src/store.js']){
   new vm.Script(read(file),{filename:file}).runInContext(ctx);
 }
 vm.runInContext(`(()=>{

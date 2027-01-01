@@ -7,7 +7,7 @@ function openFinder(mode='search',query='',callback=null,back=null){
   dialog(title,`<div class="stack">
     ${!choose&&!search?grouped(chip('findMode','去过','add',!wish,'star'),chip('findMode','想去','wish',wish,'heart')):''}
     <label class="search-field">${icon('find',18)}<input type="search" id="city-query" value="${h(query)}" placeholder="${search?'试试 2024 杭州、苏州 园林、江南四日':'输入城市名、中文或英文'}" aria-label="搜索城市或记忆" autocomplete="off"></label>
-    ${search?`<div id="quick-searches" class="quick-searches">${['待补记','有照片','重游','想去','星标'].map(q=>chip('suggestQuery',q,q)).join('')}</div>`:''}
+    ${search?`<div id="quick-searches" class="quick-searches">${['待补记','有照片','瞬间','重游','想去','星标'].map(q=>chip('suggestQuery',q,q)).join('')}</div>`:''}
     <div id="region-fields" hidden></div>
     <div id="quick-entries" class="three">
       ${btn('findRegion',icon('world',20)+'按地区选','picker-tool')}
@@ -15,6 +15,7 @@ function openFinder(mode='search',query='',callback=null,back=null){
       ${btn('mapPick',icon('pin',20)+'地图选点','picker-tool')}
     </div>
     ${!choose&&!wish?btn('importPhotos',icon('photo')+'从照片批量点亮','subtle compact'):''}
+    ${!choose&&!wish&&inboxOf(data).length?btn('photoInbox',icon('tray')+'待整理照片 · '+inboxOf(data).length,'text-button'):''}
     <div id="city-matches"></div>
     ${btn('customPlace',icon('plus',16)+'没找到？手动填写地点','text-button')}
   </div>`,'','finder',back);
@@ -54,6 +55,7 @@ function refreshMatches(){
   $('#quick-entries').hidden=!!q&&!regions;
   const importKey=$('#modal [data-act=importPhotos]');
   if(importKey)importKey.hidden=!!q;
+  const pendingKey=$('#modal [data-act=photoInbox]');if(pendingKey)pendingKey.hidden=!!q;
   if($('#quick-searches'))$('#quick-searches').hidden=!!q||regions;
   const local=filteredSaved();
   finder.saved=q||regions?local:local.slice(0,4);
@@ -64,7 +66,7 @@ function refreshMatches(){
     html+=finder.saved.map(p=>{
       const rows=visitsAt(p.id),matched=finder.matches?.hits.get(p.id);
       const r=matched?.visit||rows[0],w=wished(p.id);
-      const content=[r?.spot,r?.text,...namesOf(r),...(r?.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
+      const content=[r?.spot,r?.text,...momentStrings(r),...namesOf(r),...(r?.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');
       const caption=matched?.echo?'回声 · '+matched.echo.text:content||w?.text||regionName(p.country,p.province);
       const subtitle=search?memoryExcerpt(caption,q):(regionName(p.country,p.province)+' · '+(rows.length?rows.length+' 次到访':'想去'));
       const label=choose?'选这里':search?(r?.date?dateLabel(r.date,'number'):'查看'):wish?(rows.length?'已去过':'已收藏'):'';
@@ -314,13 +316,16 @@ async function saveEntry(){
       else d.wishes.unshift({id:uid('w'),place:pid,text,date});
     }else{
       const v={id:vid,place:pid,date,text,spot,photos:a.photos.slice(),tags:a.tags.filter(t=>!tagsFrom(text).includes(t)),created:a.item?.created??new Date().toISOString()};
+      if(a.item&&momentsOf(a.item).length){
+        v.moments=structuredClone(a.item.moments);repairPhotoLinks(v);
+      }
       putPeople(v,parsePeople($('#visit-people').value));
       if(a.item)d.visits[d.visits.findIndex(r=>r.id===v.id)]=v;
       else d.visits.unshift(v);
       cleanJournal(d);
     }
   },msg,a.pending,()=>{
-    if(a.item&&!isWish)noteDrafts.delete(a.item.id);
+    if(a.item&&!isWish)clearQuickDraft(a.item.id);
     if(!retainStop||!findTrip(ui.tripId)?.stops.includes(ui.tripStop)){
       const context=ui.backTrip,lens=ui.backLens,calendar=ui.fromCalendar;
       setCity(pid);ui.focusVisit=vid;
